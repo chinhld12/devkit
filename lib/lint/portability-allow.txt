@@ -1,0 +1,9 @@
+# path<TAB>idiom<TAB>class<TAB>reason   (class: linux-gap | windows-gap | macos-gap | single-os)
+hooks/harvest_lib.py	fcntl	windows-gap	Python fcntl locks do not exist on Windows; replaced in the Windows parity sub-goal
+hooks/harvest_sweep.py	fcntl	windows-gap	Python fcntl locks do not exist on Windows; replaced in the Windows parity sub-goal
+lib/reflect/staging-format.py	fcntl	windows-gap	Python fcntl locks do not exist on Windows; replaced in the Windows parity sub-goal
+lib/sync/backlog_sync.py	fcntl	windows-gap	Python fcntl locks do not exist on Windows; replaced in the Windows parity sub-goal
+lib/sync/sync_core.py	fcntl	windows-gap	Python fcntl locks do not exist on Windows; replaced in the Windows parity sub-goal
+lib/adapters/reminders/reminders.py	osascript	single-os	Apple Reminders adapter is macOS-only by design; non-darwin gets a tested skip
+lib/queue/orchestrate.sh	osascript	single-os	iterm/terminal viewers are macOS apps chosen explicitly by the operator
+lib/repohygiene/repohygiene.sh	date	linux-gap	date -r <epoch> is BSD-only; GNU date prints "unknown" for the stale-file age line
