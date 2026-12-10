@@ -552,17 +552,20 @@ class TestRecall(unittest.TestCase):
         finally:
             r._TAIL_CHUNK_BYTES = orig_chunk
 
-    def test_query_and_sessions_output_byte_identical_to_master(self):
+    def test_query_and_sessions_output_byte_identical_to_default_branch(self):
         # AC6: query and --sessions output on fixtures/seed.jsonl unchanged by this branch.
-        # This must FAIL, not skip, when origin/master is unavailable: a silent skip lets
+        # This must FAIL, not skip, when the default branch is unavailable: a silent skip lets
         # a real regression through unnoticed (review finding 12).
         import shutil
         import tempfile
-        proc = subprocess.run(["git", "show", "origin/master:lib/session/recall/session_recall.py"],
+        ref = subprocess.run(["bash", "-c", '. "$1/tests/lib/default-ref.sh"; kit_default_ref "$1"', "_",
+                              os.path.dirname(os.path.dirname(ROOT))],
+                             capture_output=True, text=True).stdout.strip() or "origin/main"
+        proc = subprocess.run(["git", "show", ref + ":lib/session/recall/session_recall.py"],
                                cwd=ROOT, capture_output=True, text=True)
         if proc.returncode != 0 or not proc.stdout.strip():
-            self.fail("origin/master:lib/session/recall/session_recall.py not available here; "
-                      "AC6 cannot be verified (fetch origin/master, do not skip this test)")
+            self.fail(ref + ":lib/session/recall/session_recall.py not available here; "
+                      "AC6 cannot be verified (fetch it, do not skip this test)")
         tmp_root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp_root)
         session_dir = os.path.join(tmp_root, "lib", "session")

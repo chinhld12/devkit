@@ -7,7 +7,7 @@
 #              -> a `visual:` line naming desktop and 400px screenshots
 #   (extra)  visual on, a task no keyword row matches -> `visual: none`
 #   case 22  visual off (project key false, and no .kit.toml at all)
-#              -> `contract` output byte-identical to origin/master's
+#              -> `contract` output byte-identical to the default branch's
 #   R10      commands/verify.md gates a capture step on `proof.visual` and points
 #            every image at `bin/proof-asset put`
 #   capture  visual on: a ui page task gets a `capture:` line naming `bin/proof-capture run page`, a
@@ -16,6 +16,7 @@
 # modules under test: lib/gate/proof-gate.sh commands/verify.md
 set -uo pipefail
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+. "$KIT/tests/lib/default-ref.sh"; DEF_REF="$(kit_default_ref "$KIT")"
 GATE="$KIT/lib/gate/proof-gate.sh"
 fails=0; total=0
 pass(){ total=$((total+1)); echo "PASS $*"; }
@@ -83,8 +84,8 @@ done
 
 echo "=== the other verbs print what master printed, knob on and off ==="
 MST2="$TMPD/master2"; mkdir -p "$MST2/lib/gate" "$MST2/docs"
-git -C "$KIT" show origin/master:lib/gate/proof-gate.sh > "$MST2/lib/gate/proof-gate.sh"
-for f in proof-classes.sh proof-classes.tsv; do git -C "$KIT" show "origin/master:lib/gate/$f" > "$MST2/lib/gate/$f" || exit 1; done
+git -C "$KIT" show "$DEF_REF:lib/gate/proof-gate.sh" > "$MST2/lib/gate/proof-gate.sh"
+for f in proof-classes.sh proof-classes.tsv; do git -C "$KIT" show "$DEF_REF:lib/gate/$f" > "$MST2/lib/gate/$f" || exit 1; done
 ln -sfn "$KIT/lib/classify" "$MST2/lib/classify"; ln -sfn "$KIT/lib/config" "$MST2/lib/config"; ln -sfn "$KIT/docs/verification" "$MST2/docs/verification"
 same=1
 for state in true false; do
@@ -102,14 +103,14 @@ for state in true false; do
 done
 [ "$same" = 1 ] && pass "class, requirement and skeleton print the same bytes as master (4 tasks, knob on and off)" || fail "a verb drifted from master"
 
-echo "=== case 22: visual off, byte-identical to origin/master ==="
+echo "=== case 22: visual off, byte-identical to the default branch ==="
 # Master's gate file, run against THIS tree's classify libs and task-type registry
 # (none of which this change touches), so any output delta is the gate file alone.
 MST="$TMPD/master"; mkdir -p "$MST/lib/gate" "$MST/docs"
-git -C "$KIT" show origin/master:lib/gate/proof-gate.sh > "$MST/lib/gate/proof-gate.sh"
+git -C "$KIT" show "$DEF_REF:lib/gate/proof-gate.sh" > "$MST/lib/gate/proof-gate.sh"
 # The gate sources its class table from its own directory, so master's copy needs master's table too.
 for f in proof-classes.sh proof-classes.tsv; do
-  git -C "$KIT" show "origin/master:lib/gate/$f" > "$MST/lib/gate/$f" || exit 1
+  git -C "$KIT" show "$DEF_REF:lib/gate/$f" > "$MST/lib/gate/$f" || exit 1
 done
 ln -sfn "$KIT/lib/classify" "$MST/lib/classify"
 ln -sfn "$KIT/lib/config"   "$MST/lib/config"
