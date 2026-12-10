@@ -1,6 +1,6 @@
 # wrap: which verb for which situation
 
-`wrap` is the landing subsystem. The entrypoint is `bin/wrap` in this repo, or `~/.claude/devkit/bin/wrap` once installed (with `~/.claude/devkit/bin/wrap` symlinked for compatibility). It forwards to `lib/wrap/wrap.sh`, which owns the verb grammar. The `commands/wrap.md` file is the session-close playbook that calls these verbs; this page is the lookup.
+`wrap` is the landing subsystem. The entrypoint is `bin/wrap` in this repo, or `~/.claude/devkit/bin/wrap` once installed. It forwards to `lib/wrap/wrap.sh`, which owns the verb grammar. The `commands/wrap.md` file is the session-close playbook that calls these verbs; this page is the lookup.
 
 Each row below was read from the verb's source in `lib/wrap/`.
 

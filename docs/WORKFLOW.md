@@ -320,7 +320,7 @@ the question actually needs judgment.
   (`cmd > out.txt; grep -n X out.txt`) instead of letting it all stream back.
 - **Non-Bash tools:** the `output-offload.sh` PostToolUse hook detects a `tool_response` over
   `OFFLOAD_MAX_TOKENS` (~2000), writes the FULL payload to a recoverable file under
-  `~/.cache/devkit/offload/` (falling back to `~/.cache/devkit/offload/`), and injects a terse pointer. It cannot strip the current
+  `~/.cache/devkit/offload/`, and injects a terse pointer. It cannot strip the current
   turn's output (PostToolUse runs after capture), so treat the pointer as a nudge: read the file
   or narrow the next call (`offset`/`limit`, `head`, `grep`) rather than re-requesting the whole
   output.

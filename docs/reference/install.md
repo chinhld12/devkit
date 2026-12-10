@@ -133,13 +133,20 @@ line. `--json` composes with `--with`, `--prune`, `--force-both`, and `--uninsta
 
 ## Pick one (the bash installer is plugin-aware)
 
-The two paths no longer collide. If the plugin is already installed, `install.sh` detects it (the same detector `/kit:onboard` shows, `lib/onboard-detect.sh`), says it **refused** to wire hooks, and does a **compat-only** install: it symlinks the `~/.claude/devkit/{lib,WORKFLOW.md,AGENTS.md}` paths (and maintains the `~/.claude/devkit` compatibility symlink), so docs that call `bash ~/.claude/devkit/lib/<x>.sh` (plain bash, where `${CLAUDE_PLUGIN_ROOT}` is unset) keep resolving, and skips the hook + command registration the plugin already owns. No double-registered hooks. A `--with` on a plugin machine is refused with exit 64 before any write. Wire the bash hooks anyway with `bash install.sh --force-both` (e.g. for the `statusLine` HUD, which the v1 plugin schema does not configure); every hook then fires twice. `lib/adopt.sh` follows the same rule: on a plugin machine it wires no per-repo hooks.
+The two paths no longer collide. If the plugin is already installed, `install.sh` detects it (the same detector `/kit:onboard` shows, `lib/onboard-detect.sh`), says it **refused** to wire hooks, and does a **compat-only** install: it symlinks the `~/.claude/devkit/{lib,WORKFLOW.md,AGENTS.md}` paths, so docs that call `bash ~/.claude/devkit/lib/<x>.sh` (plain bash, where `${CLAUDE_PLUGIN_ROOT}` is unset) keep resolving, and skips the hook + command registration the plugin already owns. No double-registered hooks. A `--with` on a plugin machine is refused with exit 64 before any write. Wire the bash hooks anyway with `bash install.sh --force-both` (e.g. for the `statusLine` HUD, which the v1 plugin schema does not configure); every hook then fires twice. `lib/adopt.sh` follows the same rule: on a plugin machine it wires no per-repo hooks.
 
 **Invocation differs by path:** installed as the plugin, commands are namespaced `/kit:<name>` (e.g. `/kit:spec`); via the bash installer they resolve bare `/<name>` (e.g. `/spec`). The manual uses the plugin form.
 
 ## Product name and CLI stability
 
 Reader-facing docs refer to the product as **devkit** (one word, lowercase). The product was renamed with a hard cut: old paths, env var names and the old marketplace name are no longer read. An install made under the old names must be removed and reinstalled, and old-prefix env vars renamed to `DEVKIT_*`.
+
+Upgrading a machine that ran the kit under its previous name (`<old>` below is that name's directory):
+
+1. Remove the old plugin first (`/plugin uninstall kit@<old-marketplace>`). `install.sh` detects a `kit` plugin from any marketplace and refuses to wire hooks beside it, so skipping this step leaves a compat-only install.
+2. Copy the data into the new directories without overwriting: `cp -Rn ~/.local/state/<old>/. ~/.local/state/devkit/`, then the same for `~/.cache/<old>`, `~/.config/<old>`, and `~/.claude/<old>/{logs,state}` into `~/.claude/devkit/`. The gate ledger lives in `~/.local/state/devkit/logs/runs`; a branch whose gates were recorded before the rename is blocked at push until its ledger file is in the new directory.
+3. Rename old-prefix env vars in your shell profile to `DEVKIT_*`, then install: `/plugin marketplace add chinhld12/devkit` and `/plugin install kit@devkit`, or `bash install.sh`.
+4. Once the new install works, delete the old directories by hand.
 
 | Surface | Canonical spelling |
 |---|---|

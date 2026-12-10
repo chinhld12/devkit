@@ -435,7 +435,7 @@ runner_host = "operator-host"
 root = "/tmp/op"
 TOML
   # The base cases pin the operator layer at a path that does not exist, so the operator's
-  # REAL ~/.config/devkit (or devkit) kit.toml can never leak into this suite on a live machine.
+  # REAL ~/.config/devkit/kit.toml can never leak into this suite on a live machine.
   export KIT_CONFIG_ROOT="$d/root" KIT_PROJECT_ROOT="$d/proj" KIT_CONFIG_OPERATOR="$d/none"
   fail=0
   chk() { [ "$2" = "$3" ] && echo "ok   $1" || { echo "FAIL $1: got [$2] want [$3]"; fail=1; }; }

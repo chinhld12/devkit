@@ -7,7 +7,7 @@
 #
 # Knobs:
 #   KIT_UPDATE_CHECK=0           disable the check
-#   KIT_UPDATE_CHECK_URL=URL     where the latest VERSION is fetched (default: raw.githubusercontent.com master);
+#   KIT_UPDATE_CHECK_URL=URL     where the latest VERSION is fetched (default: raw.githubusercontent.com main; 404s while the repo is private);
 #                                a file:// URL works, which is how the tests run
 #   KIT_UPDATE_STATE_DIR=DIR     cache of {checked_at, latest} (default: config data path cache update-notice)
 # The network is touched at most once per 24h; between fetches the cached latest is compared.

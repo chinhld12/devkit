@@ -175,7 +175,7 @@ recommended default**:
 
 This key resolves root-only (`kit_config_get_root`, never a project `.kit.toml`): it authorizes a
 write in home repos, so the answer goes into the OPERATOR `kit.toml`
-(the path `bash -c '. "$1/lib/config/kit-config.sh"; kit_config_operator' _ "$KIT"` prints: `~/.config/devkit/kit.toml`, or the old `~/.config/devkit/kit.toml` while only that one exists), never `<repo>/.kit.toml`. Preview the
+(the path `bash -c '. "$1/lib/config/kit-config.sh"; kit_config_operator' _ "$KIT"` prints: `~/.config/devkit/kit.toml`), never `<repo>/.kit.toml`. Preview the
 exact `[wrap]` / `follow_through = "<choice>"` line you would add or change in that file and confirm
 before writing, same contract as every other write in this run. A decline (the question is skipped
 or the operator says no) writes nothing; an explicit answer, `off` included, writes that value.

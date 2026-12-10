@@ -52,8 +52,8 @@ _kit_data_sethome() { _KD_HOME="${HOME:-}"; [ -n "$_KD_HOME" ] || _KD_HOME=~; }
 
 # _kit_data_lookup <kind> <name> -- sets _KD_LEGACY _KD_ENV _KD_NOTE; returns 1 when unknown.
 # The table: add an entry HERE and in kit_data_entries, nowhere else. board.json and
-# hermes-links.json always lived in ~/.config/devkit; that stays their legacy path for a host
-# whose XDG_CONFIG_HOME or operator config dir points somewhere else.
+# hermes-links.json live in ~/.config/devkit by default; that path stays their legacy path for a
+# host whose XDG_CONFIG_HOME or operator config dir points somewhere else.
 _kit_data_lookup() {
   _kit_data_sethome
   local h="$_KD_HOME"

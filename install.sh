@@ -774,7 +774,7 @@ kit_register_mod_dir() {
 
 # The plugin's cache dir, when there is one (a roster-only plugin has none): the source of the
 # agents the plugin serves.
-PLUGIN_LIB="$(ls -d "$CLAUDE_DIR"/plugins/cache/devkit/kit/*/lib 2>/dev/null | sort -V | tail -1 || true)"
+PLUGIN_LIB="$(ls -d "$CLAUDE_DIR"/plugins/cache/*/kit/*/lib 2>/dev/null | sort -V | tail -1 || true)"
 
 # kit_retire_bare_command_links -- the plugin serves every command under the kit: prefix, so a
 # bare-name symlink a previous shell install left behind duplicates the slash menu and shadows

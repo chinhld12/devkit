@@ -9,7 +9,7 @@
 # This is the ONE detector: install.sh calls it (`onboard-detect.sh mode`) to decide whether to
 # refuse wiring hooks next to the plugin, and lib/adopt.sh calls it to skip per-project hook wiring,
 # so install, adopt and onboard agree on what "installed as a plugin" means:
-#   plugin present       : $CLAUDE_DIR/plugins/installed_plugins.json names kit@devkit;
+#   plugin present       : $CLAUDE_DIR/plugins/installed_plugins.json names kit@<any marketplace>;
 #       with no roster file, a lib dir under $CLAUDE_DIR/plugins/cache/<marketplace>/kit/*/lib
 #       decides instead. A plugin switched off in settings.json enabledPlugins does not count.
 #   bash hooks live      : $CLAUDE_DIR/settings.json registers >=1 devkit/hooks/*.sh command
@@ -39,8 +39,13 @@ CLAUDE_DIR="${CLAUDE_DIR:-$HOME/.claude}"
 # cache glob decide. Either way a plugin switched off in settings.json (enabledPlugins false) is
 # not present. Grep, not jq, so a first-run probe has no hard jq dependency.
 plugin_present() {
-  local ip="$CLAUDE_DIR/plugins/installed_plugins.json" settings="$CLAUDE_DIR/settings.json" mkt
-  for mkt in devkit; do
+  local ip="$CLAUDE_DIR/plugins/installed_plugins.json" settings="$CLAUDE_DIR/settings.json" mkt mkts
+  if [ -f "$ip" ]; then
+    mkts="$(grep -oE '"kit@[A-Za-z0-9._-]+"' "$ip" 2>/dev/null | sed -E 's/^"kit@//; s/"$//' | sort -u || true)"
+  else
+    mkts="$(ls -d "$CLAUDE_DIR"/plugins/cache/*/kit 2>/dev/null | sed -E 's#/kit$##; s#.*/##' || true)"
+  fi
+  for mkt in $mkts; do
     if [ -f "$settings" ] && grep -Eq "\"kit@$mkt\"[[:space:]]*:[[:space:]]*false" "$settings" 2>/dev/null; then
       continue
     fi

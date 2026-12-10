@@ -194,7 +194,7 @@ fi
 
 # --- preconditions: the room is really clean ---------------------------------------------------
 echo "== preconditions =="
-eq "no ~/.config/devkit or devkit in the fake HOME" "$({ [ -e "$HOME_DIR/.config/devkit" ] || [ -e "$HOME_DIR/.config/devkit" ]; } && echo present || echo absent)" "absent"
+eq "no ~/.config/devkit in the fake HOME" "$([ -e "$HOME_DIR/.config/devkit" ] && echo present || echo absent)" "absent"
 eq "no ~/.claude in the fake HOME" "$([ -e "$HOME_DIR/.claude" ] && echo present || echo absent)" "absent"
 eq "op is not on the clean PATH" "$(cr sh -c 'command -v op' 2>/dev/null)" ""
 eq "direnv is not on the clean PATH" "$(cr sh -c 'command -v direnv' 2>/dev/null)" ""

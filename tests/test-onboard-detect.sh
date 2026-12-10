@@ -126,12 +126,17 @@ assert_eq "install.sh no longer reads installed_plugins.json itself (one detecto
 D="$ROOT/roster"; mkdir -p "$D/plugins"
 echo '{"version":2,"plugins":{"kit@devkit":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
 assert_eq "roster names kit@devkit, no cache dir -> plugin" "$(run_mode "$D")" "plugin"
-# The marketplace's new name reads the same as the old one.
-D="$ROOT/roster-devkit"; mkdir -p "$D/plugins"
-echo '{"version":2,"plugins":{"kit@devkit":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
-assert_eq "roster names kit@devkit, no cache dir -> plugin" "$(run_mode "$D")" "plugin"
-D="$ROOT/cache-devkit"; mkdir -p "$D/plugins/cache/devkit/kit/2.0.0/lib"
-assert_eq "devkit marketplace cache dir and no roster file -> plugin" "$(run_mode "$D")" "plugin"
+# Any marketplace name counts: a kit installed from a renamed or forked marketplace must still
+# stop install.sh from wiring the bash hooks beside it.
+D="$ROOT/roster-othermkt"; mkdir -p "$D/plugins"
+echo '{"version":2,"plugins":{"kit@some-old-marketplace":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
+assert_eq "roster names kit@some-old-marketplace -> plugin" "$(run_mode "$D")" "plugin"
+D="$ROOT/cache-othermkt"; mkdir -p "$D/plugins/cache/some-old-marketplace/kit/2.0.0/lib"
+assert_eq "kit cache under another marketplace, no roster file -> plugin" "$(run_mode "$D")" "plugin"
+D="$ROOT/disabled-othermkt"; mkdir -p "$D/plugins"
+echo '{"version":2,"plugins":{"kit@some-old-marketplace":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
+echo '{"enabledPlugins":{"kit@some-old-marketplace":false}}' > "$D/settings.json"
+assert_eq "kit from another marketplace disabled -> none" "$(run_mode "$D")" "none"
 # Negative control: a roster that names only some other plugin is not the kit.
 D="$ROOT/roster-other"; mkdir -p "$D/plugins"
 echo '{"version":2,"plugins":{"other@elsewhere":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"

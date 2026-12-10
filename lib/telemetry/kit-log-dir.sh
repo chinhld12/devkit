@@ -13,7 +13,7 @@
 #
 # Contract (all functions, no output on load, safe under set -euo pipefail):
 #   kit_resolve_log_dir   -> the durable log dir ($DEVKIT_LOG_DIR wins if set)
-#   kit_legacy_log_dir    -> the original default (~/.claude/devkit/logs)
+#   kit_legacy_log_dir    -> the pre-XDG default inside the install root (~/.claude/devkit/logs)
 #   kit_note_unmigrated [root] -> one stderr line when a legacy dir still exists and kit-migrate never ran
 #   kit_migrate_log_dir   -> kept for the corpus libs that call it at load; now only kit_note_unmigrated
 #
@@ -33,8 +33,7 @@ source "$_KIT_LOG_DIR_SELF/../config/kit-config.sh" || { echo "kit-log-dir: lib/
 # the ledger root is ONE root shared by both planes (the write-side append substrate and the
 # read-side `stats` projection). Precedence:
 #   1. $KIT_LEDGER_DIR      -- the canonical knob (essential-tier config, per-consumer root).
-#   2. $DEVKIT_LOG_DIR -- back-compat alias (the original name; every existing
-#      test pin + the live corpus still resolve through it unchanged).
+#   2. $DEVKIT_LOG_DIR -- alias for $KIT_LEDGER_DIR; test pins use it.
 #   3. [ledger].location in .kit.toml (project) / kit.toml (kit-root), via kit-config.sh:
 #      "isolated" -> $PWD/.kit/logs; "shared" (or unset/empty) -> the XDG default below;
 #      any other value is treated as an explicit path.
