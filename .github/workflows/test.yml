@@ -23,6 +23,17 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# The repo uses sha256 object ids; actions/checkout inits a sha1 repo and cannot fetch from it.
+env:
+  CHECKOUT_SHA256: |
+    set -euo pipefail
+    git init -q --object-format=sha256 "$DEST"
+    auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+    f() { git -C "$DEST" -c http.extraheader="$auth" fetch -q --no-tags "$REPO_URL" "$@"; }
+    if [ "$FULL" = 1 ]; then f '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'; f "$REF"; else f --depth=1 "$REF"; fi
+    git -C "$DEST" checkout -q --detach FETCH_HEAD
+    git -C "$DEST" remote add origin "$REPO_URL"
+
 jobs:
   plan:
     name: plan
@@ -31,13 +42,16 @@ jobs:
       mode: ${{ steps.decide.outputs.mode }}
       suite_count: ${{ steps.decide.outputs.suite_count }}
     steps:
-      # Pinned to release SHA to defend against tag-replay supply-chain attack.
       - name: Checkout repository for PR diff planning
         if: github.event_name == 'pull_request'
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REF: ${{ github.sha }}
+          DEST: .
+          FULL: "1"
+        run: bash -c "$CHECKOUT_SHA256"
 
       - name: Select fast or sharded lane
         id: decide
@@ -93,11 +107,15 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     steps:
-      # Pinned to release SHA to defend against tag-replay supply-chain attack.
-      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
-        with:
-          fetch-depth: 0   # the known-hash list check walks AGENTS.md history; --changed diffs against base sha
-          persist-credentials: false
+      - name: Checkout
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REF: ${{ github.sha }}
+          DEST: .
+          FULL: "1"
+        run: bash -c "$CHECKOUT_SHA256"
 
       # uv, for the lib/stats suites (they call `uv run stats`; run-all.sh collects them with the
       # other module suites under lib/<m>/tests/ and skips them where uv is missing). Pinned to
@@ -140,12 +158,15 @@ jobs:
         # staying within GitHub Actions' 5-concurrent-macOS-job limit on standard hosted runners.
         shard: [1, 2, 3, 4, 5]
     steps:
-      # Pinned to release SHA to defend against tag-replay supply-chain attack.
-      # Update via Dependabot or manually when checkout cuts a new release.
-      - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
-        with:
-          fetch-depth: 0   # the known-hash list check walks AGENTS.md history
-          persist-credentials: false
+      - name: Checkout
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REF: ${{ github.sha }}
+          DEST: .
+          FULL: "1"
+        run: bash -c "$CHECKOUT_SHA256"
 
       # uv, for the lib/stats suites (they call `uv run stats`; run-all.sh collects them with the
       # other module suites under lib/<m>/tests/ and skips them where uv is missing). Pinned to

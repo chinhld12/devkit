@@ -38,24 +38,39 @@ concurrency:
   group: repokit-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+# The repo uses sha256 object ids; actions/checkout inits a sha1 repo and cannot fetch from it.
+env:
+  CHECKOUT_SHA256: |
+    set -euo pipefail
+    git init -q --object-format=sha256 "$DEST"
+    auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+    f() { git -C "$DEST" -c http.extraheader="$auth" fetch -q --no-tags "$REPO_URL" "$@"; }
+    if [ "$FULL" = 1 ]; then f '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'; f "$REF"; else f --depth=1 "$REF"; fi
+    git -C "$DEST" checkout -q --detach FETCH_HEAD
+    git -C "$DEST" remote add origin "$REPO_URL"
+
 jobs:
   pr-shape:
     runs-on: ubuntu-latest
     steps:
       - name: Check scripts at the base sha
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          ref: ${{ github.event.pull_request.base.sha }}
-          path: base
-          persist-credentials: false
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REF: ${{ github.event.pull_request.base.sha }}
+          DEST: base
+          FULL: "0"
+        run: bash -c "$CHECKOUT_SHA256"
       - name: PR head, as data
-        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          path: head
-          allow-unsafe-pr-checkout: true
-          fetch-depth: 0
-          persist-credentials: false
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REF: ${{ github.event.pull_request.head.sha }}
+          DEST: head
+          FULL: "1"
+        run: bash -c "$CHECKOUT_SHA256"
       - name: PR shape
         working-directory: head
         env:
