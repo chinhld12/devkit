@@ -1,0 +1,2 @@
+# local index built inside the module dir (default lives in ~/.claude/prose-rag/)
+*.db

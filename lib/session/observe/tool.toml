@@ -1,0 +1,23 @@
+name        = "session-observe"
+description = "Report my own Claude Code usage from session transcripts: which Skills and tools fire (with error rates) and per-hook execution latency (p50/p95/max) plus hook errors. Pure JSONL parsing of ~/.claude/projects, no instrumentation. Shares its JSONL turn-parser with session-recall via lib/session/parse_transcript.py -- the two CLIs stay separate (aggregate stats vs. point-lookup search are different mental models)."
+language    = "python"
+status      = "pilot"
+entry       = "bin/session-observe"
+created     = 2026-06-14
+
+# Moved into dwarves-kit (kit-foldin SG-03, 2026-07-05) from ops-toolkit's
+# tools/session-observe/, renamed session-observe -> session-observe per the kit naming
+# rule (drop the host-agent prefix; the object is the agent SESSION/transcript,
+# not "cc" itself). Keeps all 3 bins verbatim (bin/session-observe, bin/session-semantic,
+# bin/session-report -- surgical, renaming binary names churns tests for zero
+# navigation win, same call SG-04 made for skill-curator's bin/cc-improve).
+# The ops-toolkit copy retires in the paired batched retire sweep.
+consumers   = []
+
+systems     = ["claude-code", "infra-mon"]
+
+# session-report reads these env vars at runtime, else the commands in the operator's kit.toml
+# [session_report] hmac_key_cmd / hb_token_cmd. The kit holds no vault reference.
+secrets     = ["SESSION_REPORT_HMAC_KEY", "SESSION_REPORT_HB_TOKEN"]
+
+depends_on  = []

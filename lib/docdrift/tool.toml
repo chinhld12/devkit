@@ -1,0 +1,10 @@
+[tool]
+name = "docdrift"
+status = "stable"
+summary = "Doc-drift checks: dead in-repo path references in living docs (refcheck.sh), and a diff cross-check against declared external public docs (external.sh)"
+entry = "refcheck.sh"
+language = "bash"
+
+[links]
+skill = "skills/doc-drift/SKILL.md"
+pattern = "docs/patterns/audit-loop.md"

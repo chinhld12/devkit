@@ -1,0 +1,67 @@
+# One config file for consolelabs/devkit itself.
+# [repo] belongs to Repokit (pr-shape, pr-merge, repokit check).
+# [dev.*] belongs to devkit: this repo's own overrides of the shipped defaults.
+# The defaults every install gets live in defaults/kit.toml, not here.
+
+[repo]
+# Public open-source repository: GitHub-hosted runners, public tracker, no private canvas or board.
+profile = "public-app"
+
+# A sole maintainer: their own door PR needs no second yes (MRG-04). A harness PR still needs a
+# recorded yes to its exact head commit (MRG-06).
+maintainers = ["tieubao"] # boundary-ok: the GitHub login the merge guard compares against
+
+# Paths where a change is hard to undo. Keep in step with the door table in AGENTS.md (MRG-04).
+# scripts/, .github/, .githooks/, .claude/ and this file are guarded separately by MRG-06.
+# devkit inherits this list into its full-lane floor.
+door_paths = ["hooks/", "lib/gate/", "install.sh", "SECURITY.md", "LICENSE"]
+
+# Empty on purpose: CHANGELOG.md is Keep a Changelog prose (### Added, ### COMPAT), not the
+# lowercase tag prefixes REL-01 reads. Set ["bin/", "hooks/", "lib/"] once the format aligns.
+product_paths = []
+
+# GitHub-hosted runners: free on a public repo, and no private runner is exposed to fork PRs.
+runner_labels = ["ubuntu-latest"]
+
+# The bash suites test every stack, lib/stats/pyproject.toml included; test.yml runs this on every PR (CI-03).
+test_commands = ["bash tests/run-all.sh"]
+
+# Synthetic fake-token fixture exercised by tests/test-harvest-sweep.sh.
+secret_scan_exclude = ["tests/fixtures/harvest-sweep/credential-evidence.txt"]
+
+[[repo.waiver]]
+id = "BLD-05"
+reason = ".agents/skills/ is the kit's shipped skill set: install.sh links each SKILL.md into every user's home, so a repokit ship-pr there would ship to all users beside /kit:ship, which this repo ships through; .claude/skills/ is gitignored."
+expires = "2027-06-01"
+
+# The kit's own enforcement code counts as a hard path, so an edit to it needs the full lane's
+# gates at push. Adds to the built-in hard paths; nothing here can remove one.
+[dev.lanes]
+extra_hard_paths = "^hooks/|^lib/gate/|^lib/classify/|^lib/config/|^(defaults/)?kit[.]toml$"
+
+# lib/session/ is session transcript tooling (observe, recall, search), not authentication. The auth
+# hard path reads the directory name "session" as auth. Auth only: secret, ci, infra and kit-config
+# paths under it still hit, and lib/session.ts stays a canary.
+[[dev.gate.hard_path_exempt]]
+paths  = ["lib/session/**"]
+kinds  = ["auth"]
+reason = "lib/session/ is session transcript tooling, not authentication"
+
+[dev.merge]
+# Kit-driven merges run the repo's merge guard instead of a bare squash merge.
+command = "bash scripts/pr-merge.sh"
+
+# Opt-in formal model checks (lib/prove/run.sh), advisory: no hook or gate reads them.
+# The pilot models the same-slug claim in lib/goal/goal-registry.sh. Quint is installed by the
+# operator, never by the kit; without a JVM, quint verify cannot run, so the pilot simulates.
+[dev.prove]
+enabled = true
+
+[dev.prove.goal-claim]
+tool       = "quint"
+file       = "models/goal-claim.qnt"
+binds      = "lib/goal/goal-registry.sh"
+invariants = "NoTakeover,AtMostOneHolder"
+witnesses  = "ClaimHeldByA,ClaimHeldByB"
+mode       = "simulate"
+max_steps  = "12"
