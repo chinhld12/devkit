@@ -43,7 +43,7 @@
 #   precedent.sh -h | --help | help
 #
 # Surfaces searched (repo-relative when present): docs/specs/, docs/decisions/,
-# docs/retro/, docs/verification/, plus run-ledger reasons in $DWARVES_KIT_LOG_DIR/runs/
+# docs/retro/, docs/verification/, plus run-ledger reasons in $DEVKIT_LOG_DIR/runs/
 # (records); tools, scripts, skills, commands, agents, executables, crons, memory per the
 # registry (inventory).
 set -euo pipefail

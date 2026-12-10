@@ -8,7 +8,7 @@ Relates-to: `docs/briefs/DECISION-BRIEF-config-layer.md` (open question 2, "stab
 
 ## Problem
 
-Consumers of the kit reach into `$DWARVES_KIT/lib/<subsystem>/<file>.sh` DEEP paths.
+Consumers of the kit reach into `$DEVKIT/lib/<subsystem>/<file>.sh` DEEP paths.
 That coupling is fragile: the kit-modularity regroup moved `lib/board.sh` ->
 `lib/board/board.sh` with no flat compat shim, which SILENTLY broke every consumer that
 hard-referenced the old path (ops-toolkit's `_meta/board` / `board-all` shims; fixed
@@ -52,11 +52,11 @@ subsystem:
 
 Each wrapper resolves its target relative to its OWN location
 (`SELF_DIR/../lib/<sub>/<entry>.sh`), so the same file works in the kit repo (dev) and in
-the copied install (`$DWARVES_KIT/bin` sits next to `$DWARVES_KIT/lib`). `install.sh`
+the copied install (`$DEVKIT/bin` sits next to `$DEVKIT/lib`). `install.sh`
 copies `bin/` into the install alongside `lib/` (and symlinks it on a plugin-compat
 machine), and uninstall removes it.
 
-**The invariant.** A consumer references `$DWARVES_KIT/bin/<name>`, NEVER a deep lib
+**The invariant.** A consumer references `$DEVKIT/bin/<name>`, NEVER a deep lib
 path. When the internal `lib/` layout is reorganised, the blast radius is the ONE
 kit-owned wrapper line inside `bin/<name>`, not every consumer. The internal reorg is
 absorbed BELOW the stable interface (and, for `classify`/`gate`, one layer lower still,
@@ -88,9 +88,9 @@ dir (a real seam), not a legacy back-compat symlink at the old path.
 - Rewriting every internal `bash lib/<sub>/<file>.sh` call-site; those are kit-internal
   and move WITH lib, so they are not the fragile consumer reach this spec fixes.
 - Installing the `bin/` shims onto the system `PATH`; consumers reference
-  `$DWARVES_KIT/bin/<name>` explicitly (the same `$DWARVES_KIT` they already resolve).
+  `$DEVKIT/bin/<name>` explicitly (the same `$DEVKIT` they already resolve).
 - The ops-toolkit `_meta/board` / `board-all` repoint itself: that lives in ANOTHER repo
-  and ships as a documented follow-up (see the PR body), not in this dwarves-kit change.
+  and ships as a documented follow-up (see the PR body), not in this devkit change.
 
 ## Verification
 

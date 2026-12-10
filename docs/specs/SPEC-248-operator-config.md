@@ -15,7 +15,7 @@ The resolver reads two files: a per-project `.kit.toml` and the kit-root `kit.to
 
 ### Approaches considered
 
-1. **A third file the operator owns, read between the project and the kit root.** `kit_config_operator()` prints `${KIT_CONFIG_OPERATOR:-${XDG_CONFIG_HOME:-$HOME/.config}/dwarves-kit}/kit.toml`. `kit_config_get` resolves project > operator > kit-root > default; `kit_config_get_root` resolves operator > kit-root > default. Tradeoff: one more file to explain and one more layer in every read.
+1. **A third file the operator owns, read between the project and the kit root.** `kit_config_operator()` prints `${KIT_CONFIG_OPERATOR:-${XDG_CONFIG_HOME:-$HOME/.config}/devkit}/kit.toml`. `kit_config_get` resolves project > operator > kit-root > default; `kit_config_get_root` resolves operator > kit-root > default. Tradeoff: one more file to explain and one more layer in every read.
 2. **A per-key env var for each operator path.** Tradeoff: every new consumer key needs a new env var, a new registry row, and a shell that exports it before any command runs. That is the ad-hoc pattern ADR-0034 decision 4 removed.
 
 ### Chosen approach + why
@@ -48,7 +48,7 @@ kit_config_get <key>                     kit_config_get_root <key>
 
 | Name | Shape | Contract |
 |---|---|---|
-| `kit_config_operator` | `kit_config_operator` -> path | Prints `${KIT_CONFIG_OPERATOR:-${XDG_CONFIG_HOME:-$HOME/.config}/dwarves-kit}/kit.toml`. No read, no side effect. |
+| `kit_config_operator` | `kit_config_operator` -> path | Prints `${KIT_CONFIG_OPERATOR:-${XDG_CONFIG_HOME:-$HOME/.config}/devkit}/kit.toml`. No read, no side effect. |
 | `kit_config_get` | `kit_config_get <section.key> [default]` | project > operator > kit-root > default. |
 | `kit_config_get_root` | `kit_config_get_root <section.key> [default]` | operator > kit-root > default. The project layer never participates. |
 | `[wrap] before` | `kit.toml` key, string | Names a skill `/kit:wrap` invokes before step 0. Resolved with `kit_config_get_root`. Empty means no skill runs. |

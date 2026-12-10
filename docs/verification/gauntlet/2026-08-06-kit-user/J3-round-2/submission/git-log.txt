@@ -5,5 +5,5 @@ a742b77 docs: record SHIP review verdict; update README for --repeat
 37aa53b spec: add test plan coverage matrix to SPEC-001
 745f6a1 spec: validate SPEC-001, flip Status to VALIDATED
 dcd6b59 spec: SPEC-001 add --repeat N flag to shout CLI
-fa00b86 chore: adopt dwarves-kit operate-contract (spine)
+fa00b86 chore: adopt devkit operate-contract (spine)
 49d9ef6 chore: fixture seed

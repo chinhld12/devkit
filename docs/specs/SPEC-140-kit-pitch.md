@@ -12,7 +12,7 @@ Every gated run in this kit already produces the raw ingredients a third-party a
 to say yes: the spec's Problem/Solution, the proof-of-done's confirmation run-table +
 negative controls, `docs/implementation-notes/<slug>.md`'s Deviations, and (since SPEC-138)
 the gate ledger's `grill` record. Nobody assembles them for an OUTWARD audience. PR bodies
-(`commands/ship.md` Step 8) are written for the merger, in git-diff order; a Dwarves teammate,
+(`commands/ship.md` Step 8) are written for the merger, in git-diff order; a teammate,
 a client, or an approver who was not in the room needs a different ordering, outcome first,
 because approvals accelerate when (a) the approver's own likely unknowns are pre-answered and
 (b) they can see the failure points an expert would have anticipated were actually accounted

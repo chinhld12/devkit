@@ -25,7 +25,7 @@ Measured on a Mac Mini, best of three:
 
 | Repo | Specs | Filter alone | Whole hook |
 |---|---|---|---|
-| dwarves-kit | 267 | 2.29s | 2.15s |
+| devkit | 267 | 2.29s | 2.15s |
 | ops-toolkit | 33 | 0.26s | 0.38s |
 | dotfiles | 0 | 0.01s | 0.09s |
 
@@ -66,11 +66,11 @@ obvious: a mechanical cut in process spawns. The live rule, the branch-match rul
 
 ## Acceptance criteria
 
-- AC1: stdout is byte-identical to the pre-change hook on: ops-toolkit, dotfiles, dwarves-kit, an empty non-git dir, and a fixture repo on branches `main`, `feat/gateway`, `fix/db-migrate`, `feat/api-auth`, `feat/gate-check`, `chore/a`, plus a single-live-spec case. That makes 11 cases.
+- AC1: stdout is byte-identical to the pre-change hook on: ops-toolkit, dotfiles, devkit, an empty non-git dir, and a fixture repo on branches `main`, `feat/gateway`, `fix/db-migrate`, `feat/api-auth`, `feat/gate-check`, `chore/a`, plus a single-live-spec case. That makes 11 cases.
 - AC2: the fixture covers a lowercase `status:` line, a late `Status: parked` line after a live Status, a spec with no Status line, an empty spec file, a dangling symlink, and a mode-000 spec (the last only when not running as root).
 - AC3: `bash tests/test-hooks.sh` passes, including the new assertions over the AC2 edge fixture.
 - AC4: the new assertion goes red when the awk pass stops case-folding. Proven with `lib/gate/negctl.sh`.
-- AC5: the hook takes under 0.5s on dwarves-kit, best of three on a lightly loaded machine, down from 2.15s. Under load (load average 25) it measured 0.87s against 4.8s for the old hook.
+- AC5: the hook takes under 0.5s on devkit, best of three on a lightly loaded machine, down from 2.15s. Under load (load average 25) it measured 0.87s against 4.8s for the old hook.
 
 ## Out of scope
 

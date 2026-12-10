@@ -33,10 +33,10 @@ row-append + root-location live. Interface (sourced by writers, also a standalon
 instead of re-implementing `printf >> "$file"` + `mkdir -p`. Back-compat: identical bytes to
 identical files.
 
-**D2. `KIT_LEDGER_DIR` is the one root, aligning the legacy `DWARVES_KIT_LOG_DIR`.** ONE
+**D2. `KIT_LEDGER_DIR` is the one root, aligning the legacy `DEVKIT_LOG_DIR`.** ONE
 resolver (`lib/telemetry/kit-log-dir.sh`, extended) with precedence:
-`KIT_LEDGER_DIR` (canonical, wins) -> `DWARVES_KIT_LOG_DIR` (back-compat alias) -> XDG default
-(`${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/logs`). A **set-but-empty** `KIT_LEDGER_DIR`
+`KIT_LEDGER_DIR` (canonical, wins) -> `DEVKIT_LOG_DIR` (back-compat alias) -> XDG default
+(`${XDG_STATE_HOME:-$HOME/.local/state}/devkit/logs`). A **set-but-empty** `KIT_LEDGER_DIR`
 is a FATAL clean error (the "silent-wrong-path" guard: an empty root would append to a relative
 `runs/...` path). Both planes (substrate writer + `stats` reader) resolve through the same
 precedence, so the writer writes and `stats` reads the SAME root. Tests point `KIT_LEDGER_DIR`
@@ -97,7 +97,7 @@ Run from the worktree root.
 ## After state
 
 - `lib/ledger/ledger.sh` substrate exists; `gate-ledger.sh`/`proof-ledger.sh` route through it.
-- `KIT_LEDGER_DIR` honored by resolver + `stats`; `DWARVES_KIT_LOG_DIR` still works.
+- `KIT_LEDGER_DIR` honored by resolver + `stats`; `DEVKIT_LOG_DIR` still works.
 - `lib/stats/` (was `tools/ledger-observatory/`); no persistent DuckDB cache; no read-side
   `observatory` identifier survives.
 - `lib/session/{observe,recall,intel}/`, `lib/skill-curator/`, `lib/plugin-check/` exist;

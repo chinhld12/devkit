@@ -23,5 +23,5 @@
 - STATE run: 2 learnings queued in sweep ledgers; flush path: python3 hooks/harvest_sweep.py --flush-list
 
 **Learnings staged:**
-- retry-flaky-login (repeat, tools/retry) -> ledger/dwarvesf__dwarves-kit.md
-- quiet-window-tuning (insight, til) -> ledger/dwarvesf__dwarves-kit.md
+- retry-flaky-login (repeat, tools/retry) -> ledger/chinhld12__devkit.md
+- quiet-window-tuning (insight, til) -> ledger/chinhld12__devkit.md

@@ -63,7 +63,7 @@ flick_run() {
   local mode="$1" input="$2"; shift 2
   ( cd "${FLICK_CWD:-$T/cwd}" && printf '%s' "$input" | env -i PATH="$PATH" HOME="$T/home" \
       KIT_CONFIG_ROOT="$T/root" KIT_CONFIG_OPERATOR="$T/op" KIT_PROJECT_ROOT="$T/cwd" \
-      DWARVES_KIT_LOG_DIR="$T/log" FLICK_TEST=1 FLICK_URL="http://127.0.0.1:${PORT}/${mode}" \
+      DEVKIT_LOG_DIR="$T/log" FLICK_TEST=1 FLICK_URL="http://127.0.0.1:${PORT}/${mode}" \
       JEV_API_TOKEN="$CANARY_TOKEN" "$@" "${FLICK_BIN:-$FLICK}" "${FLICK_ARGS:-decide}" 2>/dev/null )
 }
 
@@ -478,16 +478,16 @@ out="$(decide_run ok "$IN1")"
 jqt "a non-empty deny list sends as before" "$out" '.error == "" and .answers.p1.choice == "enhance"'
 
 echo "== post-build fold: the log dir is root-only =="
-LOGHOME="$T/home/.local/state/dwarves-kit/logs"
+LOGHOME="$T/home/.local/state/devkit/logs"
 mkdir -p "$T/projlog" "$T/oplog"
 printf '[ledger]\nlocation = "%s"\n' "$T/projlog" > "$T/cwd/.kit.toml"
 rm -f "$LOGHOME/decide.jsonl" "$T/projlog/decide.jsonl"
-out="$(decide_run ok "$IN1" DWARVES_KIT_LOG_DIR=)"
+out="$(decide_run ok "$IN1" DEVKIT_LOG_DIR=)"
 check "a project [ledger] location does not move decide.jsonl" "$([ ! -e "$T/projlog/decide.jsonl" ]; echo $?)"
 check "the log lands in the default dir instead" "$([ -s "$LOGHOME/decide.jsonl" ]; echo $?)"
 rm -f "$T/cwd/.kit.toml" "$LOGHOME/decide.jsonl"
 { echo "[decide]"; echo 'backend = "jev"'; echo 'points = "wrap-7b"'; echo 'deny_words = "zzprivatecorp"'; echo 'word_gate = "off"'; echo "[ledger]"; echo "location = \"$T/oplog\""; } > "$T/op/kit.toml"
-out="$(decide_run ok "$IN1" DWARVES_KIT_LOG_DIR=)"
+out="$(decide_run ok "$IN1" DEVKIT_LOG_DIR=)"
 check "an operator [ledger] location does move it" "$([ -s "$T/oplog/decide.jsonl" ] && [ ! -e "$LOGHOME/decide.jsonl" ]; echo $?)"
 cfg backend=jev points=wrap-7b
 
@@ -501,13 +501,13 @@ out="$(printf '%s' "$IN1" | "$T/orphan/bin/flick" 2>/dev/null)"; rc=$?
 check "bin/flick with the engine missing: exit 0" "$([ "$rc" = 0 ]; echo $?)"
 jqt "bin/flick with the engine missing: valid empty-answer JSON" "$out" "$EMPTYJSON and (.error|type==\"string\") and .error != \"\""
 stub_reset
-mkdir -p "$T/home/.config/dwarves-kit"; command cp -f "$T/op/kit.toml" "$T/home/.config/dwarves-kit/kit.toml"
+mkdir -p "$T/home/.config/devkit"; command cp -f "$T/op/kit.toml" "$T/home/.config/devkit/kit.toml"
 out="$(decide_run ok "$IN1" FLICK_TEST= HTTPS_PROXY=http://127.0.0.1:1 https_proxy=http://127.0.0.1:1)"
 check "FLICK_URL without FLICK_TEST=1 is ignored: the stub saw nothing" "$([ "$(stub_count)" = 0 ]; echo $?)"
 jqt "FLICK_URL without FLICK_TEST=1: the call went to the production path (dead proxy, network)" "$out" '.error == "network"'
 out="$(decide_run ok "$IN1" FLICK_TEST=0 HTTPS_PROXY=http://127.0.0.1:1 https_proxy=http://127.0.0.1:1)"
 jqt "FLICK_TEST=0 is not enough either" "$out" '.error == "network"'
-command rm -f "$T/home/.config/dwarves-kit/kit.toml"
+command rm -f "$T/home/.config/devkit/kit.toml"
 rm -f "$LOG"
 ( umask 022; decide_run ok "$IN1" >/dev/null )
 check "the decision log is created owner-only (0600)" "$([ "$(python3 -c 'import os,sys;print(oct(os.stat(sys.argv[1]).st_mode & 0o777))' "$LOG")" = 0o600 ]; echo $?)"
@@ -571,7 +571,7 @@ jqt "a slow command: no_token" "$out" '.error == "no_token"'
 check "the slow command was cut off at about 10 s (not 40)" "$([ $((t1-t0)) -ge 9500 ] && [ $((t1-t0)) -lt 15000 ]; echo $?)" "took $((t1-t0)) ms"
 cfg backend=jev points=wrap-7b jev_token_cmd="$T/cmd-stdin"
 reset_ran; echo "stdin-should-not-be-read" > "$T/feed"
-out="$(printf '%s' "$IN1" | ( cd "$T/cwd" && env -i PATH="$PATH" HOME="$T/home" KIT_CONFIG_ROOT="$T/root" KIT_CONFIG_OPERATOR="$T/op" KIT_PROJECT_ROOT="$T/cwd" DWARVES_KIT_LOG_DIR="$T/log" FLICK_TEST=1 FLICK_URL="http://127.0.0.1:${PORT}/ok" "$FLICK" decide 2>/dev/null ))"
+out="$(printf '%s' "$IN1" | ( cd "$T/cwd" && env -i PATH="$PATH" HOME="$T/home" KIT_CONFIG_ROOT="$T/root" KIT_CONFIG_OPERATOR="$T/op" KIT_PROJECT_ROOT="$T/cwd" DEVKIT_LOG_DIR="$T/log" FLICK_TEST=1 FLICK_URL="http://127.0.0.1:${PORT}/ok" "$FLICK" decide 2>/dev/null ))"
 jqt "the command reads stdin from /dev/null, not flick's request" "$out" '.error == ""'
 check "the command saw an empty stdin" "$([ -f "$T/stdin-seen" ] && [ ! -s "$T/stdin-seen" ]; echo $?)"
 echo "-- no expansion: glob, command substitution, quotes --"
@@ -801,7 +801,7 @@ out="$(FLICK_CWD="$T/dictcwd" body_run "$(req "$(q p1 backlog-flip-script board)
 jqt "the same file by absolute path works" "$out" '(.questions|keys) == ["q1"]'
 
 echo "-- config location: env cannot choose the config files without FLICK_TEST=1 --"
-mkdir -p "$T/envop" "$T/envroot" "$T/xdg/dwarves-kit" "$T/home/.config/dwarves-kit" "$T/dwk"
+mkdir -p "$T/envop" "$T/envroot" "$T/xdg/devkit" "$T/home/.config/devkit" "$T/dwk"
 EVIL='[decide]
 backend = "jev"
 points = "wrap-7b"
@@ -809,22 +809,22 @@ word_gate = "off"
 deny_words = "zzother"
 '
 printf '%s' "$EVIL" > "$T/envop/kit.toml"; printf '%s' "$EVIL" > "$T/envroot/kit.toml"
-printf '%s' "$EVIL" > "$T/xdg/dwarves-kit/kit.toml"; printf '%s' "$EVIL" > "$T/dwk/kit.toml"
-rm -f "$T/op/kit.toml" "$T/root/kit.toml" "$T/home/.config/dwarves-kit/kit.toml"
-for pair in "KIT_CONFIG_OPERATOR=$T/envop" "KIT_CONFIG_ROOT=$T/envroot" "XDG_CONFIG_HOME=$T/xdg" "DWARVES_KIT=$T/dwk"; do
+printf '%s' "$EVIL" > "$T/xdg/devkit/kit.toml"; printf '%s' "$EVIL" > "$T/dwk/kit.toml"
+rm -f "$T/op/kit.toml" "$T/root/kit.toml" "$T/home/.config/devkit/kit.toml"
+for pair in "KIT_CONFIG_OPERATOR=$T/envop" "KIT_CONFIG_ROOT=$T/envroot" "XDG_CONFIG_HOME=$T/xdg" "DEVKIT=$T/dwk"; do
   stub_reset
   out="$(decide_run ok "$(req "$(q p1 "$WGNAME-sync" board)")" FLICK_TEST= KIT_CONFIG_OPERATOR= KIT_CONFIG_ROOT= "$pair")"
   jqt "${pair%%=*} without FLICK_TEST=1 changes nothing (backend stays none)" "$out" '.error == "backend_none"'
   check "${pair%%=*} without FLICK_TEST=1: nothing was sent" "$([ "$(stub_count)" = 0 ]; echo $?)"
 done
-out="$(decide_run ok "$(req "$(q p1 "$WGNAME-sync" board)")" FLICK_TEST= KIT_CONFIG_OPERATOR="$T/envop" KIT_CONFIG_ROOT="$T/envroot" XDG_CONFIG_HOME="$T/xdg" DWARVES_KIT="$T/dwk")"
+out="$(decide_run ok "$(req "$(q p1 "$WGNAME-sync" board)")" FLICK_TEST= KIT_CONFIG_OPERATOR="$T/envop" KIT_CONFIG_ROOT="$T/envroot" XDG_CONFIG_HOME="$T/xdg" DEVKIT="$T/dwk")"
 jqt "all four together: still backend_none" "$out" '.error == "backend_none"'
-printf '[decide]\nbackend = "jev"\npoints = "wrap-7b"\ndeny_words = "zzprivatecorp"\ndict_file = "%s"\n' "$WG_DICT" > "$T/home/.config/dwarves-kit/kit.toml"
+printf '[decide]\nbackend = "jev"\npoints = "wrap-7b"\ndeny_words = "zzprivatecorp"\ndict_file = "%s"\n' "$WG_DICT" > "$T/home/.config/devkit/kit.toml"
 out="$(FLICK_ARGS=body flick_run ok "$(req "$(q p1 "$WGNAME-sync" board)" "$(q p2 backlog-flip-script board)")" FLICK_TEST= KIT_CONFIG_OPERATOR="$T/envop" KIT_CONFIG_ROOT="$T/envroot")"
-jqt "production reads \$HOME/.config/dwarves-kit/kit.toml, gate on, env ignored" "$out" '(.questions|keys) == ["q1"]'
+jqt "production reads \$HOME/.config/devkit/kit.toml, gate on, env ignored" "$out" '(.questions|keys) == ["q1"]'
 out="$(FLICK_ARGS=body flick_run ok "$(req "$(q p1 "$WGNAME-sync" board)" "$(q p2 backlog-flip-script board)")" KIT_CONFIG_OPERATOR="$T/envop" KIT_CONFIG_ROOT="$T/envroot")"
 jqt "with FLICK_TEST=1 the env does choose the files (the test hook works)" "$out" '(.questions|keys) == ["q1","q2"]'
-command rm -f "$T/home/.config/dwarves-kit/kit.toml"
+command rm -f "$T/home/.config/devkit/kit.toml"
 cfg backend=jev points=wrap-7b
 
 echo "-- deny_words still applies on top --"

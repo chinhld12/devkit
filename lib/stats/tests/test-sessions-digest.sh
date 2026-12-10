@@ -66,7 +66,7 @@ gate_row() {
 # ---- env: point every source at the fixtures (isolate ALL of them, not just this sub-goal's,
 #      per SG-03's cross-suite-regression lesson: an unisolated shared source silently pollutes
 #      an unrelated suite's assertions) --------------------------------------------------------
-export DWARVES_KIT_LOG_DIR="$KITLOG"
+export DEVKIT_LOG_DIR="$KITLOG"
 export STATS_GIT_REPO_DIR="$GITREPO"
 export STATS_TIDE_DB="$FIX/state.sqlite"
 export STATS_TGCLEANUP_DIR="$FIX/tg"

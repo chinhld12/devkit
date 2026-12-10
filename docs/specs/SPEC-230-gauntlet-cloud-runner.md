@@ -92,7 +92,7 @@ max_parallel_probes = 3           # campaign fan-out cap (single-tenant per camp
 probe_key_ref       = "op://..."  # local/ssh rounds only
 
 [gauntlet.cloud_envs]             # canonical origin URL -> environment; FAIL CLOSED on miss
-"github.com/dwarvesf/dwarves-kit" = "gauntlet-dwarves"
+"github.com/chinhld12/devkit" = "gauntlet-devkit"
 "github.com/tieubao/*"            = "gauntlet-personal"
 ```
 

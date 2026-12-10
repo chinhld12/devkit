@@ -12,7 +12,7 @@ What you ran, what you expected, and what you got instead.
 
 ## Environment
 
-- Install mode: plugin (`/plugin install kit@dwarves-marketplace`) or `install.sh`
+- Install mode: plugin (`/plugin install kit@devkit`) or `install.sh`
 - Kit version or commit: contents of `VERSION`, or `git rev-parse --short HEAD`
 - Runtime: Claude Code (version) or Codex
 - OS and shell:
@@ -28,7 +28,7 @@ For example `/kit:ship`, `hooks/safety-gate.sh`, `bash bin/wrap`.
 
 ## Debug output
 
-Re-run with `DWARVES_KIT_DEBUG=1`. Paste the output below and remove secrets, tokens and personal paths first.
+Re-run with `DEVKIT_DEBUG=1`. Paste the output below and remove secrets, tokens and personal paths first.
 
 ```
 ```

@@ -27,7 +27,7 @@ source lib/config/kit-config.sh
 # operator-controlled env var) still overrides.
 HOST="${GAUNTLET_RUNNER_HOST:-$(kit_config_get_root gauntlet.runner_host local)}"
 # The shipped kit.toml leaves probe_key_ref empty: the operator sets their own ref in
-# ~/.config/dwarves-kit/kit.toml [gauntlet]. A remote run needs it (checked below).
+# ~/.config/devkit/kit.toml [gauntlet]. A remote run needs it (checked below).
 KEY_REF="$(kit_config_get_root gauntlet.probe_key_ref "")"
 
 # The prompt lives in /work/PROMPT.txt (written by run.sh); the command never
@@ -43,7 +43,7 @@ fi
 # Refuse before shipping anything: the runner host resolves the probe key from this ref.
 case "${KEY_REF}" in
   ""|*"<"*">"*)
-    echo "gauntlet.probe_key_ref is unset (or still a placeholder), and runner_host=${HOST} needs it. Set your own 1P ref in ~/.config/dwarves-kit/kit.toml [gauntlet] probe_key_ref = \"op://<vault>/<item>/credential\"." >&2
+    echo "gauntlet.probe_key_ref is unset (or still a placeholder), and runner_host=${HOST} needs it. Set your own 1P ref in ~/.config/devkit/kit.toml [gauntlet] probe_key_ref = \"op://<vault>/<item>/credential\"." >&2
     exit 65
     ;;
 esac

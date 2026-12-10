@@ -29,7 +29,7 @@ TODAY="$(date +%Y-%m-%d)"
 # ============================================================
 echo "== happy path: creates the file with header, appends one block, round-trips via parse =="
 # ============================================================
-IN1='{"title":"Route Explore subagents to Haiku","intent":"cut inherited Opus spend","home":"dwarves-kit","staging":"'"$STAGE"'"}'
+IN1='{"title":"Route Explore subagents to Haiku","intent":"cut inherited Opus spend","home":"devkit","staging":"'"$STAGE"'"}'
 OUT1="$(printf '%s' "$IN1" | python3 "$SF" stage)"; RC1=$?
 chk "happy: exit 0" "$([ "$RC1" -eq 0 ]; echo $?)"
 chk "happy: staging file created" "$([ -f "$STAGE" ]; echo $?)"
@@ -38,7 +38,7 @@ chk_has "happy: prints the staged title line" "$OUT1" "## [staged] Route Explore
 
 PARSED1="$(python3 "$SF" parse "$STAGE")"
 chk_has "roundtrip: title" "$PARSED1" '"title": "Route Explore subagents to Haiku"'
-chk_has "roundtrip: Home field" "$PARSED1" '"Home": "dwarves-kit"'
+chk_has "roundtrip: Home field" "$PARSED1" '"Home": "devkit"'
 chk_has "roundtrip: Source cites today's date" "$PARSED1" "session $TODAY"
 
 # ============================================================

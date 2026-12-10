@@ -81,5 +81,5 @@ Exit: 0
 ## Reproduce
 
 ```bash
-cd <dwarves-kit> && bash lib/session/audit/tests/smoke.sh
+cd <devkit> && bash lib/session/audit/tests/smoke.sh
 ```

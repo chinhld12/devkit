@@ -298,4 +298,4 @@ Two smaller ones. `rid` is the branch slug with its leading `type/` segment stri
 stay byte-identical to `hooks/ship-gate.sh`'s `${BRANCH#*/}`; off a work branch it fails loudly
 rather than record under a wrong key. And `tests/test-ship-gate-profiles.sh` prints
 `[NO EXECUTABLE CHECK: ship-gate hook not installed]` and passes when the kit is not installed to
-`~/.claude/dwarves-kit`, so a green run there proves nothing on a dev checkout.
+`~/.claude/devkit`, so a green run there proves nothing on a dev checkout.

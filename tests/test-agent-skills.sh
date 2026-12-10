@@ -102,7 +102,7 @@ for MODE in bash plugin; do
   H="$T/home-$MODE"; S="$H/.agents/skills"; mkdir -p "$H/.claude"
   if [ "$MODE" = plugin ]; then
     mkdir -p "$H/.claude/plugins"
-    printf '%s\n' '{"version":2,"plugins":{"kit@dwarves-marketplace":[{"scope":"user"}]}}' > "$H/.claude/plugins/installed_plugins.json"
+    printf '%s\n' '{"version":2,"plugins":{"kit@devkit":[{"scope":"user"}]}}' > "$H/.claude/plugins/installed_plugins.json"
   fi
   check "$MODE: install exits 0" run_install "$H"
   if grep -q 'COMPAT-ONLY' "$T/install.log"; then GOT=plugin; else GOT=bash; fi

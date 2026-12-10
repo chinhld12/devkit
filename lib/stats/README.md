@@ -14,7 +14,7 @@ of truth. This retires the earlier persistent `~/.cache/.../ledger.duckdb` cache
 
 **History.** Renamed from `ledger-observatory` (kit-modularity SG-02, 2026-07-05): the read
 side never carries a `-ledger` name (write-side streams correctly keep it). Previously
-migrated into dwarves-kit from `ops-toolkit/tools/ledger-observatory/` (goal 05K,
+migrated into devkit from `ops-toolkit/tools/ledger-observatory/` (goal 05K,
 2026-07-05), because it reads gate-ledger telemetry (`kit_gates`, `kit_runs`) that lives in
 this repo. Two adapter-default families changed shape in that move (kit-internal sources
 default to this repo's own root; ops-toolkit-specific sources require an explicit env var) --
@@ -38,7 +38,7 @@ that writes only the gitignored cc-backlog *staging* buffer, never a board, neve
 | 04 | feedback loop: `stats anomalies` + propose-not-autofile | shipped, merged a0806ff3 |
 | 05 | docs finalized to reflect the wired state above | shipped |
 | 06-11 | 6 more lenses on the same SG-02 read path (`kit-gates`/`gate-yield`, `defect-correlation`, `deviation-rate`, `anomalies-advisor`, `sessions-digest`/`digest`, `memory-sweep`) | shipped (not yet folded into this README's CLI walkthrough below -- a pre-existing doc gap, not introduced by the move) |
-| 05K | moved into dwarves-kit verbatim + adapter-default split + `stats mega-durations` (per-rid wall time) | shipped, this PR |
+| 05K | moved into devkit verbatim + adapter-default split + `stats mega-durations` (per-rid wall time) | shipped, this PR |
 
 ### The `stats` CLI
 
@@ -81,7 +81,7 @@ kit's gates start emitting OUTCOME brackets; see the live run pasted in
 
 ### Source roots (env-overridable; a missing source is skipped, never fatal)
 
-Two families, since the 05K move into dwarves-kit (see the migration note above):
+Two families, since the 05K move into devkit (see the migration note above):
 **kit-internal** sources default to THIS repo's own root (computed dynamically, never
 hardcoded, so a future move never goes stale again); **ops-toolkit-specific** sources
 have NO default post-move (tide/tg-cleanup/learned-ledger/cc-backlog are ops-toolkit
@@ -90,15 +90,15 @@ was already host-generic (Claude Code's own dirs, XDG state) and is unaffected.
 
 | Env | Default | Family |
 |---|---|---|
-| `KIT_LEDGER_DIR` | (canonical ledger root; wins over `DWARVES_KIT_LOG_DIR`) | host-generic |
-| `DWARVES_KIT_LOG_DIR` | `~/.local/state/dwarves-kit/logs` (back-compat alias of the above) | host-generic |
-| `DWARVES_KIT_LIB` | this repo's own `lib/` | kit-internal |
+| `KIT_LEDGER_DIR` | (canonical ledger root; wins over `DEVKIT_LOG_DIR`) | host-generic |
+| `DEVKIT_LOG_DIR` | `~/.local/state/devkit/logs` (back-compat alias of the above) | host-generic |
+| `DEVKIT_LIB` | this repo's own `lib/` | kit-internal |
 | `STATS_GIT_REPO_DIR` | this repo's own root | kit-internal |
 | `STATS_MEMORY_REPO_DIR` | this repo's own root | kit-internal |
 | `STATS_TIDE_DB` | none (was `~/.local/state/tide/state.sqlite`) | ops-toolkit-specific |
 | `STATS_TGCLEANUP_DIR` | none (was `tools/tg-cleanup`) | ops-toolkit-specific |
 | `STATS_LEARNED_MD` | none (was `_meta/learned-ledger.md`) | ops-toolkit-specific |
-| `STATS_REPOS` | none, empty list (was both ops-toolkit + dwarves-kit hardcoded; comma-separated repo ROOTS -- `rejected_findings`/`stats review-yield`, SPEC-137, see `config.rejected_findings_repos()`) | ops-toolkit-specific |
+| `STATS_REPOS` | none, empty list (was both ops-toolkit + devkit hardcoded; comma-separated repo ROOTS -- `rejected_findings`/`stats review-yield`, SPEC-137, see `config.rejected_findings_repos()`) | ops-toolkit-specific |
 | `CC_BACKLOG_STAGING` | none (was `_meta/backlog-staging.md`; the feedback loop's ONLY write target) | ops-toolkit-specific |
 | `CC_BACKLOG_BACKLOG` | none (was `_meta/BACKLOG.md`; read-only dedup source for the feedback loop) | ops-toolkit-specific |
 | `STATS_SESSIONS_DIR` | `~/.claude/projects` | host-generic |
@@ -196,7 +196,7 @@ suites listed below; these four are not, and the docs should not pretend otherwi
    change in lane-telemetry's TSV output truncate-pads with empty strings
    (`adapters.read_kit`) rather than failing loud. A silent schema drift upstream shows up
    here as blank columns, not an error.
-3. **Anomaly `home` attribution is a static per-detector guess** (`"dwarves-kit"` for
+3. **Anomaly `home` attribution is a static per-detector guess** (`"devkit"` for
    waived_gates/misfire, `"ops-toolkit"` for cost-spike), not derived from the actual data; the
    operator re-homes on promote. Waived-gates and misfire sums are GLOBAL across every repo in
    `kit_runs`, not per-repo, while the proposal itself stages into wherever

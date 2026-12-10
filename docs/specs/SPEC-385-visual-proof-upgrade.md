@@ -44,14 +44,14 @@ assets = "r2"                   # r2 | local
 asset_bucket = "kit-proof-assets"
 ```
 
-Owner routing lives in the operator file `~/.config/dwarves-kit/kit.toml`, read only through `kit_config_get_root`, so a project file can never redirect it:
+Owner routing lives in the operator file `~/.config/devkit/kit.toml`, read only through `kit_config_get_root`, so a project file can never redirect it:
 
 ```toml
 [proof]
 account_tieubao = "<cloudflare account id>"
 base_url_tieubao = "https://proof.han.ws"
-account_dwarvesf = "<cloudflare account id>"
-base_url_dwarvesf = "https://proof.d.foundation"
+account_chinhld12 = "<cloudflare account id>"
+base_url_chinhld12 = "https://proof.d.foundation"
 ```
 
 The key suffix is the lowercased GitHub owner. A missing base URL for the owner under `assets = "r2"`: `put` exits 1, names the missing `proof.base_url_<owner>` operator key on stderr, and writes nothing; the gate treats every R3a entry as `url outside the proof bucket`.

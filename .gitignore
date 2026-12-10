@@ -57,7 +57,7 @@ lib/**/rust/target/
 lib/**/bin/*-rs
 .coverage
 
-# Operator-local install state when ~/.claude/dwarves-kit is a symlink to this clone (dev-machine layout, 2026-09-08).
+# Operator-local install state when ~/.claude/devkit is a symlink to this clone (dev-machine layout, 2026-09-08).
 state/
 logs/
 INSTALL-STAMP
@@ -80,5 +80,5 @@ _meta/backlog-staging.md.lock
 /docs/verification/gauntlet/**/fixture-repo.tar.gz
 /docs/verification/gauntlet/**/*.tar.gz
 
-# The kit's own board lives in the private dwarves-kit-internal repo; a local `_meta` symlink points at it.
+# The kit's own board lives in the private devkit-internal repo; a local `_meta` symlink points at it.
 /_meta

@@ -37,7 +37,7 @@ mkdir -p "$TMPD/op"
 cat > "$TMPD/op/kit.toml" <<'TOML'
 [proof]
 base_url_acme = "https://proof.example.test"
-base_url_dwarvesf = "https://proof.d.foundation"
+base_url_chinhld12 = "https://proof.d.foundation"
 TOML
 # The fetch seam: fail closed by default so an unexpected fetch can never reach curl.
 export PROOF_ASSET_FETCH="$TMPD/fetch-fail"

@@ -48,7 +48,7 @@ unaffected.
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 bash lib/telemetry/lane-telemetry.sh misfires   # the false flags are gone; real cases remain
 bash tests/test-hooks.sh              # detector pins (218-244) + the 4 new pins green
 bash tests/test-lane-telemetry.sh     # report/render green

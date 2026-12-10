@@ -23,7 +23,7 @@ Four defects found live, each with a recorded miss:
 3. **ID-062**: a behavioral-shaped RUN can ship with no committable verification
    record when the proof-gate's diff classifier fails open (non-adopted repo, or a
    tests/CI-only diff classifying inert). The session ledger (`.claude/debug/`,
-   `$DWARVES_KIT_LOG_DIR`) is gitignored by design, so acceptance evidence dies
+   `$DEVKIT_LOG_DIR`) is gitignored by design, so acceptance evidence dies
    with the session. Live miss: the CI-fix bug lane shipped green runs + negative
    control that existed only in chat until the operator asked.
 4. **ID-050**: `gate-ledger.sh progress` can render ✓ marks PAST the ▶ pointer
@@ -127,5 +127,5 @@ Post-fix: hooks 345/345, meta 432/432, e2e 20/20. Verdict: SHIP.
 
 Test-authoring note (validator F5): AC2/AC3 fixtures reuse the existing ship-gate
 fixture pattern (mktemp git repo + `CLAUDE_PLUGIN_ROOT=$KIT_DIR` +
-`DWARVES_KIT_LOG_DIR` isolation + JSON piped to the hook); AC2 fixtures add
+`DEVKIT_LOG_DIR` isolation + JSON piped to the hook); AC2 fixtures add
 `_meta/BACKLOG.md`.

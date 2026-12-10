@@ -158,7 +158,7 @@ bash tests/test-lane-deescalate.sh
 
 # CI-portability check: the suite must pass with NO local ledger state present (a prior
 # sub-goal's CI failure came from a test rendering against machine-local
-# ~/.local/state/dwarves-kit ledger data absent in a fresh CI checkout):
+# ~/.local/state/devkit ledger data absent in a fresh CI checkout):
 env HOME="$(mktemp -d)" bash tests/test-lane-deescalate.sh
 
 # No regression in the existing lane-classify / structural suites:

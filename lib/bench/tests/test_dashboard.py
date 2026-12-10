@@ -388,7 +388,7 @@ def test_scope_filter_matches_whole_repo_names_from_cwd():
     sessions = [
         {"project": "-ws-kit", "cwd": "/ws/kit"},
         {"project": "-ws-kit", "cwd": "/ws/kit/"},
-        {"project": "-ws-dwarves-kit", "cwd": "/ws/dwarves-kit"},
+        {"project": "-ws-devkit", "cwd": "/ws/devkit"},
         {"project": "-ws-kit-internal", "cwd": "/ws/kit-internal"},
         {"project": "-ws-my-kit", "cwd": "/ws/my-kit"},
         {"project": "-ws-KIT", "cwd": "/ws/KIT"},
@@ -451,8 +451,8 @@ def test_collect_sessions_carries_cwd_for_team_scope():
                              "content": [{"type": "tool_use", "name": "Read"}],
                              "usage": {"input_tokens": 100, "output_tokens": 50}}},
             ]),
-            ("-Users-dev-ws-dwarves-kit", "s2.jsonl", [
-                {"timestamp": "2026-07-25T01:05:00Z", "cwd": "/Users/dev/ws/dwarves-kit",
+            ("-Users-dev-ws-devkit", "s2.jsonl", [
+                {"timestamp": "2026-07-25T01:05:00Z", "cwd": "/Users/dev/ws/devkit",
                  "message": {"model": "claude-sonnet-5",
                              "content": [{"type": "tool_use", "name": "Write"}],
                              "usage": {"input_tokens": 200, "output_tokens": 80}}},
@@ -477,7 +477,7 @@ def test_collect_sessions_carries_cwd_for_team_scope():
         sessions = dashboard.collect_sessions(d, 10)
         by_id = {s["session"]: s for s in sessions}
         assert by_id["s1"]["cwd"] == "/Users/dev/ws/kit"
-        assert by_id["s2"]["cwd"] == "/Users/dev/ws/dwarves-kit"
+        assert by_id["s2"]["cwd"] == "/Users/dev/ws/devkit"
         assert by_id["s3"]["cwd"] == "/Users/dev/ws/kit/.claude/worktrees/group/wt-1"
         assert by_id["s4"]["cwd"] is None
         _, _, team_s, _ = dashboard.scope_filter([], [], sessions, "kit")
@@ -504,7 +504,7 @@ def test_export_team_scope_filters_every_row_source():
             f"{t} | DEBT | significance=high worthiness=high verdict=tap response=defer reason=kit-owed-item",
         ]) + "\n")
         (runs_dir / "run-other.log").write_text("\n".join([
-            f"{t} | START | lane=normal classified=normal type=spec-feature repo=dwarves-kit",
+            f"{t} | START | lane=normal classified=normal type=spec-feature repo=devkit",
             f"{t} | GATE | build | ran | ok",
             f"{t} | DEBT | significance=high worthiness=high verdict=tap response=defer reason=other-owed-item",
         ]) + "\n")
@@ -515,8 +515,8 @@ def test_export_team_scope_filters_every_row_source():
                 "message": {"model": "claude-sonnet-5",
                             "content": [{"type": "tool_use", "name": "Read"}],
                             "usage": {"input_tokens": 100, "output_tokens": 50}}}),
-            ("-ws-dwarves-kit", "t2.jsonl", {
-                "timestamp": t, "cwd": "/ws/dwarves-kit",
+            ("-ws-devkit", "t2.jsonl", {
+                "timestamp": t, "cwd": "/ws/devkit",
                 "message": {"model": "claude-sonnet-5",
                             "content": [{"type": "tool_use", "name": "Write"}],
                             "usage": {"input_tokens": 300, "output_tokens": 90}}}),
@@ -549,7 +549,7 @@ def test_export_team_scope_filters_every_row_source():
         blob = json.dumps(team_payload)
         data_blob = json.dumps({k: v for k, v in team_payload["sections"].items() if k != "config"})
         assert "run-kit" in blob and "kit owed item" in blob
-        assert "dwarves-kit" not in data_blob
+        assert "devkit" not in data_blob
         for forbidden in ("run-other", "other owed item", "t2", "t3"):
             assert forbidden not in blob, f"excluded item present in team payload: {forbidden}"
         # Personal mode retains every run, session, and debt row

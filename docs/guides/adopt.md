@@ -28,7 +28,7 @@ _Figure: adoption writes a few small pointer files. The engine stays in the kit 
    - Do you want a board in this repo? The kit offers it and never assumes it.
 
    It ends with a short tour of two ideas: the lane and the proof of done.
-3. To check first, run `bash ~/.claude/dwarves-kit/lib/adopt.sh --check .`. It exits 0 when adopted and 1 when not, and writes nothing.
+3. To check first, run `bash ~/.claude/devkit/lib/adopt.sh --check .`. It exits 0 when adopted and 1 when not, and writes nothing.
 4. To preview, add `--dry-run`. To seed modules in a fresh `.kit.toml`, add `--with board,session` (exactly the modules you name start on).
 5. Commit what adoption wrote. `lib/adopt.sh` does not commit. To adopt several repos and land one PR each, use `bin/wrap adopt <repo>...`; it is a dry run until you add `--apply`.
 6. Open a session in the adopted repo and say `/kit:start`.
@@ -55,14 +55,14 @@ This needs Claude Code v2.1.277 or later. From that version Claude Code reads `A
 A first run in a fresh repo, on a machine with the kit plugin installed:
 
 ```
-$ bash ~/.claude/dwarves-kit/lib/adopt.sh --check .
+$ bash ~/.claude/devkit/lib/adopt.sh --check .
 not adopted: .
-$ bash ~/.claude/dwarves-kit/lib/adopt.sh .
+$ bash ~/.claude/devkit/lib/adopt.sh .
 adopt: project hook-module wiring for . -> modules: board (project settings.json left alone, the kit plugin already registers every hook)
 adopt: . (updated)
-$ bash ~/.claude/dwarves-kit/lib/adopt.sh --check .
+$ bash ~/.claude/devkit/lib/adopt.sh --check .
 adopted: .
-$ bash ~/.claude/dwarves-kit/lib/adopt.sh .
+$ bash ~/.claude/devkit/lib/adopt.sh .
 adopt: project hook-module wiring for . -> modules: board (project settings.json left alone, the kit plugin already registers every hook)
 adopt: . (already adopted, no-op)
 ```
@@ -77,7 +77,7 @@ adopt: AGENTS.md is not a kit file, 1 lines (left alone)
 
 | You see | Do this |
 |---|---|
-| `/kit:onboard` says the kit is not installed | Install it first: `/plugin marketplace add @chinhld12/devkit`, then `/plugin install kit@devkit`. Run `/kit:onboard` again. |
+| `/kit:onboard` says the kit is not installed | Install it first: `/plugin marketplace add chinhld12/devkit`, then `/plugin install kit@devkit`. Run `/kit:onboard` again. |
 | `onboard` warns that a plugin and a bash install are both present | The hooks fire twice. Keep one path; the warning names how to remove the other. |
 | `AGENTS.md is not a kit file ... (left alone)` | Expected. Your file stays. The operate-contract block lands in `CLAUDE.md`. |
 | A module change had no effect | Edit `[dev.modules]` in `kit.toml` (or `[modules]` in `.kit.toml`), then run `/kit:adopt --refresh`. On a plugin machine the plugin registers every hook, so the choice is recorded but adds no project hooks. |

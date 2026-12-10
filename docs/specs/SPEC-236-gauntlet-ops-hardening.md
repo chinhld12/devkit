@@ -19,7 +19,7 @@ Four operational gaps left open by SPEC-235's generalization, all hit live on 20
 
 1. **Surgical per-gap fixes inside the existing files** (chosen). `rc` capture + unconditional persist in run.sh; dated dirs + a compat symlink in the campaign runner; a tutorial recipe section; a small `watch.sh` beside the runner. Tradeoff: four small diffs, no new abstractions.
 2. **A first-class probe-harness slot in run.sh** (for gap 3): a `PROBE_HARNESS=claude|omp` switch materializing the right probe-cmd. Rejected: two harnesses do not earn a plugin system (YAGNI); the recipe block teaches the same thing at zero code cost, and PROBE_CMD already IS the extension point.
-3. **Hard-wire bg-run (ops-toolkit) as the kit's run launcher** (for gap 4). Rejected: the kit is a shared dwarvesf product; a dependency on a personal-monorepo tool inverts ownership. bg-run stays an operator convention (one tutorial line); the kit-native watch surface reuses what the kit already ships.
+3. **Hard-wire bg-run (ops-toolkit) as the kit's run launcher** (for gap 4). Rejected: the kit is a shared chinhld12 product; a dependency on a personal-monorepo tool inverts ownership. bg-run stays an operator convention (one tutorial line); the kit-native watch surface reuses what the kit already ships.
 
 ### Chosen approach + why
 

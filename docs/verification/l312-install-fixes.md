@@ -4,7 +4,7 @@
 
 Three installer bugs fixed and two out-of-place copy trims applied in `install.sh`, with sandboxed regression coverage in `tests/test-install-fixes.sh` (including review round 1 blockers B1 and B2):
 
-1. In-place `--uninstall` (direct clone, symlinked `$CLAUDE_DIR/dwarves-kit -> checkout`, or case-variant path on case-insensitive filesystems such as macOS APFS) compares `$KIT_DIR` and `$CLAUDE_DIR/dwarves-kit` by inode (`-ef`), keeping checkout files (`hooks/`, `kit.toml`, `bin/`, `lib/`, `settings.json`, `docs/`) and removing only artifacts created outside the checkout.
+1. In-place `--uninstall` (direct clone, symlinked `$CLAUDE_DIR/devkit -> checkout`, or case-variant path on case-insensitive filesystems such as macOS APFS) compares `$KIT_DIR` and `$CLAUDE_DIR/devkit` by inode (`-ef`), keeping checkout files (`hooks/`, `kit.toml`, `bin/`, `lib/`, `settings.json`, `docs/`) and removing only artifacts created outside the checkout.
 2. `--force-both` (and `KIT_FORCE_FULL=1`) after a plugin-compat install exits 0 by replacing `ls -1 ... | while read` summary pipelines with glob loops that tolerate empty `commands/` and `agents/` directories under `set -euo pipefail`.
 3. `kit_render_install_toml` preserves the destination `kit.toml` mode on update (or the source `kit.toml` mode on fresh install, fallback `0644`) instead of letting `mktemp` drop it to `0600`.
 4. Out-of-place `lib/` tar copy excludes `lib/*/tests` and `lib/*/*/tests` (grep over `bin/`, `hooks/`, `lib/`, `agents/`, `commands/`, `.agents/` confirmed zero installed runtime tools read module test directories; only checkout-only dev scripts `bin/test-affected`, `lib/registry/feature-registry.sh`, and `hooks/ship-gate.sh` inspect them in a kit checkout).

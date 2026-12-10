@@ -5,7 +5,7 @@ Date: 2026-07-02
 Lane: full (a merge-enforcement guard on lib/goal/mega-merge.sh; security defense-in-depth)
 Type: feature
 Relates-to: ADR-0028 (auto-merge enforcement), kit-hardening SG-08 (mega-merge), SPEC-097 (durable log)
-Board: dwarves-kit ID-083 (TIER-4 security LOW from the kit-hardening close); kit-telemetry mega-goal SG-05
+Board: devkit ID-083 (TIER-4 security LOW from the kit-hardening close); kit-telemetry mega-goal SG-05
 
 ## Problem
 `lib/goal/mega-merge.sh` auto-merges an `auto`-tagged sub-goal PR once its gates pass. The rule

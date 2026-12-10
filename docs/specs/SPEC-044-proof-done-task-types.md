@@ -36,7 +36,7 @@ Worked examples:
 - A Serena-vs-X benchmark = TYPE `eval` x CLASS `behavioral` -> "TEST-REPORT (5 pillars) + falsifiability control."
 - A schema migration = TYPE `migration` x CLASS `stateful` -> "dry-run record on a copy + rollback path."
 
-### New pieces (in dwarves-kit)
+### New pieces (in devkit)
 
 1. **`lib/classify/task-type-classify.sh`** , deterministic `desc -> task-type`, keyword-based, mirrors `lane-classify.sh` (suggests, never blocks; human override). Precedence-ordered, first match wins. Pure bash + grep.
 2. **A declarative registry** `docs/verification/task-types.md` , one row per type: `task-type | artifact shape | owning skill | default proof class`. **This is the extension point**: a new work-type later = add one row (+ optionally one classifier rule). No code change to add a type's contract.
@@ -95,7 +95,7 @@ Implemented + self-verified on `feat/proof-done-task-types`. Acceptance criteria
 4. proof of done for this spec , **met** (`docs/verification/proof-done-task-types.md`: green run + negative control + reproducible).
 5. `tests/test-meta.sh` passes , **met** (389/389, Exit 0; SPEC-008 collision resolved by renumber to 044).
 
-Validation + ship record: the `/kit:*` commands could not target dwarves-kit from the ops-toolkit session that ran this loop, so the validate + review gates ran as **adversarial sub-agents** on the branch diff (the kit's `reviewer` + `security-auditor` agents, the same agents `/kit:spec-validate` / `/kit:review-team` dispatch):
+Validation + ship record: the `/kit:*` commands could not target devkit from the ops-toolkit session that ran this loop, so the validate + review gates ran as **adversarial sub-agents** on the branch diff (the kit's `reviewer` + `security-auditor` agents, the same agents `/kit:spec-validate` / `/kit:review-team` dispatch):
 - Security/regression audit: **SHIP** , gate control-flow byte-identical to master, no injection, `test-hooks.sh` 164/164, `hooks/ship-gate.sh` untouched.
 - Correctness/architecture: **FIX-FIRST** , 0 correctness defects; flagged 2 spec-honesty + 1 precedence-doc + 2 cheap hardening items. All resolved before merge: Design item 4 marked messaging-only/Phase-2; migration>data-tool precedence documented; CHANGELOG count corrected (18 assertions, suite 371->389); `_registry_field` skips the header/separator rows; `contract` with no arg errors (exit 64).
 

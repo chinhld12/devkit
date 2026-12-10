@@ -41,8 +41,8 @@ lacks() { printf '%s' "$2" | grep -qF -- "$3" && bad "$1 (found '$3' in '$2')" |
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 trap 'command rm -rf "$WORK"' EXIT
 export HOME="$WORK/home"; mkdir -p "$HOME"
-export DWARVES_HERMES_LINKS="$WORK/links.json"
-unset DWARVES_BOARD_CONFIG HERMES_HOME
+export DEVKIT_HERMES_LINKS="$WORK/links.json"
+unset DEVKIT_BOARD_CONFIG HERMES_HOME
 STUBS="$WORK/stubs"; mkdir -p "$STUBS"
 NOW=1790000000
 
@@ -52,7 +52,7 @@ mkhome() {  # mkhome <dir> [profile...]: a Hermes home with a config.yaml and na
   for p in "$@"; do mkdir -p "$d/profiles/$p"; echo "model: x" > "$d/profiles/$p/config.yaml"; done
 }
 link() { python3 "$HERMES_PY" link "$@" 2>&1 < /dev/null; }   # stdin is never a terminal here
-reset() { command rm -rf "$HOME" "$DWARVES_HERMES_LINKS"; mkdir -p "$HOME"; }
+reset() { command rm -rf "$HOME" "$DEVKIT_HERMES_LINKS"; mkdir -p "$HOME"; }
 
 # hermes stub: `config path` prints $FAKE_CFG; `chat` emits stream-json as FAKE_MODE says
 cat > "$STUBS/hermes" <<'EOF'
@@ -64,7 +64,7 @@ for a in "$@"; do case "$a" in KITLINK*|*"KITLINK "*) prompt="$a";; esac; done
 nonce="$(printf '%s' "${prompt:-}" | sed -n 's/.*KITLINK \([0-9a-f]*\) .*/\1/p')"
 echo '{"type":"system","subtype":"init"}'
 case "${FAKE_MODE:-ok}" in
-  ok) echo '{"type":"tool_use","name":"terminal","input":{"command":"~/.claude/dwarves-kit/bin/board health run --dry-run --force"}}'
+  ok) echo '{"type":"tool_use","name":"terminal","input":{"command":"~/.claude/devkit/bin/board health run --dry-run --force"}}'
       echo "{\"type\":\"result\",\"exit_code\":0,\"text\":\"KITLINK $nonce 4\"}";;
   norun) echo "{\"type\":\"result\",\"exit_code\":0,\"text\":\"KITLINK $nonce 4\"}";;
   nononce) echo '{"type":"tool_use","name":"terminal","input":{"command":"board health run --dry-run"}}'
@@ -91,7 +91,7 @@ reset
 out="$(link --yes)"; rc=$?
 eq "exit 0" "$rc" "0"
 has "one skip line" "$out" "skip: no Hermes home found"
-[ ! -e "$DWARVES_HERMES_LINKS" ]; eq "nothing recorded" "$?" "0"
+[ ! -e "$DEVKIT_HERMES_LINKS" ]; eq "nothing recorded" "$?" "0"
 
 echo "case detect (homes, profiles, several homes need a choice):"
 reset
@@ -119,7 +119,7 @@ has "the plan names the skills dir" "$out" "skills   $HOME/hermes-alpha/home/ski
 has "and each skill as new" "$out" "install  kit-board  (new)"
 has "and the verify step" "$out" "verify   one agent turn"
 has "and says nothing was written" "$out" "dry-run: nothing written"
-[ ! -d "$HOME/hermes-alpha/home/skills" ] && [ ! -e "$DWARVES_HERMES_LINKS" ]; eq "dry-run wrote nothing" "$?" "0"
+[ ! -d "$HOME/hermes-alpha/home/skills" ] && [ ! -e "$DEVKIT_HERMES_LINKS" ]; eq "dry-run wrote nothing" "$?" "0"
 out="$(link)"; rc=$?
 eq "no terminal and no --yes: exit 64" "$rc" "64"
 has "it says to pass --yes" "$out" "pass --yes"
@@ -130,16 +130,16 @@ reset; mkhome "$HOME/hermes-alpha/home"
 cat > "$WORK/board.json" <<'EOF'
 {"cluster_map":"ops=personal,family=family","common":{"hub":["ops=acme-hub"],"board":["ops=df-content","family=other"]}}
 EOF
-out="$(DWARVES_BOARD_CONFIG="$WORK/board.json" link --yes --no-verify --cluster ops --label chonky)"; rc=$?
+out="$(DEVKIT_BOARD_CONFIG="$WORK/board.json" link --yes --no-verify --cluster ops --label chonky)"; rc=$?
 eq "exit 0" "$rc" "0"
 for n in $SKILL_NAMES; do [ -f "$HOME/hermes-alpha/home/skills/$n/SKILL.md" ] && ok "installed $n" || bad "missing $n"; done
-stamp="$HOME/hermes-alpha/home/skills/.dwarves-kit-skills.json"
+stamp="$HOME/hermes-alpha/home/skills/.devkit-skills.json"
 eq "the stamp carries a 16-char digest" "$(jq -r '.skills_digest | length' "$stamp")" "16"
 eq "and the skill names" "$(jq -r '.skills | join(" ")' "$stamp")" "$SKILL_NAMES"
 eq "and the kit version" "$(jq -r '.kit_version' "$stamp")" "$(cat "$HERE/../VERSION")"
-eq "the link is recorded with its label and cluster" "$(jq -r '.links[0] | [.label, .profile, .cluster] | join(" ")' "$DWARVES_HERMES_LINKS")" "chonky default ops"
-eq "with the cluster's rail, hub, boards" "$(jq -r '.links[0] | [.rail, .hub, (.boards | join(","))] | join(" ")' "$DWARVES_HERMES_LINKS")" "personal acme-hub df-content"
-eq "the links file is 0600" "$(stat -c '%a' "$DWARVES_HERMES_LINKS" 2>/dev/null || stat -f '%Lp' "$DWARVES_HERMES_LINKS")" "600"
+eq "the link is recorded with its label and cluster" "$(jq -r '.links[0] | [.label, .profile, .cluster] | join(" ")' "$DEVKIT_HERMES_LINKS")" "chonky default ops"
+eq "with the cluster's rail, hub, boards" "$(jq -r '.links[0] | [.rail, .hub, (.boards | join(","))] | join(" ")' "$DEVKIT_HERMES_LINKS")" "personal acme-hub df-content"
+eq "the links file is 0600" "$(stat -c '%a' "$DEVKIT_HERMES_LINKS" 2>/dev/null || stat -f '%Lp' "$DEVKIT_HERMES_LINKS")" "600"
 has "no verify: says so" "$out" "installed, not verified"
 
 echo "case profile:"
@@ -148,7 +148,7 @@ out="$(link --yes --no-verify --profile chief)"; rc=$?
 eq "a named profile installs" "$rc" "0"
 [ -f "$HOME/hermes-alpha/home/profiles/chief/skills/kit-board/SKILL.md" ]; eq "under profiles/<name>/skills" "$?" "0"
 [ ! -d "$HOME/hermes-alpha/home/skills" ]; eq "and not in the root" "$?" "0"
-eq "the label is the profile name" "$(jq -r '.links[0].label' "$DWARVES_HERMES_LINKS")" "chief"
+eq "the label is the profile name" "$(jq -r '.links[0].label' "$DEVKIT_HERMES_LINKS")" "chief"
 out="$(link --yes --no-verify --profile nope)"; rc=$?
 eq "an unknown profile is refused" "$rc" "64"
 has "with the choices" "$out" "choices: default, chief"
@@ -160,10 +160,10 @@ echo "stale local edit" > "$HOME/hermes-alpha/home/skills/kit-board/SKILL.md"
 out="$(link --yes --no-verify)"
 has "the plan says refresh" "$out" "install  kit-board  (refresh)"
 cmp -s "$SKILLS_SRC/kit-board/SKILL.md" "$HOME/hermes-alpha/home/skills/kit-board/SKILL.md"; eq "the skill is back to the kit's" "$?" "0"
-eq "one record" "$(jq -r '.links | length' "$DWARVES_HERMES_LINKS")" "1"
+eq "one record" "$(jq -r '.links | length' "$DEVKIT_HERMES_LINKS")" "1"
 link --yes --no-verify --label second >/dev/null
-eq "still one record, updated" "$(jq -r '.links | length' "$DWARVES_HERMES_LINKS")" "1"
-eq "with the new label" "$(jq -r '.links[0].label' "$DWARVES_HERMES_LINKS")" "second"
+eq "still one record, updated" "$(jq -r '.links | length' "$DEVKIT_HERMES_LINKS")" "1"
+eq "with the new label" "$(jq -r '.links[0].label' "$DEVKIT_HERMES_LINKS")" "second"
 
 echo "case verify (a real turn, the nonce, the command actually run):"
 reset; mkhome "$HOME/hermes-alpha/home" chief
@@ -198,7 +198,7 @@ eq "exit 0" "$rc" "0"
 has "it went through sudo as the named user" "$(cat "$FAKE_CALLS")" "sudo-as server"
 [ -f "$HOME/hermes-alpha/home/profiles/chief/skills/kit-board/SKILL.md" ]; eq "the skills landed" "$?" "0"
 has "no agent turn for another account's home" "$out" "installed, not verified (--sudo-user home"
-eq "the record names the sudo user" "$(jq -r '.links[0].sudo_user' "$DWARVES_HERMES_LINKS")" "server"
+eq "the record names the sudo user" "$(jq -r '.links[0].sudo_user' "$DEVKIT_HERMES_LINKS")" "server"
 out="$(link --home "$HOME/hermes-alpha/home" --profile chief --sudo-user server --dry-run)"
 has "its dry-run shows the user" "$out" "(as server)"
 
@@ -208,14 +208,14 @@ link --yes --no-verify --profile chief --cluster ops >/dev/null
 out="$(python3 "$HERMES_PY" check)"
 eq "fresh is not stale" "$(jq -r '.stale' <<<"$out")" "false"
 sdir="$HOME/hermes-alpha/home/profiles/chief/skills"
-jq '.skills_digest = "0000000000000000"' "$sdir/.dwarves-kit-skills.json" > "$WORK/s.json" && command cp "$WORK/s.json" "$sdir/.dwarves-kit-skills.json"
+jq '.skills_digest = "0000000000000000"' "$sdir/.devkit-skills.json" > "$WORK/s.json" && command cp "$WORK/s.json" "$sdir/.devkit-skills.json"
 out="$(python3 "$HERMES_PY" check)"
 eq "a changed digest is stale" "$(jq -r '.stale' <<<"$out")" "true"
 eq "and says the kit's skills changed" "$(jq -r '.reason' <<<"$out")" "the kit's skills changed"
 link --yes --no-verify --profile chief --cluster ops >/dev/null
-mv "$sdir/.dwarves-kit-skills.json" "$WORK/gone.json"
+mv "$sdir/.devkit-skills.json" "$WORK/gone.json"
 eq "no stamp is stale" "$(python3 "$HERMES_PY" check | jq -r '.reason')" "no stamp"
-mv "$WORK/gone.json" "$sdir/.dwarves-kit-skills.json"
+mv "$WORK/gone.json" "$sdir/.devkit-skills.json"
 mv "$sdir/kit-board" "$WORK/kit-board.gone"
 eq "a missing skill is stale" "$(python3 "$HERMES_PY" check | jq -r '.reason')" "skill kit-board is missing"
 mv "$WORK/kit-board.gone" "$sdir/kit-board"
@@ -223,7 +223,7 @@ HS="$WORK/health.json"; command rm -f "$HS"
 python3 "$HERMES_PY" check --record --health-state-file "$HS" >/dev/null
 eq "--record writes hermes_links" "$(jq -r '.hermes_links | length' "$HS")" "1"
 eq "with the cluster and the verdict" "$(jq -r '.hermes_links[0] | [.cluster, .stale] | join(" ")' "$HS")" "ops false"
-eq "check with no links file is silent and exit 0" "$(DWARVES_HERMES_LINKS="$WORK/none.json" python3 "$HERMES_PY" check | wc -l | tr -d ' ')" "0"
+eq "check with no links file is silent and exit 0" "$(DEVKIT_HERMES_LINKS="$WORK/none.json" python3 "$HERMES_PY" check | wc -l | tr -d ' ')" "0"
 
 echo "case sweep (records the check every tick):"
 reset; mkhome "$HOME/hermes-alpha/home"
@@ -241,13 +241,13 @@ chmod +x "$WORK/swboard"
 mkdir -p "$WORK/repo"; git -C "$WORK/repo" init -q -b main; printf '| ID | Item | Notes | Status |\n|---|---|---|---|\n| AB-1 | one | | queued |\n' > "$WORK/repo/BACKLOG.md"
 echo "repo  $WORK/repo/BACKLOG.md  rail=r1" > "$WORK/boards.txt"
 SWH="$WORK/sw/health.json"; command rm -f "$SWH"
-env HOME="$WORK/sw/home" DWARVES_HERMES_LINKS="$DWARVES_HERMES_LINKS" PATH="$PATH" \
+env HOME="$WORK/sw/home" DEVKIT_HERMES_LINKS="$DEVKIT_HERMES_LINKS" PATH="$PATH" \
   "$SWEEP" --registry "$WORK/boards.txt" --board-cmd "$WORK/swboard" --state-file "$WORK/sw/digest.json" \
   --health-state-file "$SWH" --cluster-map "c1=r1" >/dev/null 2>&1
 eq "the sweep recorded the link check" "$(jq -r '.hermes_links | length' "$SWH" 2>/dev/null)" "1"
 eq "fresh" "$(jq -r '.hermes_links[0].stale' "$SWH" 2>/dev/null)" "false"
-before="$(cksum < "$DWARVES_HERMES_LINKS")"
-env HOME="$WORK/sw/home" DWARVES_HERMES_LINKS="$WORK/none.json" PATH="$PATH" \
+before="$(cksum < "$DEVKIT_HERMES_LINKS")"
+env HOME="$WORK/sw/home" DEVKIT_HERMES_LINKS="$WORK/none.json" PATH="$PATH" \
   "$SWEEP" --registry "$WORK/boards.txt" --board-cmd "$WORK/swboard" --state-file "$WORK/sw/digest.json" \
   --health-state-file "$SWH" --cluster-map "c1=r1" >/dev/null 2>&1; rc=$?
 eq "a sweep with no links file still exits 0" "$rc" "0"
@@ -271,7 +271,7 @@ other $WORK/repo/BACKLOG.md  rail=r2
 EOF
 brief() {  # brief <links file> [--force]
   : > "$FAKE_POSTED"; command rm -f "$WORK/bh.json"
-  DWARVES_HERMES_LINKS="$1" python3 "$BRIEF" run --registry "$WORK/repos.txt" --cluster-map "c1=r1,c2=r2" \
+  DEVKIT_HERMES_LINKS="$1" python3 "$BRIEF" run --registry "$WORK/repos.txt" --cluster-map "c1=r1,c2=r2" \
     --state-file "$WORK/digest.json" --health-state-file "$WORK/bh.json" --poster "$WORK/poster" \
     --kanban "c1=$WORK/kanban" --now "$NOW" 2>/dev/null
 }
@@ -279,24 +279,24 @@ msg_of() { jq -r --arg c "$1" 'select(.cluster == $c) | [.fields[].value] | join
 echo '{}' > "$WORK/digest.json"
 reset; mkhome "$HOME/hermes-alpha/home" chief
 link --yes --no-verify --profile chief --cluster c2 >/dev/null
-brief "$DWARVES_HERMES_LINKS"
+brief "$DEVKIT_HERMES_LINKS"
 lacks "a fresh link adds no decision" "$(msg_of c2)" "kit skills on"
-jq '.skills_digest = "0000000000000000"' "$HOME/hermes-alpha/home/profiles/chief/skills/.dwarves-kit-skills.json" > "$WORK/s.json" \
-  && command cp "$WORK/s.json" "$HOME/hermes-alpha/home/profiles/chief/skills/.dwarves-kit-skills.json"
-brief "$DWARVES_HERMES_LINKS"
+jq '.skills_digest = "0000000000000000"' "$HOME/hermes-alpha/home/profiles/chief/skills/.devkit-skills.json" > "$WORK/s.json" \
+  && command cp "$WORK/s.json" "$HOME/hermes-alpha/home/profiles/chief/skills/.devkit-skills.json"
+brief "$DEVKIT_HERMES_LINKS"
 has "a stale link is a decision line for its cluster" "$(msg_of c2)" "• kit skills on \`chief\` are stale: re-run \`board hermes link\`"
 has "under the Your call header" "$(msg_of c2)" "**🙋 Your call**"
 lacks "and not in another cluster's brief" "$(msg_of c1)" "kit skills on"
-python3 - "$DWARVES_HERMES_LINKS" <<'PYEOF'
+python3 - "$DEVKIT_HERMES_LINKS" <<'PYEOF'
 import json, sys
 p = sys.argv[1]; d = json.load(open(p)); d["links"][0]["cluster"] = ""; json.dump(d, open(p, "w"))
 PYEOF
-brief "$DWARVES_HERMES_LINKS"
+brief "$DEVKIT_HERMES_LINKS"
 has "a link with no cluster goes to the first cluster" "$(msg_of c1)" "kit skills on \`chief\` are stale"
 lacks "and only there" "$(msg_of c2)" "kit skills on"
 echo "{\"hermes_links\":[{\"label\":\"recorded\",\"cluster\":\"c1\",\"stale\":true,\"reason\":\"x\"}]}" > "$WORK/bh.json"
 : > "$FAKE_POSTED"
-DWARVES_HERMES_LINKS="$WORK/none.json" python3 "$BRIEF" run --registry "$WORK/repos.txt" --cluster-map "c1=r1,c2=r2" \
+DEVKIT_HERMES_LINKS="$WORK/none.json" python3 "$BRIEF" run --registry "$WORK/repos.txt" --cluster-map "c1=r1,c2=r2" \
   --state-file "$WORK/digest.json" --health-state-file "$WORK/bh.json" --poster "$WORK/poster" \
   --kanban "c1=$WORK/kanban" --now "$NOW" 2>/dev/null
 has "the sweep's recorded state is what the brief reads" "$(msg_of c1)" "kit skills on \`recorded\` are stale"

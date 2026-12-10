@@ -22,11 +22,11 @@ mk() { mkdir -p "$WORK/$1/cwd" "$WORK/$1/tmp" "$WORK/$1/.claude"; printf '%s' "$
 KIT_UNDER_TEST="$KIT_DIR/install.sh"
 run() {
   local h="$1"; shift
-  ( cd "$h/cwd" && env -u CLAUDE_DIR -u DWARVES_KIT -u KIT_CONFIG_ROOT -u KIT_FORCE_FULL -u XDG_STATE_HOME -u XDG_CONFIG_HOME \
+  ( cd "$h/cwd" && env -u CLAUDE_DIR -u DEVKIT -u KIT_CONFIG_ROOT -u KIT_FORCE_FULL -u XDG_STATE_HOME -u XDG_CONFIG_HOME \
       -u KIT_LEDGER_DIR HOME="$h" TMPDIR="$h/tmp" KIT_CONFIG_OPERATOR="$h/none" bash "$KIT_UNDER_TEST" "$@" ) > "$h/out" 2>&1
 }
 said() { grep -qF -- "$2" "$1/out"; }
-plugin() { mkdir -p "$1/.claude/plugins/cache/dwarves-marketplace/kit/1.0.0/lib"; }
+plugin() { mkdir -p "$1/.claude/plugins/cache/devkit/kit/1.0.0/lib"; }
 
 AGENT="$(basename "$(find "$KIT_DIR/agents" -name '*.md' | sort | sed -n 1p)")"
 AGENT2="$(basename "$(find "$KIT_DIR/agents" -name '*.md' | sort | sed -n 2p)")"
@@ -41,7 +41,7 @@ ln -s "$A/mine/cmd.md" "$A/.claude/commands/ship.md"
 ln -s "$A/mine/cmd.md" "$A/.claude/commands/mine.md"
 echo "my review command" > "$A/.claude/commands/review.md"
 printf '#!/bin/sh\necho mine\n' > "$A/.local/bin/mytool"
-printf '#!/usr/bin/env bash\n# dwarves-kit CLI shim (another install)\nexec "/elsewhere/dwarves-kit/bin/x" "$@"\n' > "$A/.local/bin/other-install"
+printf '#!/usr/bin/env bash\n# devkit CLI shim (another install)\nexec "/elsewhere/devkit/bin/x" "$@"\n' > "$A/.local/bin/other-install"
 cat > "$S" <<'JSON'
 {"model": "x", "permissions": {"allow": ["Bash(ls)"], "deny": ["Read(.env)", "Read(my-secret)"]},
  "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "my-hook.sh"}]}]}}
@@ -61,7 +61,7 @@ yes_if "install leaves the user's agent under a kit name" grep -qx "my own revie
 yes_if "install leaves a user's command file under a kit name" grep -qx "my review command" "$A/.claude/commands/review.md"
 run "$A" --with cosmetic; is_rc "a second install exits 0 (the deny record must survive it)" $? 0
 run "$A" --uninstall; is_rc "uninstall exits 0" $? 0
-no_if "the kit's CLI shims are gone" grep -rlF "exec \"$A/.claude/dwarves-kit/bin/" "$A/.local/bin"
+no_if "the kit's CLI shims are gone" grep -rlF "exec \"$A/.claude/devkit/bin/" "$A/.local/bin"
 yes_if "a user's own ~/.local/bin script survives" test -f "$A/.local/bin/mytool"
 yes_if "a shim of another install survives" test -f "$A/.local/bin/other-install"
 no_if "statusLine is gone" jq -e '.statusLine' "$S"
@@ -73,13 +73,13 @@ yes_if "a foreign symlink under a kit command name survives" test "$(readlink "$
 yes_if "a foreign symlink under its own name survives" test -L "$A/.claude/commands/mine.md"
 yes_if "a user's command file survives" grep -qx "my review command" "$A/.claude/commands/review.md"
 no_if "the kit's command links are gone" test -L "$A/.claude/commands/spec.md"
-no_if "the manifest is gone" test -e "$A/.claude/dwarves-kit/INSTALL-MANIFEST"
+no_if "the manifest is gone" test -e "$A/.claude/devkit/INSTALL-MANIFEST"
 
 echo "== an agent copy edited after install stays; an older kit version is still the kit's =="
 B="$(mk b)"; run "$B" --no-mods
 echo "my edit" >> "$B/.claude/agents/$AGENT"
 printf 'an older kit version\n' > "$B/.claude/agents/$AGENT2"
-BM="$B/.claude/dwarves-kit/INSTALL-MANIFEST"
+BM="$B/.claude/devkit/INSTALL-MANIFEST"
 sed "s/^agent=$AGENT2 .*/agent=$AGENT2 $(git hash-object --no-filters "$B/.claude/agents/$AGENT2")/" "$BM" > "$BM.new" && mv "$BM.new" "$BM"
 run "$B" --no-mods
 yes_if "a re-install keeps the edit" grep -qx "my edit" "$B/.claude/agents/$AGENT"
@@ -89,25 +89,25 @@ yes_if "uninstall keeps the edited copy" grep -qx "my edit" "$B/.claude/agents/$
 no_if "uninstall removes the unedited copy" test -e "$B/.claude/agents/$AGENT2"
 
 echo "== deny rules with no record stay (an install older than the manifest) =="
-C="$(mk c)"; run "$C" --no-mods; rm "$C/.claude/dwarves-kit/INSTALL-MANIFEST"; run "$C" --uninstall
+C="$(mk c)"; run "$C" --no-mods; rm "$C/.claude/devkit/INSTALL-MANIFEST"; run "$C" --uninstall
 yes_if "an unrecorded deny rule stays" jq -e '.permissions.deny | index("Read(.env)")' "$C/.claude/settings.json"
 yes_if "...and uninstall names it" said "$C" "no record that the kit added them"
 
 echo "== plugin-compat install, then uninstall =="
 D="$(mk d)"; plugin "$D"; run "$D"; is_rc "compat install exits 0" $? 0
-yes_if "kit.toml links to the shipped defaults" test "$(readlink "$D/.claude/dwarves-kit/kit.toml")" = "$KIT_DIR/defaults/kit.toml"
-yes_if "positive control: the VERSION link exists" test -L "$D/.claude/dwarves-kit/VERSION"
+yes_if "kit.toml links to the shipped defaults" test "$(readlink "$D/.claude/devkit/kit.toml")" = "$KIT_DIR/defaults/kit.toml"
+yes_if "positive control: the VERSION link exists" test -L "$D/.claude/devkit/VERSION"
 run "$D" --uninstall; is_rc "compat uninstall exits 0" $? 0
-no_if "the VERSION link is gone" test -L "$D/.claude/dwarves-kit/VERSION"
-no_if "the kit.toml link is gone" test -L "$D/.claude/dwarves-kit/kit.toml"
-no_if "the compat CLI shims are gone" grep -rlE "(devkit|dwarves-kit) CLI shim" "$D/.local/bin"
+no_if "the VERSION link is gone" test -L "$D/.claude/devkit/VERSION"
+no_if "the kit.toml link is gone" test -L "$D/.claude/devkit/kit.toml"
+no_if "the compat CLI shims are gone" grep -rlE "devkit CLI shim" "$D/.local/bin"
 
 echo "== the install dir is the checkout: its own kit.toml is never replaced =="
 E="$(mk e)"; plugin "$E"; mkdir "$E/kit"
 (cd "$KIT_DIR" && tar -cf - --exclude='.venv' --exclude='__pycache__' --exclude='lib/*/tests' \
   install.sh settings.json kit.toml defaults lib bin hooks commands agents docs/WORKFLOW.md docs/impl-playbook \
   WORKFLOW.md AGENTS.md VERSION .claude-plugin) | tar -xf - -C "$E/kit"
-ln -s "$E/kit" "$E/.claude/dwarves-kit"
+ln -s "$E/kit" "$E/.claude/devkit"
 KIT_UNDER_TEST="$E/kit/install.sh"
 run "$E"; is_rc "compat install over a linked checkout exits 0" $? 0
 yes_if "compat: the checkout's kit.toml is untouched" cmp -s "$KIT_DIR/kit.toml" "$E/kit/kit.toml"
@@ -122,10 +122,10 @@ KIT_UNDER_TEST="$KIT_DIR/install.sh"
 
 echo "== a compat link made before defaults/ existed still resolves the defaults =="
 L="$WORK/stale"; mkdir -p "$L"; ln -s "$KIT_DIR/lib" "$L/lib"; ln -s "$KIT_DIR/kit.toml" "$L/kit.toml"
-got="$(env -u KIT_CONFIG_ROOT DWARVES_KIT="$L" KIT_PROJECT_ROOT="$WORK" KIT_CONFIG_OPERATOR="$WORK/none" \
+got="$(env -u KIT_CONFIG_ROOT DEVKIT="$L" KIT_PROJECT_ROOT="$WORK" KIT_CONFIG_OPERATOR="$WORK/none" \
   bash -c 'source "$1/lib/config/kit-config.sh"; kit_config_get lanes.default unset' _ "$L")"
 yes_if "stale link: lanes.default resolves (got '$got')" test "$got" = normal
-yes_if "stale link: the gate ledger still knows its lanes" env DWARVES_KIT="$L" KIT_PROJECT_ROOT="$WORK" KIT_CONFIG_OPERATOR="$WORK/none" \
+yes_if "stale link: the gate ledger still knows its lanes" env DEVKIT="$L" KIT_PROJECT_ROOT="$WORK" KIT_CONFIG_OPERATOR="$WORK/none" \
   KIT_LEDGER_DIR="$WORK/led" bash "$L/lib/gate/gate-ledger.sh" required full
 
 echo "== a settings.json the kit cannot read is refused, never truncated =="
@@ -137,7 +137,7 @@ for bad in '{"hooks": {' '[]' '{} {}' '{"permissions": {"deny": "x"}}'; do
   yes_if "...no temp file is left" test -z "$(ls -A "$F/tmp"; find "$F/.claude" -maxdepth 1 -name '.settings.json.*')"
 done
 F="$WORK/f1"
-no_if "the refusal comes before any install write" test -e "$F/.claude/dwarves-kit"
+no_if "the refusal comes before any install write" test -e "$F/.claude/devkit"
 yes_if "a backup copy is kept" cmp -s "$F/orig" "$(find "$F/.claude/backups" -name 'settings-invalid-*' | sed -n 1p)"
 run "$F" --uninstall; is_rc "uninstall over an invalid file" $? 1
 yes_if "...and leaves it alone" cmp -s "$F/orig" "$F/.claude/settings.json"
@@ -152,11 +152,11 @@ yes_if "the target got the merge" jq -e '.model == "x" and (.hooks.PreToolUse | 
 
 echo "== a refusal is non-zero and writes nothing =="
 P="$(mk p)"; plugin "$P"; run "$P" --with stats; is_rc "plugin present, --with stats" $? 64
-no_if "...and no install dir appears" test -e "$P/.claude/dwarves-kit"
+no_if "...and no install dir appears" test -e "$P/.claude/devkit"
 no_if "...and no shim appears" test -e "$P/.local"
 run "$P" --with stats --force-both --no-mods; is_rc "plugin present, --with stats --force-both" $? 0
 run "$P" --uninstall --bogus-flag; is_rc "--uninstall --bogus-flag" $? 64
-yes_if "...and nothing was uninstalled" test -f "$P/.claude/dwarves-kit/INSTALL-STAMP"
+yes_if "...and nothing was uninstalled" test -f "$P/.claude/devkit/INSTALL-STAMP"
 run "$P" --uninstall --with stats; is_rc "--uninstall --with stats" $? 64
 
 yes_if "the real settings.json is untouched" test "$REAL_BEFORE" = "$(sum_of "$REAL_SETTINGS")"

@@ -1,8 +1,8 @@
 # Spec: prose-rag resolve, one resolver that skips the kit's own wrapper
 Generated: 2026-09-08
-Status: SHIPPED (dwarves-kit #519)
+Status: SHIPPED (devkit #519)
 Lane: normal
-References: `bin/prose-rag` (SPEC-250 adapter; keep its exit contract and the `PROSE_RAG_SHIM_ACTIVE` guard); `lib/config/config.sh` `_seam_resolve` binary branch (the second reader of the same order); `install.sh` `kit_write_cli_shim` (writes `~/.local/bin/prose-rag` with the marker line `# dwarves-kit CLI shim`, the wrapper both readers must skip).
+References: `bin/prose-rag` (SPEC-250 adapter; keep its exit contract and the `PROSE_RAG_SHIM_ACTIVE` guard); `lib/config/config.sh` `_seam_resolve` binary branch (the second reader of the same order); `install.sh` `kit_write_cli_shim` (writes `~/.local/bin/prose-rag` with the marker line `# devkit CLI shim`, the wrapper both readers must skip).
 
 ## Problem
 
@@ -12,7 +12,7 @@ References: `bin/prose-rag` (SPEC-250 adapter; keep its exit contract and the `P
 
 ### Approaches considered
 
-1. **One resolver in `lib/prose-rag/resolve.sh`, sourced by both readers.** `prose_rag_resolve` prints the first real engine: `$PROSE_RAG_BIN` when it is a regular executable file; else the first `prose-rag` on PATH that is a regular executable file and not a kit wrapper (its first 200 bytes contain `dwarves-kit CLI shim`) and not this shim itself (realpath equal to `bin/prose-rag`). Tradeoff: a second file to source; the two readers stop drifting.
+1. **One resolver in `lib/prose-rag/resolve.sh`, sourced by both readers.** `prose_rag_resolve` prints the first real engine: `$PROSE_RAG_BIN` when it is a regular executable file; else the first `prose-rag` on PATH that is a regular executable file and not a kit wrapper (its first 200 bytes contain `devkit CLI shim`) and not this shim itself (realpath equal to `bin/prose-rag`). Tradeoff: a second file to source; the two readers stop drifting.
 2. **Rename the installer wrapper** (drop `prose-rag` from `KIT_CLI_NAMES`). Tradeoff: breaks `prose-rag` on PATH for operators who rely on the kit wrapper today, and the seams check still needs a skip rule for stale wrappers.
 3. **Duplicate the loop in both files.** Tradeoff: the drift class SPEC-249 DEC-007 forbids.
 
@@ -30,7 +30,7 @@ A future engine name is one more candidate in the resolver. Unit: `lib/prose-rag
  $PROSE_RAG_BIN ── regular executable? ──▶ that
       else walk PATH for `prose-rag`:
         skip: not a regular executable file
-        skip: first 200 bytes contain "dwarves-kit CLI shim"   (install.sh wrapper)
+        skip: first 200 bytes contain "devkit CLI shim"   (install.sh wrapper)
         skip: realpath == this kit's bin/prose-rag              (the shim itself)
         take: the first survivor
       none ──▶ print nothing, return 1

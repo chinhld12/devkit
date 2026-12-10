@@ -74,7 +74,7 @@ HOME="$H2" bash "$KIT_DIR/install.sh" --uninstall >"$H2/uninstall.log" 2>&1
 assert_true "the other path stays after uninstall" "$([ "$(dirs_of "$H2")" = "/opt/other-mod" ]; echo $?)"
 assert_true "the unrelated env key stays after uninstall" "$([ "$(env_key "$H2" KEEP)" = "1" ]; echo $?)"
 assert_true "the copied mod files are removed" "$(none_copied "$H2"; echo $?)"
-assert_true "the empty integrations folders are removed" "$([ ! -e "$H2/.claude/dwarves-kit/integrations" ]; echo $?)"
+assert_true "the empty integrations folders are removed" "$([ ! -e "$H2/.claude/devkit/integrations" ]; echo $?)"
 HOME="$H1" bash "$KIT_DIR/install.sh" --uninstall >"$H1/uninstall.log" 2>&1
 assert_true "the key is dropped when ours was the only entry" "$([ "$(dirs_of "$H1")" = "<unset>" ]; echo $?)"
 
@@ -87,7 +87,7 @@ assert_true "--no-mods copies no mod files" "$(none_copied "$H3"; echo $?)"
 echo "== plugin-compat install registers the live checkout path, with no copy =="
 compat_home() { # a fixture HOME the installer reads as a plugin machine
   local h; h="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-  mkdir -p "$h/.claude/plugins/cache/dwarves-marketplace/kit/1.0.0/lib"
+  mkdir -p "$h/.claude/plugins/cache/devkit/kit/1.0.0/lib"
   printf '%s' "$h"
 }
 CHECKOUT_ALL="$(checkout_paths)"
@@ -108,7 +108,7 @@ mkdir -p "$H7/.claude"
 printf '{"env":{"CLAUDE_CODE_PLUGIN_DIRS":"/opt/other-mod:%s"}}\n' "$CHECKOUT_ALL" > "$H7/.claude/settings.json"
 HOME="$H7" bash "$KIT_DIR/install.sh" >"$H7/install.log" 2>&1
 assert_true "a full install swaps the leftover checkout paths for the copies" "$([ "$(dirs_of "$H7")" = "/opt/other-mod:$(copy_paths "$H7")" ]; echo $?)"
-mkdir -p "$H7/.claude/plugins/cache/dwarves-marketplace/kit/1.0.0/lib"
+mkdir -p "$H7/.claude/plugins/cache/devkit/kit/1.0.0/lib"
 HOME="$H7" bash "$KIT_DIR/install.sh" >"$H7/install2.log" 2>&1
 assert_true "a compat run after it swaps the copies for the checkout paths" "$([ "$(dirs_of "$H7")" = "/opt/other-mod:$CHECKOUT_ALL" ]; echo $?)"
 
@@ -170,10 +170,10 @@ H8="$(compat_home)"
 TOML_SAVED="$(mktemp "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 cp "$KIT_DIR/defaults/kit.toml" "$TOML_SAVED"
 HOME="$H8" bash "$KIT_DIR/install.sh" >"$H8/install.log" 2>&1
-assert_true "compat leaves kit.toml as a link into the checkout" "$([ -L "$H8/.claude/dwarves-kit/kit.toml" ]; echo $?)"
+assert_true "compat leaves kit.toml as a link into the checkout" "$([ -L "$H8/.claude/devkit/kit.toml" ]; echo $?)"
 HOME="$H8" bash "$KIT_DIR/install.sh" --force-both >"$H8/install-full.log" 2>&1
 assert_true "the full install leaves the checkout's kit.toml byte for byte" "$(cmp -s "$TOML_SAVED" "$KIT_DIR/defaults/kit.toml"; echo $?)"
-assert_true "the full install writes its own kit.toml, not a link" "$([ -f "$H8/.claude/dwarves-kit/kit.toml" ] && [ ! -L "$H8/.claude/dwarves-kit/kit.toml" ]; echo $?)"
+assert_true "the full install writes its own kit.toml, not a link" "$([ -f "$H8/.claude/devkit/kit.toml" ] && [ ! -L "$H8/.claude/devkit/kit.toml" ]; echo $?)"
 # A failing run must not leave the checkout dirty for the next suite.
 cmp -s "$TOML_SAVED" "$KIT_DIR/defaults/kit.toml" || cp "$TOML_SAVED" "$KIT_DIR/defaults/kit.toml"
 

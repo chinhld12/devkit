@@ -320,7 +320,7 @@ the question actually needs judgment.
   (`cmd > out.txt; grep -n X out.txt`) instead of letting it all stream back.
 - **Non-Bash tools:** the `output-offload.sh` PostToolUse hook detects a `tool_response` over
   `OFFLOAD_MAX_TOKENS` (~2000), writes the FULL payload to a recoverable file under
-  `~/.cache/devkit/offload/` (falling back to `~/.cache/dwarves-kit/offload/`), and injects a terse pointer. It cannot strip the current
+  `~/.cache/devkit/offload/`, and injects a terse pointer. It cannot strip the current
   turn's output (PostToolUse runs after capture), so treat the pointer as a nudge: read the file
   or narrow the next call (`offset`/`limit`, `head`, `grep`) rather than re-requesting the whole
   output.
@@ -551,12 +551,12 @@ auditable after the fact. The `[lane.<name>]` blocks in `kit.toml` are the singl
 source for which gates a lane *requires*; `lib/gate/gate-ledger.sh` reads them through
 `lib/gate/lane-data.sh`, and the matrix above is their human view (its `measure-twice` cells).
 
-- **One rid per run, derived from the branch (SPEC-070):** `<rid>` is `$(bash "${DEVKIT_ROOT:-${DWARVES_KIT:-$HOME/.claude/devkit}}/lib/gate/gate-ledger.sh" rid)` (the branch slug with the `type/` prefix stripped, the same key `hooks/ship-gate.sh` checks at push, so assign-time records and ship-time enforcement meet with no mirror re-records). Derive it after the work branch exists; the verb refuses master/main/detached.
+- **One rid per run, derived from the branch (SPEC-070):** `<rid>` is `$(bash "${DEVKIT_ROOT:-${DEVKIT:-$HOME/.claude/devkit}}/lib/gate/gate-ledger.sh" rid)` (the branch slug with the `type/` prefix stripped, the same key `hooks/ship-gate.sh` checks at push, so assign-time records and ship-time enforcement meet with no mirror re-records). Derive it after the work branch exists; the verb refuses master/main/detached.
 - **Run legibility and grill disposition (SPEC-063):** right after a lane is committed, print the checklist with `bash lib/gate/gate-ledger.sh plan <lane>`; at each phase entry, print position with `bash lib/gate/gate-ledger.sh progress <rid> <lane>` (`<rid> · <lane> · step k/n (<phase>)` plus the checklist); inspect the full story of a past or in-flight run with `bash lib/telemetry/lane-telemetry.sh trace <rid>`. Record `/kit:grill` either way (`gate-ledger.sh record <rid> grill ran "<N> branches resolved"` or `... record <rid> grill skipped "<why>"`) so skips stay visible to telemetry.
 - **Phase order (`descent`):** the lane plan is the V-model descent order; `bash lib/gate/gate-ledger.sh descent <rid> <lane>` names out-of-order records, surfaced at ship as an advisory.
 - **Record each gate as you run it:** `bash lib/gate/gate-ledger.sh record <rid> <Phase> ran "<note>"`, where `<Phase>` is a matrix row name (Spec, Validate, Build, Review, Docs, Ship, ...). Record a deliberate skip as `... <Phase> skipped "<why>"` so the skip is visible, not silent. Log actions with `action <rid> "<what>"`.
 - **The `advisor` emit is fail-open by explicit design; every other emit site is bare.** `commands/review-team.md` Step 2b and `commands/mega.md`'s convergence-gate step both wrap their `advisor ran "mode=P5|P6 ..."` call in `|| echo "WARNING: ..." >&2` (NC2: a ledger-write failure must never fail the surrounding review/dispatch). The ~15 other call sites (`spec.md`, `design.md`, `review.md`, `docs.md`, `explain.md`, `grill.md`, `retro.md`, `test-plan.md`, `verify.md`, `think.md`, `ui-design.md`, `ship.md`, ...) stay bare -- not an oversight, but because `record()` behaves identically at every site (it prints an error and returns nonzero on a write failure, it never crashes the calling agent's turn), and none of those OTHER phases has advisor's specific NC2 contract requiring the failure be silently absorbed with a visible operator-facing warning. A future emit site that wants the same fail-open guarantee copies advisor's `||` idiom explicitly; it is not the ledger's default behavior.
-- **One append-only, redacted file per run** under `$DWARVES_KIT_LOG_DIR/runs/<slug>.log` (the existing hook-log convention; no command bodies or secret paths). It is an audit trail, never a source of state.
+- **One append-only, redacted file per run** under `$DEVKIT_LOG_DIR/runs/<slug>.log` (the existing hook-log convention; no command bodies or secret paths). It is an audit trail, never a source of state.
 - **Enforcement is at ship only.** `hooks/ship-gate.sh` refuses a feature-branch push or `gh pr create` when the active spec's lane has a `measure-twice` gate with no `ran`/`override` entry. Mid-flight phases are never blocked (Detect, don't dictate).
 - **A full-lane push also needs its implementation notes.** In an adopted repo (`docs/verification/README.md` present), `hooks/ship-gate.sh` refuses a `full`-lane push unless `docs/implementation-notes/<slug>.md` or `docs/implementation-notes/SPEC-NNN-<slug>.md` is in the pushed commit with at least one line beyond its `# ` title. A change with no deviations records one line: `No deviations; matches the spec verbatim`. The gap prints as `MISSING-NOTES`; a logged `gate-ledger.sh override <rid> impl-notes "<reason>"` clears it. A repo without the marker gets an `[advisory]` line instead. The rule lives in the hook, not in `gate-ledger.sh check`, because `check` has no repo root: subagent-run lanes never see the prompt-level notes instruction, so the push is where it is checked.
 - **Override, logged:** to ship past a missing gate, record a reason: `bash lib/gate/gate-ledger.sh override <rid> <Phase> "<reason>"`. The override is part of the audit trail; in a fully autonomous run it is agent-writable, so the guarantee is block-by-default plus every skip and override recorded, not a hard stop.
@@ -855,7 +855,7 @@ escaped defects (bug runs tracing to a shipped spec's test plan):
   spec-061 <- bug-cache-stampede
 
 runs (rid  repo  lane<-classified  type<-ctype  review  first..last):
-  spec-062   dwarves-kit   normal<-bug   spec-feature<-spec-feature   SHIP 8/10 ...
+  spec-062   devkit   normal<-bug   spec-feature<-spec-feature   SHIP 8/10 ...
   ...
 ```
 

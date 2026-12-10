@@ -31,7 +31,7 @@ tool.toml drifted to 1.6.0 while VERSION/plugin.json read 1.7.0. The mega-goal (
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 cat VERSION; jq -r .version .claude-plugin/plugin.json; grep '^version' tool.toml   # all 2.0.0
 bash tests/test-meta.sh   # 662/662, incl. the tool.toml==VERSION three-surface pin
 grep -q '## \[2.0.0\]' CHANGELOG.md && grep -q 'BREAKING' CHANGELOG.md

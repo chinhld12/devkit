@@ -3,11 +3,11 @@
   "version": "2.4.0",
   "description": "Spec-driven Claude Code workflow with verification pipeline. Hooks, slash commands, and verification subagents.",
   "author": {
-    "name": "Dwarves Foundation",
-    "url": "https://dwarves.foundation"
+    "name": "Chinh Le",
+    "url": "https://github.com/chinhld12"
   },
-  "homepage": "https://github.com/@chinhld12/devkit",
-  "repository": "https://github.com/@chinhld12/devkit",
+  "homepage": "https://github.com/chinhld12/devkit",
+  "repository": "https://github.com/chinhld12/devkit",
   "keywords": [
     "workflow",
     "spec-driven",

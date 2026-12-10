@@ -15,7 +15,7 @@ trap 'rm -rf "$T"' EXIT
 # Pin operator/root config and log dirs so host state never affects results.
 mkdir -p "$T/op" "$T/root" "$T/logs" "$T/ledger" "$T/tmp"
 export KIT_CONFIG_OPERATOR="$T/op" KIT_CONFIG_ROOT="$T/root"
-export DWARVES_KIT_LOG_DIR="$T/logs" KIT_LEDGER_DIR="$T/ledger" TMPDIR="$T/tmp"
+export DEVKIT_LOG_DIR="$T/logs" KIT_LEDGER_DIR="$T/ledger" TMPDIR="$T/tmp"
 
 # Fixture repo on a feature branch with .env, README.md, and committed .kit.toml.
 REPO="$T/repo"
@@ -210,9 +210,9 @@ for rt in codex agy devin; do
 done
 
 echo "=== 6. Devin DEVIN_PROJECT_DIR cwd resolution ==="
-printf '#!/bin/bash\nprintf "CWD=%%s\\n" "$DWARVES_KIT_INVOCATION_CWD" >&2\nexit 2\n' > "$FAKE/ship-gate.sh"
+printf '#!/bin/bash\nprintf "CWD=%%s\\n" "$DEVKIT_INVOCATION_CWD" >&2\nexit 2\n' > "$FAKE/ship-gate.sh"
 DEVIN_PROJECT_DIR="$REPO" run_rt devin PreToolUse "$FAKE/ship-gate.sh" "$(fill devin-PreToolUse-shell.json 'git status')"
-[ "$RC" -eq 2 ] && [ "$ERR" = "CWD=$REPO" ] && ok "devin DEVIN_PROJECT_DIR -> DWARVES_KIT_INVOCATION_CWD=$REPO" || no "devin cwd got rc=$RC err=$ERR"
+[ "$RC" -eq 2 ] && [ "$ERR" = "CWD=$REPO" ] && ok "devin DEVIN_PROJECT_DIR -> DEVKIT_INVOCATION_CWD=$REPO" || no "devin cwd got rc=$RC err=$ERR"
 
 echo "=== 7. Stop & ask & note logging & redaction ==="
 # Brief-1 Stop parity case (out of scope -> both allow since v1.1)

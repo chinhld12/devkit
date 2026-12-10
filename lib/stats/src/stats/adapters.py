@@ -328,7 +328,7 @@ def read_git_fixes(repo_path: Path | None = None):
 IMPL_NOTES_COLUMNS = schemas.column_names(schemas.IMPL_NOTES_SCHEMA)
 
 # The hook-enforced entry header (global CLAUDE.md: "## YYYY-MM-DD HH:MM <title>"). Tolerant of
-# real prose drift confirmed across the corpus (208 ops-toolkit + 76 dwarves-kit files surveyed
+# real prose drift confirmed across the corpus (208 ops-toolkit + 76 devkit files surveyed
 # at design time): the HH:MM time component is frequently dropped entirely (e.g. "## 2026-06-14
 # Shipping mechanics ..."), so it is OPTIONAL here, never required to count as an entry.
 _ENTRY_HEADER_RE = re.compile(r"^##\s+(\d{4}-\d{2}-\d{2})(?:\s+(\d{2}:\d{2}))?\s+\S")
@@ -346,7 +346,7 @@ _ZERO_MARKER_RE = re.compile(r"^\s*[-*]?\s*no deviations?\b", re.IGNORECASE)
 # Directory names never descended into while walking for impl-notes files: hidden dirs (this
 # also prunes `.git`, `.venv`, and any nested `.claude/worktrees/<x>` copy of the SAME repo,
 # which would otherwise double-count every file underneath it, confirmed a real risk in
-# dwarves-kit at design time) plus the usual vendor noise.
+# devkit at design time) plus the usual vendor noise.
 _PRUNE_DIR_NAMES = {"node_modules", "dist", "build"}
 
 

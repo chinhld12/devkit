@@ -43,13 +43,13 @@ assert() {
 skip() { TOTAL=$((TOTAL+1)); SKIP=$((SKIP+1)); echo -e "  ${YELLOW}SKIP${NC} $1"; }
 
 # ---------------------------------------------------------------------------
-# Fixture: an isolated ledger dir (DWARVES_KIT_LOG_DIR) + an isolated repo-root (for impl-notes /
+# Fixture: an isolated ledger dir (DEVKIT_LOG_DIR) + an isolated repo-root (for impl-notes /
 # explainer resolution), so this test never touches the real machine corpus.
 # ---------------------------------------------------------------------------
 TMPDIR_T="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 trap 'rm -rf "$TMPDIR_T"' EXIT
-export DWARVES_KIT_LOG_DIR="$TMPDIR_T/logs"
-mkdir -p "$DWARVES_KIT_LOG_DIR/runs"
+export DEVKIT_LOG_DIR="$TMPDIR_T/logs"
+mkdir -p "$DEVKIT_LOG_DIR/runs"
 FIXREPO="$TMPDIR_T/repo"
 mkdir -p "$FIXREPO/docs/implementation-notes" "$FIXREPO/docs/verification/explain-command"
 
@@ -59,7 +59,7 @@ if date -v-1d >/dev/null 2>&1; then
 else
   OLD="$(date -u -d '-30 days' +%Y-%m-%dT%H:%M:%SZ)"
 fi
-RUNS="$DWARVES_KIT_LOG_DIR/runs"
+RUNS="$DEVKIT_LOG_DIR/runs"
 
 seed() {
   local rid="$1" ts="$2" repo="$3" debt_line="$4"

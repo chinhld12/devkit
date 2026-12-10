@@ -63,7 +63,7 @@ EOF
 run_cap() {  # dir extra-flags... ; sets stdout/stderr to $TMP/<name>.{out,err} via caller redirection
   local d="$1"; shift
   CAP_RM="$d/ROADMAP.md" CLAUDE_CMD="$TMP/claude-cap" WAVE_CAP=1 \
-    DWARVES_KIT_LOG_DIR="$TMP/logs" bash "$ORCH" run "$d" "$@" < /dev/null
+    DEVKIT_LOG_DIR="$TMP/logs" bash "$ORCH" run "$d" "$@" < /dev/null
 }
 
 LEDGER_OF() { echo "$TMP/logs/runs/$1.log"; }
@@ -138,7 +138,7 @@ fi
 # ============ C5: env parity -- CAPTURE_TOKENS=1 (no flag) behaves like --capture-tokens ============
 D5="$TMP/mg5"; mk_mg "$D5" "feat/kit-captok-c5"
 CAP_RM="$D5/ROADMAP.md" CLAUDE_CMD="$TMP/claude-cap" WAVE_CAP=1 CAPTURE_TOKENS=1 \
-  DWARVES_KIT_LOG_DIR="$TMP/logs" bash "$ORCH" run "$D5" > "$TMP/c5.out" 2> "$TMP/c5.err" < /dev/null
+  DEVKIT_LOG_DIR="$TMP/logs" bash "$ORCH" run "$D5" > "$TMP/c5.out" 2> "$TMP/c5.err" < /dev/null
 LED5="$(LEDGER_OF kit-captok-c5)"
 ENV_TOK="$(grep '| TOKENS |' "$LED5" 2>/dev/null | head -1 | sed -E 's/.*\| TOKENS \| //')"
 if [ "$ENV_TOK" = "$EXPECT" ] && ! grep -q 'BLOAT_SENTINEL_XYZZY' "$TMP/c5.out"; then
@@ -149,7 +149,7 @@ fi
 
 # ============ C6: --capture-tokens is an accepted flag (not 'unknown flag') ============
 D6="$TMP/mg6"; mk_mg "$D6" "feat/kit-captok-c6"
-CAP_RM="$D6/ROADMAP.md" WAVE_CAP=1 DWARVES_KIT_LOG_DIR="$TMP/logs" \
+CAP_RM="$D6/ROADMAP.md" WAVE_CAP=1 DEVKIT_LOG_DIR="$TMP/logs" \
   bash "$ORCH" run "$D6" --capture-tokens --dry-run > "$TMP/c6.out" 2>&1 < /dev/null; rc6=$?
 if [ "$rc6" = 0 ] && ! grep -q 'unknown flag' "$TMP/c6.out" && grep -q -- '--capture-tokens:' "$TMP/c6.out"; then
   pass "C6 flag accepted: --capture-tokens parses (not rejected) + shows its dry-run advisory"

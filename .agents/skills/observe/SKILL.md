@@ -11,7 +11,7 @@ This skill fronts `lib/bench` (the fleet control plane). It is not the `session 
 
 More trigger phrases: "cache hit rate", "debt score", "replay run <rid>", "gate log for <rid>", "conformance", "observability numbers". All surfaces are CLIs under `lib/bench`; agents should prefer the JSON verbs over parsing HTML.
 
-Every observability surface is a stdlib-only CLI in `lib/bench/` (resolve the kit root via `$DWARVES_KIT` or this skill's own location). Prefer JSON verbs; render HTML only when a human will look at it.
+Every observability surface is a stdlib-only CLI in `lib/bench/` (resolve the kit root via `$DEVKIT` or this skill's own location). Prefer JSON verbs; render HTML only when a human will look at it.
 
 ## Query numbers (agent surface, JSON)
 
@@ -43,7 +43,7 @@ forge-tui run <rid>                         # replay with the conformance overla
 bash lib/telemetry/lane-telemetry.sh trace <rid>   # the text run report
 ```
 
-Set `DWARVES_KIT_ROOT` so lane plans resolve (that turns on conformance numbers).
+Set `DEVKIT_ROOT` so lane plans resolve (that turns on conformance numbers).
 Spend and the efficiency ranking are kit-side only, one price table: use
 `dashboard.py stats` for money.
 
@@ -73,7 +73,7 @@ The kit's scheduled jobs leave a log, a marker or a report. Read those; never re
 |---|---|---|
 | `memory-tidy` (biweekly audit) | Is a pass due, when did the last one finish | `bin/audit due` (the `memory-tidy` row: last run, age, DUE) |
 | `kit-weekly` (digest, proposals, index refresh) | Did the week's jobs run, which failed | `tail -n 30 "$(bin/config data path state intel)/kit-weekly.log"`: `'<job>' ok`, `'<job>' FAILED (exit N)`, `unknown job ... skipped`; newest `intel-YYYY-MM-DD.md` in the same folder is the digest |
-| `harvest-sweep` (transcript extraction) | Did the last sweep run, what did it find | `python3 hooks/harvest_sweep.py --status` (newest report path, `candidates=`, `queued=`); `tail -n 5 ~/Library/Logs/dwarves-kit/<label>.log` for `end rc=N` |
+| `harvest-sweep` (transcript extraction) | Did the last sweep run, what did it find | `python3 hooks/harvest_sweep.py --status` (newest report path, `candidates=`, `queued=`); `tail -n 5 ~/Library/Logs/devkit/<label>.log` for `end rc=N` |
 
 Answer in a few `label: value` lines: job, last run, result, one failure reason. A job that reports `skip: no installed marker` or `harvest.enable is not true` is off by choice, not broken. The fix path for a red job is the job's own runbook (`deploy/macos/README.md`), never a wider run.
 

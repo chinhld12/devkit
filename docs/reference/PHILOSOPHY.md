@@ -189,7 +189,7 @@ We believe the kit should check for external tools and warn when they're missing
 
 ### Who this is for
 
-Han at Dwarves Foundation. Two modes, one person.
+Chinh Le. Two modes, one person.
 
 **Lead mode**: Technical lead managing contractors. Delegates implementation, reviews PRs, plans features. Splits time between ops (Notion, payments, hiring) and engineering (specs, code review, architecture). Touches the kit at phase boundaries: beginning of week (plan), middle (hand off), end (review + ship).
 
@@ -236,7 +236,7 @@ End of day or end of sprint: /retro to capture learnings.
 
 ### What the kit does NOT cover
 
-- **Ops work**: Contractor payments, hiring pipeline, client comms. These use Notion + existing Dwarves skills, not the kit.
+- **Ops work**: Contractor payments, hiring pipeline, client comms. These use Notion + existing team skills, not the kit.
 - **IDE choice**: The kit works from the terminal. VS Code, Neovim, whatever.
 - **CI/CD**: The kit produces commits and PRs. GitHub Actions or whatever CI pipeline runs after that is a separate concern.
 - **Multi-agent coordination across machines or by a team**: When 3+ contractors (multiple human operators) run Claude Code, or sessions must coordinate across machines, that's L5 orchestration (Nimbalyst/Intent territory). In-kit: one **lead** session orchestrating N isolated worktree workers within itself, and one operator's N concurrent same-machine sessions over disjoint goals, coordinated by the passive running-goal registry (ADR-0022, the cross-session disjointness gate + monitor). What stays L5: coordination across machines, 3+ live human operators sharing a pool, and goal-ordering chains (B waits for A to merge).
@@ -261,7 +261,7 @@ Reject a proposed feature if ANY of these are true:
 
 1. **It duplicates an external tool.** If Context Hub, GSD, gstack, or a plugin already does it well, depend on it instead.
 2. **It serves fewer than 2 lifecycle phases.** Single-purpose tools belong as standalone scripts, not kit features.
-3. **It requires the user to change their existing Notion/GitHub workflow.** The kit adapts to how Dwarves already works. It doesn't impose a new project management system.
+3. **It requires the user to change their existing Notion/GitHub workflow.** The kit adapts to how the team already works. It doesn't impose a new project management system.
 4. **It can't be explained in one sentence.** If you can't describe what the hook/command does in one line of the README table, it's too complex.
 5. **It has no source citation.** Per the "synthesize, don't originate" principle, every pattern must trace to a proven implementation.
 
@@ -286,7 +286,7 @@ The distinction: bounded loops continue *within* a session under a verifiable st
 
 ### Downstream-facing lanes (a recorded exception to "serves 2+ phases")
 
-Most kit features must serve 2+ of the kit's own workflow phases. `/kit:visual-team` and `/kit:ui-design` are recorded exceptions: the kit is bash/CLI with no UI, so a visual-design critique and a UI-design loop serve no phase of the kit's *own* work. They are shipped because the kit is also a template for downstream projects that *do* have a UI. The kit dogfoods `/kit:devs-team` and `/kit:test-plan` but not the two visual lanes. These exceptions are named here, and in `commands/kit-health.md`, so the self-assessment does not flag the lanes as speculative features. New downstream-only lanes must clear this same explicit bar: a named consumer outside the kit, not "might be useful someday." Two such lanes now exist; a third should prompt reconsidering a downstream `ui` plugin namespace rather than a third individual carve-out. `kit:ui-acceptance-verifier` is not a third lane: it adds no command and no workflow phase, only an agent and one row in the battery's "Lens escalation" table, the same shape as `kit:frontend-reviewer`. Its consumer is a class of repos (the Dwarves app repos that ship a preview per pull request), not a named repo, and none has run it yet; its spec, `docs/specs/SPEC-292-ui-acceptance-verifier.md`, says so and holds its follow-up slices until one consumer run is recorded.
+Most kit features must serve 2+ of the kit's own workflow phases. `/kit:visual-team` and `/kit:ui-design` are recorded exceptions: the kit is bash/CLI with no UI, so a visual-design critique and a UI-design loop serve no phase of the kit's *own* work. They are shipped because the kit is also a template for downstream projects that *do* have a UI. The kit dogfoods `/kit:devs-team` and `/kit:test-plan` but not the two visual lanes. These exceptions are named here, and in `commands/kit-health.md`, so the self-assessment does not flag the lanes as speculative features. New downstream-only lanes must clear this same explicit bar: a named consumer outside the kit, not "might be useful someday." Two such lanes now exist; a third should prompt reconsidering a downstream `ui` plugin namespace rather than a third individual carve-out. `kit:ui-acceptance-verifier` is not a third lane: it adds no command and no workflow phase, only an agent and one row in the battery's "Lens escalation" table, the same shape as `kit:frontend-reviewer`. Its consumer is a class of repos (the app repos that ship a preview per pull request), not a named repo, and none has run it yet; its spec, `docs/specs/SPEC-292-ui-acceptance-verifier.md`, says so and holds its follow-up slices until one consumer run is recorded.
 
 ---
 

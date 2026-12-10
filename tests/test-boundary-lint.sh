@@ -111,7 +111,7 @@ rm -rf "$FX"
 echo ""
 echo "=== AC7: a hardcoded runtime data path outside the resolver is caught (SPEC-418) ==="
 # Fresh fixture per case so each exit code proves its own check.
-for lit in '.claude/dwarves-kit/state/x' '.claude/intel' '.claude/skill-proposals' '.claude/skill-curator' '.cache/backlog-sync'; do
+for lit in '.claude/devkit/state/x' '.claude/intel' '.claude/skill-proposals' '.claude/skill-curator' '.cache/backlog-sync'; do
   FX="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
   mkdir -p "$FX/hooks"
   printf 'DIR="$HOME/%s"\n' "$lit" > "$FX/hooks/new-hook.sh"
@@ -123,7 +123,7 @@ done
 # The same paths spelled in pieces, which is how the Python tools wrote them.
 n=0
 for line in 'p = Path.home() / ".cache" / "backlog-sync"' 'p = os.path.join(h, ".claude", "intel")' \
-            'p = "$HOME/.config/dwarves-kit/board.json"' 'p = os.path.expanduser("~/.config/dwarves-kit/hermes-links.json")'; do
+            'p = "$HOME/.config/devkit/board.json"' 'p = os.path.expanduser("~/.config/devkit/hermes-links.json")'; do
   n=$((n+1))
   FX="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
   mkdir -p "$FX/lib/x"
@@ -134,7 +134,7 @@ for line in 'p = Path.home() / ".cache" / "backlog-sync"' 'p = os.path.join(h, "
 done
 FX="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 mkdir -p "$FX/integrations/h/skills/k"
-printf 'Flags come from ~/.config/dwarves-kit/board.json.\n' > "$FX/integrations/h/skills/k/SKILL.md"
+printf 'Flags come from ~/.config/devkit/board.json.\n' > "$FX/integrations/h/skills/k/SKILL.md"
 OUT="$(bash "$LINT" "$FX" 2>&1)"; RC=$?
 assert "planted path in integrations/ prose is caught" "$([ "$RC" -ne 0 ] && printf '%s' "$OUT" | grep -q 'integrations/h/skills/k/SKILL.md:1' && echo 0 || echo 1)" "$OUT"
 rm -rf "$FX"

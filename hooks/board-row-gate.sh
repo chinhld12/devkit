@@ -19,14 +19,14 @@
 # Message: -m/--message values, heredoc bodies, and -F/--file files of THAT commit only.
 # A message that cannot be read blocks, but only when new IDs exist.
 # Per-repo opt-out: `[gate] board_row_gate = false` in the committed project kit config, read via
-# lib/gate/gate-policy.sh (default ON). Session kill switch: DWARVES_KIT_SKIP_BOARD_ROW_GATE=1.
+# lib/gate/gate-policy.sh (default ON). Session kill switch: DEVKIT_SKIP_BOARD_ROW_GATE=1.
 # Exit 2 = block.
 # Never evaluates command text; everything below reads it as a string.
 
 set -uo pipefail
 # Hook logs live under the ledger root (lib/telemetry/hook-log-dir.sh); the fallback keeps a hook running without lib/.
-[ -f "${BASH_SOURCE[0]%/*}/../lib/telemetry/hook-log-dir.sh" ] && . "${BASH_SOURCE[0]%/*}/../lib/telemetry/hook-log-dir.sh" 2>/dev/null || kit_hook_log_dir() { printf '%s' "${KIT_LEDGER_DIR:-${DWARVES_KIT_LOG_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/logs}}/hooks"; }
-[ "${DWARVES_KIT_SKIP_BOARD_ROW_GATE:-0}" = "1" ] && exit 0
+[ -f "${BASH_SOURCE[0]%/*}/../lib/telemetry/hook-log-dir.sh" ] && . "${BASH_SOURCE[0]%/*}/../lib/telemetry/hook-log-dir.sh" 2>/dev/null || kit_hook_log_dir() { printf '%s' "${KIT_LEDGER_DIR:-${DEVKIT_LOG_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/devkit/logs}}/hooks"; }
+[ "${DEVKIT_SKIP_BOARD_ROW_GATE:-0}" = "1" ] && exit 0
 INPUT=$(cat 2>/dev/null) || exit 0
 case "$INPUT" in *git*commit*) ;; *) exit 0 ;; esac   # fast path: no jq fork for most commands
 command -v jq >/dev/null 2>&1 || exit 0
@@ -229,7 +229,7 @@ _log() { mkdir -p "$LOG_DIR" 2>/dev/null && printf '%s | %s | %s | %s\n' \
 
 # Per-repo opt-out: `[gate] board_row_gate = false` in the committed, clean project config (default
 # ON). Asked only now, so a commit with no new row never pays for it. Only exit 1 means off.
-kit_home="$HOME/.claude/devkit"; [ -d "$kit_home/lib" ] || kit_home="$HOME/.claude/dwarves-kit"   # the old root until install.sh fills devkit
+kit_home="$HOME/.claude/devkit"
 POLICY="${CLAUDE_PLUGIN_ROOT:-$kit_home}/lib/gate/gate-policy.sh"
 if [ -f "$POLICY" ]; then
   PRC=0; bash "$POLICY" enabled board_row_gate "$ROOT" || PRC=$?
@@ -265,6 +265,6 @@ If this row meets that bar, pass the marker as its own message line, then retry:
 or as a line of the heredoc body:  board-row-ok: <reason>
 Otherwise unstage the row and put the follow-up in your final report instead.
 Repo opt-out: [gate] board_row_gate = false in the committed project kit config (lib/gate/README.md).
-Operator kill switch: DWARVES_KIT_SKIP_BOARD_ROW_GATE=1 in the session environment.
+Operator kill switch: DEVKIT_SKIP_BOARD_ROW_GATE=1 in the session environment.
 BANNER
 exit 2

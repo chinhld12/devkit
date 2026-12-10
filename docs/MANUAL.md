@@ -399,7 +399,7 @@ Related, **builder lookup** (inside `/kit:execute`): the spec text is classified
 **Landing refusal:** `bin/wrap land` (and `wrap adopt`, which calls it) also refuses, before anything is pushed or opened, when the worktree holds a gitignored file under a directory the branch touches, because a clean checkout will not have it and tests that read it pass only here. An ignored directory that holds no file at any depth passes. It prints each path with `LAND REFUSED` and exits 1. Build output, tool caches, local config, and the kit's own state are always allowed; `wrap.land_ignored_allow` (root-only, the operator or kit-root `kit.toml`) adds entries, and a project `.kit.toml` is never read for it. A secret-shaped path (`.env*`, a key, a credential, a token) never gets a commit hint. An unattended loop (a wrap step 10 worker, a `/goal` loop, a mega-goal wave) stops on this refusal and reports it to a human: it never retries, commits the file, deletes it, or adds an allow entry by itself.
 **Common gotcha:** the knob is per-host in effect, not per-repo: a synced operator `kit.toml` that says `harvest` does not switch the mode on a machine the sweep was never installed on, which is what keeps wrap distilling where no sweep exists.
 
-**Ship-gate inside wrap:** the PreToolUse hook sees only a literal `git push` in a Bash command, never the push or merge a wrap script makes itself. So `bin/wrap land` (draft or not) runs `hooks/ship-gate.sh` on the worktree before its push, `bin/wrap merge --apply` runs it on the PR head (checked out detached in a scratch worktree) before `gh pr merge`, and the re-merge push both use runs it on the merge commit and undoes the commit on a refusal. A refusal prints `PUSH REFUSED` or `MERGE REFUSED` with the gate's own reason and exits 2; a missing gate file refuses too. `merge --repo <owner>/<name>` has no checkout to read, so it prints a note and skips the gate. Escapes are the gate's own (`DWARVES_KIT_SKIP_CODEX_PIN=1`, the logged proof override).
+**Ship-gate inside wrap:** the PreToolUse hook sees only a literal `git push` in a Bash command, never the push or merge a wrap script makes itself. So `bin/wrap land` (draft or not) runs `hooks/ship-gate.sh` on the worktree before its push, `bin/wrap merge --apply` runs it on the PR head (checked out detached in a scratch worktree) before `gh pr merge`, and the re-merge push both use runs it on the merge commit and undoes the commit on a refusal. A refusal prints `PUSH REFUSED` or `MERGE REFUSED` with the gate's own reason and exits 2; a missing gate file refuses too. `merge --repo <owner>/<name>` has no checkout to read, so it prints a note and skips the gate. Escapes are the gate's own (`DEVKIT_SKIP_CODEX_PIN=1`, the logged proof override).
 
 ## Hooks (no invocation)
 
@@ -628,7 +628,7 @@ Diagnose and recover when the kit misbehaves. For why a behavior exists, see `do
 ### First step always: turn on debug mode
 
 ```
-export DWARVES_KIT_DEBUG=1
+export DEVKIT_DEBUG=1
 ```
 
 Every hook logs to stderr what it matched and what it decided. Run the failing scenario once with debug on; in 90% of cases the line tells you the bug.
@@ -642,17 +642,17 @@ Every hook logs to stderr what it matched and what it decided. Run the failing s
 | New file warned about unfairly | `<ledger root>/hooks/spec-drift-guard.log` |
 | Slop-cleaner nagging on something fine | `<ledger root>/hooks/slop-cleaner.log` |
 | Statusline showing defaults | run `bash hooks/statusline.sh < /dev/null` and inspect |
-| Hook silently does nothing | `DWARVES_KIT_DEBUG=1` and re-trigger; check stderr |
+| Hook silently does nothing | `DEVKIT_DEBUG=1` and re-trigger; check stderr |
 
 Log paths (line format `timestamp | EVENT | detail | project_dir`). The **run corpus**
 that feeds `/kit:retro` and the effectiveness eval (`runs/<rid>.log`, `completeness.log`,
 `proof-overrides.log`) defaults to `${XDG_STATE_HOME:-~/.local/state}/devkit/logs/`
-(falling back to `dwarves-kit/logs/` if present; outside the plugin-reinstall blast zone so it survives a reinstall; an existing
-`~/.claude/devkit/logs` or legacy `~/.claude/dwarves-kit/logs` corpus is migrated in additively at install time by `lib/telemetry/kit-migrate.sh`). The **hook
+(outside the plugin-reinstall blast zone so it survives a reinstall; an existing
+`~/.claude/devkit/logs` corpus is migrated in additively at install time by `lib/telemetry/kit-migrate.sh`). The **hook
 diagnostic logs** above (`safety-gate.log`, `slop-cleaner.log`, etc.) live in a `hooks/`
 subdirectory of that same ledger root (`lib/telemetry/hook-log-dir.sh`), so a plugin reinstall
 no longer erases the BLOCKED trail; the same install-time step copies any old
-`~/.claude/devkit/logs/*.log` hook logs in. Set `DWARVES_KIT_LOG_DIR` (or `KIT_LEDGER_DIR`)
+`~/.claude/devkit/logs/*.log` hook logs in. Set `DEVKIT_LOG_DIR` (or `KIT_LEDGER_DIR`)
 to redirect the corpus and the hook logs together (it also disables auto-migration, so an
 explicit path never ingests the legacy corpus); the test suite sets it to a throwaway `mktemp`
 dir so running tests never writes into your real tree.
@@ -661,7 +661,7 @@ dir so running tests never writes into your real tree.
 
 #### Every hook fails with `No such file or directory` (bash install)
 
-Symptom: a session opens with `SessionStart:startup hook error ... bash: $HOME/.claude/devkit/hooks/context-readiness.sh: No such file or directory`, and no kit hook fires. `settings.json` references every hook at `$HOME/.claude/devkit/hooks/<script>.sh` (with `~/.claude/dwarves-kit` symlinked for backward compatibility); the scripts are not there.
+Symptom: a session opens with `SessionStart:startup hook error ... bash: $HOME/.claude/devkit/hooks/context-readiness.sh: No such file or directory`, and no kit hook fires. `settings.json` references every hook at `$HOME/.claude/devkit/hooks/<script>.sh` (with `~/.claude/devkit` symlinked for backward compatibility); the scripts are not there.
 
 Cause: the bash installer was run from a checkout that is NOT `~/.claude/devkit` (a dev clone elsewhere, a CI clone, a template dir). Older `install.sh` versions only worked when the repo was cloned in place; from anywhere else it never placed the scripts at the referenced path.
 
@@ -765,10 +765,10 @@ Nothing moves on its own. A host that already has data at the old paths keeps us
 
 ### When to escalate
 
-File an issue at https://github.com/@chinhld12/devkit/issues with:
+File an issue at https://github.com/chinhld12/devkit/issues with:
 - The failing hook or command name.
 - The relevant log file contents (redact paths if needed).
-- Output of `DWARVES_KIT_DEBUG=1 ...` for the failing scenario.
+- Output of `DEVKIT_DEBUG=1 ...` for the failing scenario.
 - Kit version (`cat VERSION`) and Claude Code version.
 
 Do NOT escalate for cases where the kit is doing exactly what it claims (e.g. blocking a `git push --force` to main). Those are working-as-designed; this section is for understanding why, not for routing around.

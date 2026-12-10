@@ -7,7 +7,7 @@
 ## Context
 A study of `hoangnb24/harness-experimental` (OpenAI "harness engineering" framing) showed an operator writing a rich, multi-section `/goal` (Context to read first / Constraints / Operating rules / Validation loop / Done when / Pause if) and running it reliably against a brownfield repo. That altitude is not prompt skill. Each section is a pointer to a *named artifact* the harness installs into the consuming repo: an ordered source-of-truth list, a feature-intake/risk doc, a test matrix, a done-definition, and an "ask before" list, all anchored by a single agent entrypoint, `AGENTS.md`. The operator references structure the repo already carries; they do not invent it in the prompt.
 
-dwarves-kit today out-enforces that harness (the hooks, verifier, and push-blocker are real guardrails; theirs is advisory markdown) but under-ships the *legible in-repo operating layer a `/goal` can point at*:
+devkit today out-enforces that harness (the hooks, verifier, and push-blocker are real guardrails; theirs is advisory markdown) but under-ships the *legible in-repo operating layer a `/goal` can point at*:
 - The kit's entrypoint is `CLAUDE.md` (+ `WORKFLOW.md`), which is Claude-Code-specific. There is no tool-agnostic entrypoint.
 - "Pause if" / ask-before-a-human is enforced by safety hooks but never stated as a directive the goal can mirror.
 - There is no brownfield "review the codebase and backfill docs" entry; the cycle is greenfield-feature oriented (`/think -> /spec`).

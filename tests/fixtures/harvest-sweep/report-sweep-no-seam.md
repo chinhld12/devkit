@@ -18,4 +18,4 @@
 - STATE claude: lag: 1 eligible unread, oldest 3.0h
 
 **Learnings staged:**
-- retry-flaky-login (repeat, tools/retry) -> ledger/dwarvesf__dwarves-kit.md
+- retry-flaky-login (repeat, tools/retry) -> ledger/chinhld12__devkit.md

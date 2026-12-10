@@ -65,7 +65,7 @@ session start
 
 ### Part 2: Two warn-and-log completeness clauses (items d + f)
 
-Both are added to the WORKFLOW.md **completion contract** as self-check clauses that LOG to a completeness log (`~/.claude/dwarves-kit/logs/completeness.log`, the same logging shape `spec-drift-guard.sh` uses), and both are reviewed by `/user:ship` (gate) and `/user:retro`. Warn + log, never mid-loop block. Promote to a hook only on a real drift signal (PHILOSOPHY §5 bar).
+Both are added to the WORKFLOW.md **completion contract** as self-check clauses that LOG to a completeness log (`~/.claude/devkit/logs/completeness.log`, the same logging shape `spec-drift-guard.sh` uses), and both are reviewed by `/user:ship` (gate) and `/user:retro`. Warn + log, never mid-loop block. Promote to a hook only on a real drift signal (PHILOSOPHY §5 bar).
 
 | Clause | What it checks | Scope (no false-positive storm) | Source |
 |---|---|---|---|

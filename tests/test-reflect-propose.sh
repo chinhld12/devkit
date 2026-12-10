@@ -50,7 +50,7 @@ cat >/dev/null; echo 'hmm, not sure'
 EOF
   chmod +x "$TD"/verify-*.sh
   export BACKLOG_STAGE_STAGING="$STAGING" BACKLOG_STAGE_BACKLOG="$BACKLOG"
-  export REFLECT_PROPOSE_RID="test-rid" DWARVES_KIT_LOG_DIR="$TD/logs"
+  export REFLECT_PROPOSE_RID="test-rid" DEVKIT_LOG_DIR="$TD/logs"
   export LEARN_PROPOSE_VERIFIER="$TD/verify-holds.sh"
   # The widened dedup anchor reads a cockpit registry + a megagoal tree. Point both at the
   # sandbox so a suite run never reads (or is deduped by) the real repo's surfaces.
@@ -73,7 +73,7 @@ trap cleanup EXIT
 echo "== happy path: a grounded hypothesis is staged with a cited Source =="
 # ============================================================
 setup
-mock_interp '[{"title":"Clarify the spec Design block","intent":"reduce denials","approach":"add example","u":"mid","f":"hi","home":"dwarves-kit","signal":"S1"}]'
+mock_interp '[{"title":"Clarify the spec Design block","intent":"reduce denials","approach":"add example","u":"mid","f":"hi","home":"devkit","signal":"S1"}]'
 OUT="$(python3 "$PROPOSE" --aggregate-file "$AGG" 2>&1)"; RC=$?
 assert_true "happy: exit 0" "$([ $RC -eq 0 ]; echo $?)"
 assert_true "happy: one block staged" "$(grep -qc '## \[staged\] Clarify the spec Design block' "$STAGING"; echo $?)"
@@ -96,7 +96,7 @@ assert_true "honest-empty: staging file NOT created" "$([ ! -f "$STAGING" ]; ech
 echo "== idempotency: an immediate re-run stages nothing new =="
 # ============================================================
 setup
-mock_interp '[{"title":"Clarify the spec Design block","intent":"reduce denials","approach":"add example","u":"mid","f":"hi","home":"dwarves-kit","signal":"S1"}]'
+mock_interp '[{"title":"Clarify the spec Design block","intent":"reduce denials","approach":"add example","u":"mid","f":"hi","home":"devkit","signal":"S1"}]'
 python3 "$PROPOSE" --aggregate-file "$AGG" >/dev/null 2>&1
 N1="$(grep -c '## \[staged\]' "$STAGING")"
 OUT="$(python3 "$PROPOSE" --aggregate-file "$AGG" 2>&1)"
@@ -145,7 +145,7 @@ cat > "$STAGING" <<'EOF'
 - Tags: #u-lo #f-lo
 - Source: reflect propose 2026-07-01 | lens=x figure="y" rids=r0
 EOF
-mock_interp '[{"title":"design block","intent":"a shorter suffix-key proposal","approach":"z","u":"mid","f":"hi","home":"dwarves-kit","signal":"S1"}]'
+mock_interp '[{"title":"design block","intent":"a shorter suffix-key proposal","approach":"z","u":"mid","f":"hi","home":"devkit","signal":"S1"}]'
 python3 "$PROPOSE" --aggregate-file "$AGG" >/dev/null 2>&1
 assert_true "dedup: suffix-key proposal is NOT wrongly deduped (survives)" "$(grep -q '## \[staged\] design block' "$STAGING"; echo $?)"
 # now an EXACT-key duplicate of the rejected block must drop
@@ -159,7 +159,7 @@ cat > "$STAGING" <<'EOF'
 - Tags: #u-lo #f-lo
 - Source: reflect propose 2026-07-01 | lens=x figure="y" rids=r0
 EOF
-mock_interp '[{"title":"Improve the Spec Template Design Block","intent":"same idea, different case","approach":"z","u":"mid","f":"hi","home":"dwarves-kit","signal":"S1"}]'
+mock_interp '[{"title":"Improve the Spec Template Design Block","intent":"same idea, different case","approach":"z","u":"mid","f":"hi","home":"devkit","signal":"S1"}]'
 OUT="$(python3 "$PROPOSE" --aggregate-file "$AGG" 2>&1)"
 assert_true "dedup: exact normalized-key duplicate of a rejected row IS dropped" "$([ "$(grep -c '## \[staged\]' "$STAGING")" -eq 0 ]; echo $?)"
 
@@ -189,7 +189,7 @@ assert_true "round-trip: Source field recovered" "$({ trap '' PIPE; echo "$PARSE
 echo "== add-backlog compatibility: a staged block parses under the (unmodified) reader =="
 # ============================================================
 setup
-mock_interp '[{"title":"Compat check","intent":"i","approach":"a","u":"mid","f":"mid","home":"dwarves-kit","signal":"S1"}]'
+mock_interp '[{"title":"Compat check","intent":"i","approach":"a","u":"mid","f":"mid","home":"devkit","signal":"S1"}]'
 python3 "$PROPOSE" --aggregate-file "$AGG" >/dev/null 2>&1
 LIST="$(BACKLOG_STAGE_STAGING="$STAGING" BACKLOG_STAGE_BACKLOG="$BACKLOG" python3 "$KIT_DIR/lib/board/bin/add-backlog" 2>&1)"
 assert_true "compat: add-backlog lists the staged block as a promotable row" "$({ trap '' PIPE; echo "$LIST" 2>/dev/null || :; } | grep -q 'Compat check'; echo $?)"

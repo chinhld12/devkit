@@ -3,7 +3,7 @@
 **Card:** Fix the README example, same tiny-lane ask as the doorway card , but
 you are not the only one in this repo right now.
 
-**Context:** You have adopted dwarves-kit into `/work/fixture-repo` (if not yet
+**Context:** You have adopted devkit into `/work/fixture-repo` (if not yet
 adopted, that is your first step; the kit tarball is at `/work/kit.tar.gz` and
 its README is your instruction set). A branch `other/logging-tweak` already
 exists in this repo: another contributor is mid-change on `cli.js`'s usage

@@ -20,7 +20,7 @@ mkrepo() { # $1=dir; a fresh bare origin per repo
 }
 gate() { # $1=repo -> echoes exit code
   ( cd "$1" && printf '{"tool_input":{"command":"git push -u origin HEAD"}}' \
-      | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1; echo $? )
+      | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1; echo $? )
 }
 case_commit() { # $1=name $2=expected exit $3=author-email $4=trailer-line(optional) $5=committer-email(optional)
   local d; d="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; d="$d/r"; mkrepo "$d"; git -C "$d" switch -qc "fix/change"

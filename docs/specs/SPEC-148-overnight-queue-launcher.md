@@ -59,7 +59,7 @@ Nothing personal is hardcoded; every host-specific value is read at runtime.
 | `MUX_CMD` | `$TERMINAL_MUX` | the mux binary (the mock seam; tests point it at a fake) |
 | `QUEUE_CLAUDE_CMD` | `claude` | the interactive Claude Code binary launched in the window |
 | `QUEUE_CLAUDE_FLAGS` | `--dangerously-skip-permissions` | flags for the launched session (full-auto overnight) |
-| `QUEUE_JOURNAL` | `${DWARVES_KIT_LOG_DIR:-$HOME/.claude/dwarves-kit/logs}/queue-journal.tsv` | the append-only journal |
+| `QUEUE_JOURNAL` | `${DEVKIT_LOG_DIR:-$HOME/.claude/devkit/logs}/queue-journal.tsv` | the append-only journal |
 | `QUEUE_POLL_SECS` | `15` | capture-pane poll interval |
 | `QUEUE_TIMEOUT_SECS` | `7200` | per-mega stall ceiling (2h) -> `stalled` |
 | `QUEUE_RETRY_SLEEP_SECS` | `1800` | sleep before the single launch-failure retry (30m) |

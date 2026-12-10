@@ -5,7 +5,7 @@ status      = "pilot"
 entry       = "bin/session-intel"
 created     = 2026-06-15
 
-# Moved into dwarves-kit (kit-foldin SG-03, 2026-07-05) from ops-toolkit's
+# Moved into devkit (kit-foldin SG-03, 2026-07-05) from ops-toolkit's
 # tools/session-intel/, renamed session-intel -> session-intel per the kit naming rule.
 # Keeps bin/session-intel unchanged (surgical). Its deploy/ (a personal launchd
 # cron: an absolute home-rooted plist ProgramArguments path, a runbook that

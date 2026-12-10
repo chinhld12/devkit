@@ -2,7 +2,7 @@
 # bin/goal -- STABLE consumer entrypoint for the goal subsystem (every subsystem
 # gets its bin entry).
 #
-# Consumers reference THIS stable path, never a deep `$DWARVES_KIT/lib/goal/<file>.sh`
+# Consumers reference THIS stable path, never a deep `$DEVKIT/lib/goal/<file>.sh`
 # path, so an internal lib reorg never breaks them again. Forwards to the goal
 # subsystem entry, which owns the verb grammar.
 #

@@ -54,7 +54,7 @@ const setup = async ($: Params[0], on: Params[1], failing: readonly Failing[] = 
   const closed: string[] = []
   const panes: { id: string; title: string; isShown: boolean; isFocused: boolean; isPlaced: boolean }[] = []
   const clock = mock.clock(on, { now: options.now ?? 0 })
-  mock.env(on, { DWARVES_KIT: '/opt/kit' })
+  mock.env(on, { DEVKIT: '/opt/kit' })
   on('command.register', (_$, e) => ({ value: { command: e.name } }))
   on('session.start', (_$, e) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: '/work/app-one' }))

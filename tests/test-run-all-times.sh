@@ -28,7 +28,7 @@ mkkit() {  # $1 = dir: a kit-shaped tree with the REAL run-all.sh and the REAL h
 }
 RA() { local k="$1"; shift; bash "$k/tests/run-all.sh" "$@"; }
 K="$TMP/kit"; mkkit "$K"
-LOG="$TMP/state/dwarves-kit/suite-times.tsv"
+LOG="$TMP/state/devkit/suite-times.tsv"
 export KIT_SUITE_TIMES_FILE="$LOG"
 
 echo "[1] two runs append two suite lines per suite plus one run line each, six TSV fields on a suite line"

@@ -1,6 +1,6 @@
 # update-check
 
-A `SessionStart` (matcher `startup`) hook that tells the user when a newer dwarves-kit release exists. One line, once per session. It never installs anything: updating stays an explicit command.
+A `SessionStart` (matcher `startup`) hook that tells the user when a newer devkit release exists. One line, once per session. It never installs anything: updating stays an explicit command.
 
 **Hook-only module.** The code lives in `hooks/kit-update-notice.sh` (bash + jq + curl). This directory is the module's doc home: `SPEC.md` is the contract, `docs/proof-of-done.md` is the acceptance record. The module is `core`: on for a fresh install and a fresh adopt.
 

@@ -10,7 +10,7 @@ References: `lib/adopt.sh` (`--single-source` block routing, `is_adopted`); `lib
 
 ## Problem
 
-`lib/adopt.sh` writes a `CLAUDE.md` loader (an `@AGENTS.md` import plus a managed block) into every adopted repo, and `--refresh` restores it. A consumer repo (`@chinhld12/playdate-agent`) wants ONE instruction file, `AGENTS.md`. Claude Code v2.1.277 and later reads `AGENTS.md` directly when no `CLAUDE.md` exists in the working directory or above it; before v2.1.281 some sessions (Bedrock, telemetry off) read only `CLAUDE.md`. Today the only way out is `--single-source`, which still writes a one-line `CLAUDE.md`. A repo needs a plain opt-out.
+`lib/adopt.sh` writes a `CLAUDE.md` loader (an `@AGENTS.md` import plus a managed block) into every adopted repo, and `--refresh` restores it. A consumer repo (`chinhld12/playdate-agent`) wants ONE instruction file, `AGENTS.md`. Claude Code v2.1.277 and later reads `AGENTS.md` directly when no `CLAUDE.md` exists in the working directory or above it; before v2.1.281 some sessions (Bedrock, telemetry off) read only `CLAUDE.md`. Today the only way out is `--single-source`, which still writes a one-line `CLAUDE.md`. A repo needs a plain opt-out.
 
 ## Rules
 

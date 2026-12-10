@@ -45,7 +45,7 @@ content otherwise unchanged.**
    now lives in `docs/WORKFLOW.md`, that file must ship the same way or every installed
    consumer's stub points at a file that was never copied (404). Both `install.sh`
    branches gain a `docs/WORKFLOW.md` step alongside the existing `WORKFLOW.md` step:
-   compat mode symlinks it (`ln -sfn "$KIT_DIR/docs/WORKFLOW.md" "$CLAUDE_DIR/dwarves-kit/docs/WORKFLOW.md"`,
+   compat mode symlinks it (`ln -sfn "$KIT_DIR/docs/WORKFLOW.md" "$CLAUDE_DIR/devkit/docs/WORKFLOW.md"`,
    `mkdir -p` the docs dir first), the real-install branch copies it into the CONTRACT
    loop (same managed/stamp bookkeeping, one more filename: `docs/WORKFLOW.md`).
    `MANUAL.md` and `CHANGELOG.md` do **not** need an install-copy fix: nothing reads

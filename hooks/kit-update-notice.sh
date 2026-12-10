@@ -7,13 +7,13 @@
 #
 # Knobs:
 #   KIT_UPDATE_CHECK=0           disable the check
-#   KIT_UPDATE_CHECK_URL=URL     where the latest VERSION is fetched (default: raw.githubusercontent.com master);
+#   KIT_UPDATE_CHECK_URL=URL     where the latest VERSION is fetched (default: raw.githubusercontent.com main; 404s while the repo is private);
 #                                a file:// URL works, which is how the tests run
 #   KIT_UPDATE_STATE_DIR=DIR     cache of {checked_at, latest} (default: config data path cache update-notice)
 # The network is touched at most once per 24h; between fetches the cached latest is compared.
 # The module toggle `update_check` is enforced by hooks/anchor-root.sh, like every non-spine hook.
 
-DEFAULT_URL="https://raw.githubusercontent.com/@chinhld12/devkit/master/VERSION"
+DEFAULT_URL="https://raw.githubusercontent.com/chinhld12/devkit/main/VERSION"
 INTERVAL=86400
 
 # is_semver <v>: strict major.minor.patch, digits only.
@@ -42,8 +42,8 @@ main() {
   command -v jq >/dev/null 2>&1 || return 0
 
   local root installed
-  root="$HOME/.claude/devkit"; [ -d "$root/lib" ] || root="$HOME/.claude/dwarves-kit"   # the old root until install.sh re-runs
-  root="${CLAUDE_PLUGIN_ROOT:-${DWARVES_KIT:-$root}}"
+  root="$HOME/.claude/devkit"
+  root="${CLAUDE_PLUGIN_ROOT:-${DEVKIT:-$root}}"
   installed="$(tr -d '[:space:]' < "$root/VERSION" 2>/dev/null)"
   is_semver "$installed" || return 0
 
@@ -76,8 +76,6 @@ main() {
   semver_gt "$latest" "$installed" || return 0
 
   local how mkt=devkit
-  # A host that added the marketplace under its old name still updates it by that name.
-  case "${CLAUDE_PLUGIN_ROOT:-}" in */cache/dwarves-marketplace/*) mkt=dwarves-marketplace ;; esac
   if [ -n "${CLAUDE_PLUGIN_ROOT:-}" ]; then
     how="Run: claude plugin marketplace update $mkt && claude plugin update kit@$mkt, then restart Claude Code."
   else

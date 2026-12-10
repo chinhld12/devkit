@@ -17,7 +17,7 @@ no(){ echo "  FAIL: $*" >&2; fail=$((fail+1)); }
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/rat.XXXXXX")" || exit 1
 trap 'rm -rf "$TMP"' EXIT
-export DWARVES_KIT_LOG_DIR="$TMP/logs"
+export DEVKIT_LOG_DIR="$TMP/logs"
 
 K="$TMP/kit"; mkdir -p "$K/tests/lib"
 cp "$RA" "$K/tests/run-all.sh"; cp "$DIR/tests/lib/job-count.sh" "$DIR/tests/lib/suites.sh" "$DIR/tests/lib/timeout.sh" "$K/tests/lib/"

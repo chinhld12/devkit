@@ -71,7 +71,7 @@ A process the leg itself started is not signalled by the runner: a leg that star
 
 **The directory.** The loader scans `$KIT_ADAPTERS_DIR` when it is set (an absolute path; empty or relative exits 1) and
 otherwise `lib/adapters/` of the running kit, found from the loader file's real location, never from cwd,
-`KIT_PROJECT_ROOT`, `DWARVES_KIT` or a config value. `KIT_ADAPTERS_DIR` replaces the in-tree directory; an extension
+`KIT_PROJECT_ROOT`, `DEVKIT` or a config value. `KIT_ADAPTERS_DIR` replaces the in-tree directory; an extension
 directory symlinks the built-ins it wants, and `board help` prints the directory in effect. A missing directory means zero adapters, silently. An unreadable one is a
 load error.
 

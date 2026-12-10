@@ -218,7 +218,7 @@ GH_PROMPT_DISABLED=1 gh pr view <N> --json state,mergeCommit,baseRefName,headRef
 - Primary PR: the first `PR #<digits>` in the line, the same parse `cmd_status` uses (`mega.sh:317`). Annotation text after it (`fix-forward PR #43`) never counts.
 - PR numbers are compared as exact strings (`PR #093` is not `93`; a mismatch refuses).
 - Another DONE-box sub-goal line (any other id) whose primary PR is `<N>`: exit 3. One PR closes one sub-goal. Open and parked lines are not read for this rule, because open-line prose may cite a PR (`see PR #96`) without owning it.
-- Repairable ticked shape: a done-box line is rewritten only when it has the shape `<box> <id>, PR #<n>` optionally followed by `, merged` and one word with no space or `(`, optionally followed by ` (<text>)`, and nothing else but trailing spaces. This covers the canonical line, a wrong sha (`merged 2819920`), a non-sha word (`merged OPEN `), and a bare `merged`. Any other done-box line (for example the older kit form `- [x] 01-module-collapse (dwarves-kit), <prose>, PR #190 merged cb64f15 (<prose>)`) refuses with exit 3, so no prose is dropped in silence; it is fixed by hand first.
+- Repairable ticked shape: a done-box line is rewritten only when it has the shape `<box> <id>, PR #<n>` optionally followed by `, merged` and one word with no space or `(`, optionally followed by ` (<text>)`, and nothing else but trailing spaces. This covers the canonical line, a wrong sha (`merged 2819920`), a non-sha word (`merged OPEN `), and a bare `merged`. Any other done-box line (for example the older kit form `- [x] 01-module-collapse (devkit), <prose>, PR #190 merged cb64f15 (<prose>)`) refuses with exit 3, so no prose is dropped in silence; it is fixed by hand first.
 - A ticked line whose primary PR differs from `--pr`: exit 3.
 - Existing annotation: the `<text>` of the ` (<text>)` group above, from the first ` (` after the merged word to the final `)`. A ticked line that has one refuses (exit 3) unless `--note` or `--keep-note` is given. `--keep-note` with no annotation, or with an annotation holding a control character: exit 3.
 - An open-box line keeps nothing after its id. Its planning prose is replaced by the completion format, as the ROADMAP's own "Format on completion" rule says.
@@ -266,7 +266,7 @@ GH_PROMPT_DISABLED=1 gh pr view <N> --json state,mergeCommit,baseRefName,headRef
 stdout on success, one line each, in this order:
 
 ```
-AUDIT @chinhld12/VimMotion PR #96 MERGED base=develop head=feat/vn-40-drag-by-labels merge=0c471eb999dcbbcb51723e4ea22912d217e73fb8
+AUDIT chinhld12/VimMotion PR #96 MERGED base=develop head=feat/vn-40-drag-by-labels merge=0c471eb999dcbbcb51723e4ea22912d217e73fb8
 BRANCH ok feat/vn-40-drag-by-labels
 TICKED 40-drag-by-labels: - [x] 40-drag-by-labels, PR #96, merged 0c471eb
 COMMITTED 40-drag-by-labels attempt=a1 ref=PR#96@0c471eb
@@ -443,8 +443,8 @@ bash tests/test-mega-tick.sh && bash tests/test-mega-box.sh && bash tests/test-s
 
 ## Edge Cases
 
-1. The megagoals root sits behind a symlinked directory (the kit's own `_meta` links to `dwarves-kit-internal`). The ledger branch check runs `git -C "$(dirname <roadmap>)"`, which resolves the link target's repo. Only `ROADMAP.md` itself being a symlink is refused (C29).
-2. Ledger and code are the same repo (VimMotion) or two repos (kit-modularity: ROADMAP in ops-toolkit, PRs in dwarves-kit). The branch check reads the ROADMAP's checkout; the PR base check reads code-root; the attempt store is probed in both (C30, C31).
+1. The megagoals root sits behind a symlinked directory (the kit's own `_meta` links to `devkit-internal`). The ledger branch check runs `git -C "$(dirname <roadmap>)"`, which resolves the link target's repo. Only `ROADMAP.md` itself being a symlink is refused (C29).
+2. Ledger and code are the same repo (VimMotion) or two repos (kit-modularity: ROADMAP in ops-toolkit, PRs in devkit). The branch check reads the ROADMAP's checkout; the PR base check reads code-root; the attempt store is probed in both (C30, C31).
 3. gh can print a multi-line hint to stderr on `pr view` (seen in the PR 102 sample). The verb parses stdout JSON only; stderr's first line is used only in an exit 1 message.
 4. A squash merge or a rebase merge: gh's `mergeCommit.oid` is still the commit on the base branch (PR 96's `0c471eb` is a one-parent squash commit on `origin/develop`; see `## Grounding`), so it is taken as is.
 5. The line ends with trailing whitespace (`merged OPEN ` in commit `3047044`). The rewrite drops it, because the new line is built and never edited in place (C3).
@@ -510,7 +510,7 @@ $ gh pr view 96 --json state,mergeCommit,baseRefName,number,headRefName
 {"baseRefName":"develop","headRefName":"feat/vn-40-drag-by-labels","mergeCommit":{"oid":"0c471eb999dcbbcb51723e4ea22912d217e73fb8"},"number":96,"state":"MERGED"}
 
 $ gh pr view 96 --json url,headRefName 2>/dev/null
-{"headRefName":"feat/vn-40-drag-by-labels","url":"https://github.com/@chinhld12/VimMotion/pull/96"}
+{"headRefName":"feat/vn-40-drag-by-labels","url":"https://github.com/chinhld12/VimMotion/pull/96"}
 
 $ gh pr view 37 --json state,mergeCommit,baseRefName
 {"baseRefName":"develop","mergeCommit":{"oid":"281992a3530ea05c37709663c04ea2514dec0654"},"state":"MERGED"}
@@ -557,7 +557,7 @@ $ gh pr view 99999 --json state 2>/dev/null | wc -c
 
 ```
 $ gh repo view --json defaultBranchRef,nameWithOwner
-{"defaultBranchRef":{"name":"develop"},"nameWithOwner":"@chinhld12/VimMotion"}
+{"defaultBranchRef":{"name":"develop"},"nameWithOwner":"chinhld12/VimMotion"}
 $ git symbolic-ref refs/remotes/origin/HEAD
 refs/remotes/origin/develop
 $ bash -c 'source "$1/lib/gate/default-branch-warn.sh"; printf "default=%s\n" "$(kit_default_branch_here .)"' _ <kit worktree>   # cwd: the VimMotion checkout
@@ -638,7 +638,7 @@ task=44-uat-pack-release-gate state=dispatched
 attempt=a1 worker=<agent id> state=running
 ```
 
-The dwarves-kit checkout has no `kit-attempts/` dir under its git common dir, which is why DEC-004 needs `--no-attempt` for a mega that never dispatched through the store.
+The devkit checkout has no `kit-attempts/` dir under its git common dir, which is why DEC-004 needs `--no-attempt` for a mega that never dispatched through the store.
 
 **Kit-internal shapes the verb must satisfy** (read at file:line, not external):
 - `lib/mega/box.tsv`: done token `[x]`, alias `[X]`; slug id ERE `[0-9]+[A-Za-z]?-[A-Za-z][A-Za-z0-9_-]*`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test-install-self-symlink.sh -- on a dev machine ~/.claude/dwarves-kit is a
+# test-install-self-symlink.sh -- on a dev machine ~/.claude/devkit is a
 # symlink to the checkout, so the compat branch's link targets resolve to the
 # same paths it is writing. Re-running install.sh there used to move hooks/ lib/
 # bin/ aside and leave symlinks pointing at themselves, killing every hook with
@@ -13,7 +13,7 @@ TMP="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; HOME_SB="$(mktemp -d 
 trap 'rm -rf "$TMP" "$HOME_SB" "$FAKE_KIT"' EXIT
 
 # A stand-in checkout with the dirs the compat branch links, then CLAUDE_DIR
-# gets a dwarves-kit symlink pointing straight at it (the dev-machine layout).
+# gets a devkit symlink pointing straight at it (the dev-machine layout).
 # install.sh derives KIT_DIR from its OWN location, so the copy has to live in
 # the stand-in checkout for the paths to collide the way they do on a real workstation.
 mkdir -p "$FAKE_KIT/hooks" "$FAKE_KIT/lib" "$FAKE_KIT/bin" "$FAKE_KIT/docs/impl-playbook"
@@ -25,8 +25,8 @@ cp "$KIT_DIR/install.sh" "$FAKE_KIT/install.sh"
 mkdir -p "$FAKE_KIT/lib/config"
 cp "$KIT_DIR/lib/config/modules.sh" "$KIT_DIR/lib/config/modules.tsv" "$FAKE_KIT/lib/config/"
 cp "$KIT_DIR/lib/onboard-detect.sh" "$FAKE_KIT/lib/onboard-detect.sh"
-mkdir -p "$TMP/plugins/cache/dwarves-marketplace/kit/1.0.0/lib"
-ln -s "$FAKE_KIT" "$TMP/dwarves-kit"
+mkdir -p "$TMP/plugins/cache/devkit/kit/1.0.0/lib"
+ln -s "$FAKE_KIT" "$TMP/devkit"
 
 out="$(HOME="$HOME_SB" CLAUDE_DIR="$TMP" bash "$FAKE_KIT/install.sh" 2>&1 || true)"
 

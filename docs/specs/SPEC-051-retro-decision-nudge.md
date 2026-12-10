@@ -6,7 +6,7 @@ Lane: normal
 ## Problem
 
 repository-harness captures decisions as a routine terminal-lane step (their `docs/decisions/`
-flow). dwarves-kit already has the pieces (a `docs/decisions/` ADR set, the `/kit:retro` reflect
+flow). devkit already has the pieces (a `docs/decisions/` ADR set, the `/kit:retro` reflect
 gate, a Build-decisions translation check), but nothing at retro explicitly prompts the operator
 to spin a non-obvious decision that fell OUTSIDE a SPEC Decision Log into an ADR. So those
 decisions are captured only when the operator remembers to.

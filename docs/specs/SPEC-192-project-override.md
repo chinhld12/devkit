@@ -43,7 +43,7 @@ project, because nothing ever translated the config into a settings.json entry.
   accepts for the same reason). For each currently-enabled hook-bearing module, its hook
   script names are pulled from the kit's own `settings.json` (source of the real hook
   definitions: matcher, timeout, command) and merged into
-  `<project>/.claude/settings.json`: any prior `dwarves-kit/hooks/*` entry is stripped
+  `<project>/.claude/settings.json`: any prior `devkit/hooks/*` entry is stripped
   first, then the currently-enabled set is re-added. Every non-kit-module entry in the
   project's settings.json is preserved untouched (the Scope's "Not: a settings.json
   rewrite" -- this is a targeted merge, not a full-file replace).
@@ -70,7 +70,7 @@ project, because nothing ever translated the config into a settings.json entry.
 `install.sh`).
 **Not:** runtime per-call module toggling (the hybrid model is wired at adopt time, read
 once per explicit adopt run, never per hook fire), a wholesale settings.json rewrite (a
-targeted jq merge only ever touches `dwarves-kit/hooks/*` entries).
+targeted jq merge only ever touches `devkit/hooks/*` entries).
 
 ## Verification
 

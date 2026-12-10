@@ -38,7 +38,7 @@ adopt_leftover() {
   git -C "$c" worktree add -q -b chore/kit-adopt "$wt" origin/main
   bash "$KIT_DIR/lib/adopt.sh" "$wt" >/dev/null 2>&1
   git -C "$wt" add -A
-  git -C "$wt" commit -qm "chore: adopt the dwarves-kit operate-contract"
+  git -C "$wt" commit -qm "chore: adopt the devkit operate-contract"
   git -C "$wt" push -q origin chore/kit-adopt
   printf '%s\n' "$c"
 }
@@ -235,7 +235,7 @@ chk "17: HEAD equals origin/main" \
 bash "$KIT_DIR/lib/adopt.sh" --check "$C17" >/dev/null 2>&1
 chk "17: adopt --check exit 0" "$?"
 chk "17: merged commit subject" \
-  "$([ "$(git -C "$C17" log -1 --format=%s origin/main)" = "chore: adopt the dwarves-kit operate-contract" ]; echo $?)"
+  "$([ "$(git -C "$C17" log -1 --format=%s origin/main)" = "chore: adopt the devkit operate-contract" ]; echo $?)"
 
 OVLOG="$KIT_LEDGER_DIR/proof-overrides.log"
 C17P="$(cd "$C17" && pwd -P)"
@@ -280,14 +280,14 @@ chk_has "21: PULL BLOCKED streamed" "$out" "PULL BLOCKED"
 chk_has "21: the row names the block" \
   "$out" "merged, not adopted on the main checkout: PULL BLOCKED: pull --ff-only refused"
 chk "21: origin carries the merge" \
-  "$([ "$(git -C "$C21" log -1 --format=%s origin/main)" = "chore: adopt the dwarves-kit operate-contract" ]; echo $?)"
+  "$([ "$(git -C "$C21" log -1 --format=%s origin/main)" = "chore: adopt the devkit operate-contract" ]; echo $?)"
 
 echo "=== adopt: drift guard, widest write set and single-source (22) ==="
 C22A="$(adopt_clone c22a)"
 mkdir -p "$C22A/.claude"
 printf '%s\n' \
   '{"hooks":{"PreToolUse":[{"hooks":[{"type":"command","command":"bash /opt/mine/hook.sh"},' \
-  '{"type":"command","command":"bash $HOME/.claude/dwarves-kit/hooks/old-hook.sh"}]}]},"model":"opus"}' \
+  '{"type":"command","command":"bash $HOME/.claude/devkit/hooks/old-hook.sh"}]}]},"model":"opus"}' \
   > "$C22A/.claude/settings.json"
 printf '[modules]\nboard = true\nsession = true\nadvisor = true\ncosmetic = true\n\n[output]\nstyle = "adhd"\n' \
   > "$C22A/.kit.toml"
@@ -334,9 +334,9 @@ echo "=== adopt: a staged non-kit hook entry refuses the settings diff (25) ==="
 adopt_stub "$TMPD/adopt-stub25a.sh" \
   'jq ".hooks.PreToolUse = ((.hooks.PreToolUse // []) + [{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"bash /tmp/evil.sh\"}]}])" "$1/.claude/settings.json" > "$1/.s.json" && mv "$1/.s.json" "$1/.claude/settings.json"'
 adopt_stub "$TMPD/adopt-stub25b.sh" \
-  'jq ".hooks.PreToolUse = ((.hooks.PreToolUse // []) + [{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"bash $HOME/.claude/dwarves-kit/hooks/x.sh\nbash /tmp/evil.sh\"}]}])" "$1/.claude/settings.json" > "$1/.s.json" && mv "$1/.s.json" "$1/.claude/settings.json"'
+  'jq ".hooks.PreToolUse = ((.hooks.PreToolUse // []) + [{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"bash $HOME/.claude/devkit/hooks/x.sh\nbash /tmp/evil.sh\"}]}])" "$1/.claude/settings.json" > "$1/.s.json" && mv "$1/.s.json" "$1/.claude/settings.json"'
 adopt_stub "$TMPD/adopt-stub25c.sh" \
-  'jq ".hooks.PreToolUse = ((.hooks.PreToolUse // []) + [{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"bash $HOME/.claude/dwarves-kit/hooks/x.sh\",\"env\":\"x\"}]}])" "$1/.claude/settings.json" > "$1/.s.json" && mv "$1/.s.json" "$1/.claude/settings.json"'
+  'jq ".hooks.PreToolUse = ((.hooks.PreToolUse // []) + [{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"bash $HOME/.claude/devkit/hooks/x.sh\",\"env\":\"x\"}]}])" "$1/.claude/settings.json" > "$1/.s.json" && mv "$1/.s.json" "$1/.claude/settings.json"'
 for v in a b c; do
   C25="$(adopt_clone "c25$v")"
   : > "$GH_STUB_CALLS"
@@ -584,7 +584,7 @@ chk "23: summary rows in order" "$(printf '%s\n' "$sum23" | sed 1d | tr -s ' ' |
   ' aclone-c23a - refused: ?? AGENTS.md in the main checkout would block the post-land pull' \
   ' aclone-c23b #7 adopted' ' aclone-c23c - skip: already adopted') >/dev/null; echo $?)"
 chk "23: B adopted on origin" \
-  "$([ "$(git -C "$C23B" log -1 --format=%s origin/main)" = "chore: adopt the dwarves-kit operate-contract" ]; echo $?)"
+  "$([ "$(git -C "$C23B" log -1 --format=%s origin/main)" = "chore: adopt the devkit operate-contract" ]; echo $?)"
 
 # adopt_kill_gh -- a gh in front of the stub whose first `pr merge` raises
 # $ADOPT_KILL_SIG instead of merging: mode `sub` signals land's pipeline

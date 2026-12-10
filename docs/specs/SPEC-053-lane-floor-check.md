@@ -79,7 +79,7 @@ lane-classify.sh check <chosen> "<desc>"
   `classify` accepts.
 - Outputs / produces: on a downgrade, one `LANE-DOWNGRADE: chosen=<x>
   suggested=<y> | <desc, truncated>` line on **stderr**, and one appended line in
-  `$DWARVES_KIT_LOG_DIR/completeness.log` (default `~/.claude/dwarves-kit/logs/`)
+  `$DEVKIT_LOG_DIR/completeness.log` (default `~/.claude/devkit/logs/`)
   in the existing `<iso8601> | LANE-CHECK | ...` shape. On no downgrade: no output.
   Exit code is **always 0** (advisory).
 - Invariants: `check` never exits non-zero and never blocks; it reuses
@@ -110,7 +110,7 @@ None.
 ## Task Breakdown
 
 ### Phase 1: Core
-- [ ] TASK-001: Add `lane_rank` + `lane_check` to `lib/classify/lane-classify.sh` and a `check` arm to `main`., `check` warns on a downgrade (stderr `LANE-DOWNGRADE`), is silent otherwise, always exits 0, and appends a `LANE-CHECK` line to `$DWARVES_KIT_LOG_DIR/completeness.log` only on a downgrade.
+- [ ] TASK-001: Add `lane_rank` + `lane_check` to `lib/classify/lane-classify.sh` and a `check` arm to `main`., `check` warns on a downgrade (stderr `LANE-DOWNGRADE`), is silent otherwise, always exits 0, and appends a `LANE-CHECK` line to `$DEVKIT_LOG_DIR/completeness.log` only on a downgrade.
 - [ ] TASK-002: Wire the floor-check into `commands/assign.md` Step 5, after the lane is chosen (column or override or suggestion)., Step 5 instructs running `bash lib/classify/lane-classify.sh check <chosen> "<title>"` and surfacing any `LANE-DOWNGRADE` to the operator before hand-off; framed as advisory.
 
 ### Phase 2: Verify + document
@@ -164,7 +164,7 @@ None.
 ### Verdict: SHIP
 
 ### Findings
-- **Security (PASS).** The helper writes only a truncated (<=100 char, newline-stripped) task title to a namespaced log under `DWARVES_KIT_LOG_DIR`; `printf` uses a fixed format string with the data as args (no format-string injection); exit is always 0 so it cannot be abused to block or DoS the intake. No secrets or paths logged.
+- **Security (PASS).** The helper writes only a truncated (<=100 char, newline-stripped) task title to a namespaced log under `DEVKIT_LOG_DIR`; `printf` uses a fixed format string with the data as args (no format-string injection); exit is always 0 so it cannot be abused to block or DoS the intake. No secrets or paths logged.
 - **Architecture (PASS).** One comparison built on the existing `classify_core` (no new file, 3x rule honored); wired at the single point a lane is committed (`/kit:assign` Step 5); advisory-only, consistent with "Detect, don't dictate" and the classifier's own contract. `/kit:dispatch` correctly excluded (it seeds from the classifier, cannot downgrade).
 - **Test coverage (PASS).** 7 behavior tests (downgrade warns, match silent, tiny under-size warns, over-size silent, unknown lane, always-exit-0, completeness.log written) + 2 meta guards (subcommand exists, assign.md wired). All spec edge cases covered. `classify`/`lanes` regression-checked.
 - **LOW (no action).** Rank ties `normal=bug=backfill=2`, so a bug mis-sized as normal does not warn. Intentional (DEC-003): same ceremony weight, near-zero false positives. Documented.

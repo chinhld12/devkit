@@ -158,7 +158,7 @@ $ printf '{"model":"claude-opus-4-8","context_used":50000,"context_max":200000,"
 ## Reproduce
 
 ```
-cd dwarves-kit
+cd devkit
 bash tests/test-hooks.sh          # 466/466, includes the 13 cosmetic assertions
 bash tests/test-kit-contract.sh   # 22 passed, 0 failed
 

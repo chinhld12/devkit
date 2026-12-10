@@ -16,7 +16,7 @@ The bulky gauntlet run artifacts (probe transcripts and fixture tarballs) are no
 Run from the kit root. The unpack puts every file back at its original path.
 
 ```bash
-gh release download gauntlet-corpus-2026-10 -p gauntlet-corpus-2026-10.tar.gz -R @chinhld12/devkit
+gh release download gauntlet-corpus-2026-10 -p gauntlet-corpus-2026-10.tar.gz -R chinhld12/devkit
 shasum -a 256 gauntlet-corpus-2026-10.tar.gz    # must equal the sha256 above
 tar -xzf gauntlet-corpus-2026-10.tar.gz -C docs/verification/gauntlet
 ```

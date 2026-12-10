@@ -2,7 +2,7 @@
 # data-path.sh -- the single resolver for the kit's runtime data paths (state, cache, config).
 #
 # WHY: every feature used to hardcode its own default under ~/.claude, ~/.cache or ~/.config, each
-# with its own env override. A plugin reinstall can wipe ~/.claude/dwarves-kit, and nobody could
+# with its own env override. A plugin reinstall can wipe ~/.claude/devkit, and nobody could
 # answer "where is my data". This is the one place the paths live, beside the ledger resolver
 # (lib/telemetry/kit-log-dir.sh), which keeps owning the run logs.
 #
@@ -22,10 +22,9 @@
 #   4. state and cache only: the operator kit.toml key [data] root -> the same <root>/... path.
 #      The key is read from the operator file only, and only when it has a [data] section. It sits
 #      BELOW step 3: writing the key ahead of the move must not hide a cursor and reset it.
-#   5. the default: ${XDG_STATE_HOME:-~/.local/state}/dwarves-kit/<name> (state),
-#      ${XDG_CACHE_HOME:-~/.cache}/dwarves-kit/<name> (cache),
-#      <operator config dir>/<name> (config; the dir is KIT_CONFIG_OPERATOR or ~/.config/devkit, or the
-#      old ~/.config/dwarves-kit for a file only that dir holds)
+#   5. the default: ${XDG_STATE_HOME:-~/.local/state}/devkit/<name> (state),
+#      ${XDG_CACHE_HOME:-~/.cache}/devkit/<name> (cache),
+#      <operator config dir>/<name> (config; the dir is KIT_CONFIG_OPERATOR or ~/.config/devkit)
 # Config entries skip steps 2 and 4: a root moves state and cache, never the files you edit. A root
 # must be an absolute path (a leading ~/ is expanded); a relative one is ignored.
 #
@@ -53,18 +52,18 @@ _kit_data_sethome() { _KD_HOME="${HOME:-}"; [ -n "$_KD_HOME" ] || _KD_HOME=~; }
 
 # _kit_data_lookup <kind> <name> -- sets _KD_LEGACY _KD_ENV _KD_NOTE; returns 1 when unknown.
 # The table: add an entry HERE and in kit_data_entries, nowhere else. board.json and
-# hermes-links.json always lived in ~/.config/dwarves-kit; that stays their legacy path for a host
-# whose XDG_CONFIG_HOME or operator config dir points somewhere else.
+# hermes-links.json live in ~/.config/devkit by default; that path stays their legacy path for a
+# host whose XDG_CONFIG_HOME or operator config dir points somewhere else.
 _kit_data_lookup() {
   _kit_data_sethome
   local h="$_KD_HOME"
   _KD_LEGACY=""; _KD_ENV=""; _KD_NOTE=""
   case "$1:$2" in
     state:harvest)
-      _KD_LEGACY="$h/.claude/dwarves-kit/state/harvest"; _KD_ENV=HARVEST_STATE_DIR
+      _KD_LEGACY="$h/.claude/devkit/state/harvest"; _KD_ENV=HARVEST_STATE_DIR
       _KD_NOTE="transcript harvest: debounce stamps, sweep cursor, ledgers, run reports" ;;
     state:intake-sweep)
-      _KD_LEGACY="$h/.claude/dwarves-kit/state/intake-sweep"; _KD_ENV=INTAKE_SWEEP_STATE_DIR
+      _KD_LEGACY="$h/.claude/devkit/state/intake-sweep"; _KD_ENV=INTAKE_SWEEP_STATE_DIR
       _KD_NOTE="intake sweep: throttle stamp and the swept-keys cursor" ;;
     state:backlog-sync)
       _KD_LEGACY="$h/.cache/backlog-sync"
@@ -82,28 +81,28 @@ _kit_data_lookup() {
       _KD_LEGACY="$h/.claude/logs/money-gate.log"; _KD_ENV=MONEY_GATE_LOG
       _KD_NOTE="money gate: one line per guarded edit" ;;
     cache:backlog-stage)
-      _KD_LEGACY="$h/.claude/dwarves-kit/state/backlog-stage"; _KD_ENV=BACKLOG_STAGE_STATE_DIR
+      _KD_LEGACY="$h/.claude/devkit/state/backlog-stage"; _KD_ENV=BACKLOG_STAGE_STATE_DIR
       _KD_NOTE="backlog stager: throttle stamp and the child's payload" ;;
     cache:context-hints)
-      _KD_LEGACY="$h/.claude/dwarves-kit/state/context-hints"; _KD_ENV=CONTEXT_HINTS_STATE
+      _KD_LEGACY="$h/.claude/devkit/state/context-hints"; _KD_ENV=CONTEXT_HINTS_STATE
       _KD_NOTE="context hints: per-session timers" ;;
     cache:ui-verify)
       _KD_ENV=UI_VERIFY_HOME
       _KD_NOTE="ui-verify: the pinned Playwright install and its browser (npm install and browsers together)" ;;
     cache:update-notice)
-      _KD_LEGACY="$h/.claude/dwarves-kit/state/update-notice"; _KD_ENV=KIT_UPDATE_STATE_DIR
+      _KD_LEGACY="$h/.claude/devkit/state/update-notice"; _KD_ENV=KIT_UPDATE_STATE_DIR
       _KD_NOTE="update notice: the latest version seen and when" ;;
     cache:context-budget)
       _KD_LEGACY="$h/.cache/claude-context-budget"
       _KD_NOTE="context budget: last threshold fired per session" ;;
     config:tool-policy.json)
-      _KD_LEGACY="$h/.claude/dwarves-kit/tool-policy.json"; _KD_ENV=KIT_TOOL_POLICY
+      _KD_LEGACY="$h/.claude/devkit/tool-policy.json"; _KD_ENV=KIT_TOOL_POLICY
       _KD_NOTE="tool policy: which tool to prefer, ask or allow" ;;
     config:board.json)
-      _KD_LEGACY="$h/.config/dwarves-kit/board.json"; _KD_ENV=DWARVES_BOARD_CONFIG
+      _KD_LEGACY="$h/.config/devkit/board.json"; _KD_ENV=DEVKIT_BOARD_CONFIG
       _KD_NOTE="board: flags the sweep and health commands read first" ;;
     state:hermes-links.json)
-      _KD_LEGACY="$h/.config/dwarves-kit/hermes-links.json"; _KD_ENV=DWARVES_HERMES_LINKS
+      _KD_LEGACY="$h/.config/devkit/hermes-links.json"; _KD_ENV=DEVKIT_HERMES_LINKS
       _KD_NOTE="board hermes: the link record per cluster" ;;
     config:harvest-sweep)
       _KD_LEGACY="$h/.config/harvest-sweep"
@@ -191,20 +190,18 @@ _kit_data_holds() {
 }
 
 # _kit_data_opdir <file> -- sets _KD_OPDIR, the operator config dir for <file>: KIT_CONFIG_OPERATOR,
-# else ~/.config/devkit, else the old ~/.config/dwarves-kit while only it holds <file>. Needs _KD_HOME.
+# else ~/.config/devkit. Needs _KD_HOME.
 _kit_data_opdir() {
   if [ -n "${KIT_CONFIG_OPERATOR:-}" ]; then _KD_OPDIR="$KIT_CONFIG_OPERATOR"; return 0; fi
-  local b="${XDG_CONFIG_HOME:-$_KD_HOME/.config}"
-  _KD_OPDIR="$b/devkit"
-  if [ ! -e "$b/devkit/$1" ] && [ -e "$b/dwarves-kit/$1" ]; then _KD_OPDIR="$b/dwarves-kit"; fi
+  _KD_OPDIR="${XDG_CONFIG_HOME:-$_KD_HOME/.config}/devkit"
 }
 
 # _kit_data_default <kind> <name> -- sets _KD_DEF, the path a user with no legacy data gets.
 _kit_data_default() {
   _kit_data_sethome
   case "$1" in
-    state) _KD_DEF="${XDG_STATE_HOME:-$_KD_HOME/.local/state}/dwarves-kit/$2" ;;
-    cache) _KD_DEF="${XDG_CACHE_HOME:-$_KD_HOME/.cache}/dwarves-kit/$2" ;;
+    state) _KD_DEF="${XDG_STATE_HOME:-$_KD_HOME/.local/state}/devkit/$2" ;;
+    cache) _KD_DEF="${XDG_CACHE_HOME:-$_KD_HOME/.cache}/devkit/$2" ;;
     config) _kit_data_opdir "$2"; _KD_DEF="$_KD_OPDIR/$2" ;;
   esac
 }

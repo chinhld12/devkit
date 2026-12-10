@@ -95,7 +95,7 @@ outranks a false positive; bypasses probed live). Verdict: **FIX-FIRST 5/10**, 2
    blocked). Same root fix.
 3. MEDIUM, `bash -c` / `eval` / `xargs` smuggling: wrappers now descended into.
 4. MEDIUM, the cd-prefix extraction was dead code on BSD sed (the claimed cross-repo fix
-   never fired). Rewritten portably + a DWARVES_KIT_PRINT_CDDIR probe affordance + pin.
+   never fired). Rewritten portably + a DEVKIT_PRINT_CDDIR probe affordance + pin.
 5. LOW, `assert_true` was called but never defined: two pre-existing assertions silently
    never executed. Helper added; both now run and pass.
 6. LOW, the heredoc-pipe-to-bash hole documented in Known limits as accepted.

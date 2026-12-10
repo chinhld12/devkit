@@ -20,10 +20,10 @@ Premise check, what the code does today (all read on 2026-09-29):
 | `kit_gates` has no timestamp for the GATE line itself, only bracket times when an OUTCOME pair exists | `lib/stats/src/stats/schemas.py:75-84` (columns `rid, gate, outcome, caught, reason, start_ts, end_ts, cost`) |
 | `git_fixes` has files and subject, no line counts | `lib/stats/src/stats/schemas.py:94`, and `adapters.py:296` runs `git log --name-only`, never `--numstat` |
 | Sessions carry tokens but no rid, so tokens cannot be attributed to a run from the sessions table | `lib/stats/src/stats/anomalies.py:335-337`, `schemas.py:124` |
-| Per-run token lines are almost all fixture data | live ledgers under `~/.local/state/dwarves-kit/logs/runs/`: 125 of 126 `TOKENS` lines and 392 of 431 `START` lines sit in `sg-*`, `tier4-fixture*`, `turncap-fixture` files (awk count, 2026-09-29); the real runs carry one `TOKENS` line between them |
+| Per-run token lines are almost all fixture data | live ledgers under `~/.local/state/devkit/logs/runs/`: 125 of 126 `TOKENS` lines and 392 of 431 `START` lines sit in `sg-*`, `tier4-fixture*`, `turncap-fixture` files (awk count, 2026-09-29); the real runs carry one `TOKENS` line between them |
 | Fixture ledgers carry no GATE or OUTCOME lines, so the gate-based counts are clean; only START and TOKENS are polluted | same awk count: those 8 files hold 0 `GATE`, 0 `OUTCOME` lines |
-| The pollution is live, not historic, and the source is known | mtime of `sg-01.log` and `tier4-fixture.log` is 2026-09-29 19:21 and 19:22. Answer: `tests/test-orchestrate-hardening.sh`, `tests/test-orchestrate-gate-dispatch.sh` and `tests/test-model-routing.sh` do not set `DWARVES_KIT_LOG_DIR` (their goal files name `feat/sg-01` and `feat/sg-one`). That fix ships as its own separate change, not here |
-| No `escaped-from=` marker exists in the live ledgers | 0 hits across `~/.local/state/dwarves-kit/logs/runs/*.log` (2026-09-29), so a gap tag has nothing to tag; dropped (Out of scope) |
+| The pollution is live, not historic, and the source is known | mtime of `sg-01.log` and `tier4-fixture.log` is 2026-09-29 19:21 and 19:22. Answer: `tests/test-orchestrate-hardening.sh`, `tests/test-orchestrate-gate-dispatch.sh` and `tests/test-model-routing.sh` do not set `DEVKIT_LOG_DIR` (their goal files name `feat/sg-01` and `feat/sg-one`). That fix ships as its own separate change, not here |
+| No `escaped-from=` marker exists in the live ledgers | 0 hits across `~/.local/state/devkit/logs/runs/*.log` (2026-09-29), so a gap tag has nothing to tag; dropped (Out of scope) |
 | The lens as first drafted was blind to per-task work: a run leaves ONE `build ran` record whatever the task count | `commands/execute.md:485` (`record <rid> build ran "tasks=<N>/<N> verified=<N> tests=<pass|fail>"`); per-task workers, verifiers and rechecks write no GATE line, so SPEC-369's cut would not move a gate-record share |
 | Claude Code keeps every subagent's transcript, with type, description and per-message usage | `~/.claude/projects/<slug>/<session>/subagents/agent-<id>.meta.json` holds `agentType`, `description`, `toolUseId`, `spawnDepth`; `agent-<id>.jsonl` holds messages with `timestamp` and `message.usage` (live sample below) |
 | Usage repeats per streamed message | in the sampled file 2 message ids appear on two lines each with different `output_tokens` (5 then 290); summing every line double counts, so the reader takes the LAST line per `message.id` |
@@ -156,7 +156,7 @@ Each row has an exact command. Tests run against fixtures pointed at temp dirs, 
 
 ## Test plan
 
-Fixture harness copied from `lib/stats/tests/test-anomalies-advisor.sh` (env vars `DWARVES_KIT_LOG_DIR`, `STATS_GIT_REPO_DIR`, `STATS_SESSIONS_DIR` and the rest point at a temp dir; a generated git repo with controlled commit dates). One rebuild per case.
+Fixture harness copied from `lib/stats/tests/test-anomalies-advisor.sh` (env vars `DEVKIT_LOG_DIR`, `STATS_GIT_REPO_DIR`, `STATS_SESSIONS_DIR` and the rest point at a temp dir; a generated git repo with controlled commit dates). One rebuild per case.
 
 | Case | Setup | Expected |
 |---|---|---|
@@ -203,7 +203,7 @@ See `### Boundaries & failure modes` under Design.
 - A live view of who owns what (SPEC-366).
 - Attributing the lead session's own tokens (only subagent dispatches are attributed; the lead's usage stays in the `sessions` table with no rid).
 - Bench rows (no rid, model race).
-- The fixture-leak fix. The source is known: `tests/test-orchestrate-hardening.sh`, `tests/test-orchestrate-gate-dispatch.sh` and `tests/test-model-routing.sh` do not set `DWARVES_KIT_LOG_DIR`. It ships as its own separate change. This spec keeps only the read-time exclusion.
+- The fixture-leak fix. The source is known: `tests/test-orchestrate-hardening.sh`, `tests/test-orchestrate-gate-dispatch.sh` and `tests/test-model-routing.sh` do not set `DEVKIT_LOG_DIR`. It ships as its own separate change. This spec keeps only the read-time exclusion.
 - The gap tag (`gap=context|judgment` on escape records). No `escaped-from=` marker exists in the live ledgers (0 hits, 2026-09-29), so there is nothing to tag or read. Revisit when escapes occur.
 - Editing `commands/execute.md` or `commands/spec.md`. This spec documents and reads the `rid=<rid>` dispatch-description convention; the separate `feat/dispatch-rid-tag` change owns the tag in both files.
 
@@ -233,11 +233,11 @@ No file outside these prefixes is edited: the emitter half of the dropped gap ta
 
 Live samples taken read-only on 2026-09-29:
 
-- Line types in `~/.local/state/dwarves-kit/logs/runs/*.log`: `GATE 933, OUTCOME 459, START 431, TOKENS 126, DEBT 10, ACTION 2` (`awk -F' [|] ' '{print $2}' | sort | uniq -c`).
+- Line types in `~/.local/state/devkit/logs/runs/*.log`: `GATE 933, OUTCOME 459, START 431, TOKENS 126, DEBT 10, ACTION 2` (`awk -F' [|] ' '{print $2}' | sort | uniq -c`).
 - Fixture share: `cat sg-*.log tier4-fixture*.log turncap-fixture.log | awk ...` gave `START 392, TOKENS 125` and no other line type.
 - Gate records: 786 `ran`+`override` GATE lines; `ship` had 60 OUTCOME ends with 18 `caught=true`, `validate` 52 ends with 31 (raw awk, includes duplicates from re-runs; the lens will pair by FIFO like `read_kit_gates`, so its numbers differ slightly, for example `kit_gates` showed `ship` 87 rows, 27 known, 13 caught on the same day).
 - Transcript sample (`~/.claude/projects/<slug>/<session>/subagents/`): meta file `{"agentType":"kit:devops-triage","description":"Devops triage for spec070-drill-crit","toolUseId":...,"spawnDepth":1}`; jsonl assistant lines carry `timestamp`, `message.id`, `message.usage`; 2 message ids repeat with `output_tokens` 5 then 290 and 2 then 274 (`jq` over `agent-a0eec4cd37b99586f.jsonl`). This meta file has no `model` key, hence `?` when absent. 75 session dirs hold a `subagents/` folder; the oldest file is dated 2026-09-02; `cleanupPeriodDays` is unset.
-- `grep -h escaped-from ~/.local/state/dwarves-kit/logs/runs/*.log | wc -l` returned 0.
+- `grep -h escaped-from ~/.local/state/devkit/logs/runs/*.log | wc -l` returned 0.
 - `commands/execute.md:485` records one `build ran "tasks=<N>/<N> ..."` line per run. The gate writer lowercases phases (`gate-ledger.sh:114`).
 - `lane-classify.sh classify` output: `normal`.
 - Negative-control dry trace: mutation = drop the `caught_true = 0` clause in `_detect_ceremony_share`; A-one-catch reads the fixture with one `caught=true`; the mutated code fires; case A-one-catch asserts no fire, so it goes red.

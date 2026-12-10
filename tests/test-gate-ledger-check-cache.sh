@@ -6,7 +6,7 @@
 # ledger shape; each invalidation input flips the result; a corrupt cache never changes the answer.
 #
 # Isolation: a shim copy of lib/ + kit.toml (so a case can edit gate-ledger.sh and kit.toml) under a
-# fresh DWARVES_KIT_LOG_DIR; the real machine corpus and the repo files are never touched.
+# fresh DEVKIT_LOG_DIR; the real machine corpus and the repo files are never touched.
 #
 # Run: bash tests/test-gate-ledger-check-cache.sh   (exit 0 = all green)
 
@@ -29,8 +29,8 @@ CACHE="$LOGD/.gate-check.cache"
 OLD=202601010000                       # an mtime well past the 2 s write guard
 
 # chk <check args...>: runs check, leaves exit code in RC and the stdout+stderr bytes in OUT.
-chk() { OUT="$(cd "$CW" && env KIT_CONFIG_OPERATOR="$OPD" DWARVES_KIT_LOG_DIR="$LOGD" bash "$GLS" check "$@" 2>&1)"; RC=$?; }
-req() { (cd "$CW" && env KIT_CONFIG_OPERATOR="$OPD" DWARVES_KIT_LOG_DIR="$LOGD" bash "$GLS" required "$1"); }
+chk() { OUT="$(cd "$CW" && env KIT_CONFIG_OPERATOR="$OPD" DEVKIT_LOG_DIR="$LOGD" bash "$GLS" check "$@" 2>&1)"; RC=$?; }
+req() { (cd "$CW" && env KIT_CONFIG_OPERATOR="$OPD" DEVKIT_LOG_DIR="$LOGD" bash "$GLS" required "$1"); }
 ageit() { touch -t "$OLD" "$@"; }
 # An entry is written only when the ledger's ctime is 2 s old, and ctime cannot be set: wait it out.
 settle() { sleep 2.1; }
@@ -218,7 +218,7 @@ FP="$(head -n 1 "$CACHE")"
 same() { [ "$RC" = "$GOOD_RC" ] && [ "$OUT" = "$GOOD_OUT" ]; }
 printf 'garbage\n\001\002\n' > "$CACHE"; chk full c1; same; ok "C1 garbage cache: correct answer" $?
 printf '%s\nfull\tc1\t0\t1\t2\t3\t4\tpass\n' "$FP" > "$CACHE"; chk full c1; same; ok "C2 entry with the wrong identity: correct answer" $?
-KEY="$(cd "$CW" && env DWARVES_KIT_LOG_DIR="$LOGD" bash -c 'stat -f "%z	%m	%i	%c" "$1" 2>/dev/null || stat -c "%s	%Y	%i	%Z" "$1"' _ "$LOGD/runs/c1.log")"
+KEY="$(cd "$CW" && env DEVKIT_LOG_DIR="$LOGD" bash -c 'stat -f "%z	%m	%i	%c" "$1" 2>/dev/null || stat -c "%s	%Y	%i	%Z" "$1"' _ "$LOGD/runs/c1.log")"
 printf '%s\nfull\tc1\t0\t%s\tmaybe\n' "$FP" "$KEY" > "$CACHE"; chk full c1; same; ok "C3 matching key, malformed result: correct answer" $?
 printf '%s\nfull\tc1\t0\t%s\tfail:\n' "$FP" "$KEY" > "$CACHE"; chk full c1; same; ok "C4 matching key, empty phase list: correct answer" $?
 printf '%s\nfull\tc1\t0\t%s\tfail:think;rm -rf x\n' "$FP" "$KEY" > "$CACHE"; chk full c1; same; ok "C5 matching key, junk in the phase list: correct answer" $?

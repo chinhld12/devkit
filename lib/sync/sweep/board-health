@@ -651,12 +651,12 @@ def expand_config(argv, mode):
     The file is JSON: {"common": {...}, "<mode>": {...}}, each key a long flag
     name with `-` as `_` (a flat top-level key counts as common). A list repeats
     the flag, `true` is a bare flag, and the mode section overrides common. The
-    file is `--config F`, else $DWARVES_BOARD_CONFIG, else the default path when
+    file is `--config F`, else $DEVKIT_BOARD_CONFIG, else the default path when
     it exists. Flags on the command line come after, so they win for a single
     flag and add to a repeatable one. A bad file is a usage error, never ignored.
     """
     argv = list(argv)
-    path = os.environ.get("DWARVES_BOARD_CONFIG", "")
+    path = os.environ.get("DEVKIT_BOARD_CONFIG", "")
     if "--config" in argv:
         i = argv.index("--config")
         if i + 1 >= len(argv):

@@ -82,9 +82,9 @@ chk "release removes the lock dir" "$([ "$(lock_dirs "$ST")" -eq 0 ]; echo $?)"
 echo "=== gate-ledger: sha= provenance on GATE rows ==="
 GL="$KIT_DIR/lib/gate/gate-ledger.sh"
 LOGD="$TD/logs"; mkdir -p "$LOGD/runs"
-gl() { (cd "${GLCWD:-$REPO}" && DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" "$@"); }
+gl() { (cd "${GLCWD:-$REPO}" && DEVKIT_LOG_DIR="$LOGD" bash "$GL" "$@"); }
 # glc <log dir> <args...>: gate-ledger from a non-git cwd against its own log dir.
-glc() { local d="$1"; shift; (cd "$NOGIT" && DWARVES_KIT_LOG_DIR="$d" bash "$GL" "$@"); }
+glc() { local d="$1"; shift; (cd "$NOGIT" && DEVKIT_LOG_DIR="$d" bash "$GL" "$@"); }
 HEAD_SHA="$(git -C "$REPO" rev-parse HEAD)"
 gl record shab review ran "SHIP findings=0" >/dev/null 2>&1
 row="$(grep '| GATE | review |' "$LOGD/runs/shab.log")"
@@ -114,7 +114,7 @@ chk "12 concurrent checks keep all 12 cache entries (got $n)" "$([ "$n" -eq 12 ]
 left=0; for f in "$CLOG"/.gate-check.cache.*; do [ -e "$f" ] && left=1; done
 chk "no lock or temp file is left beside the cache" "$left"
 startrow tr; sleep 2.5
-out="$(cd "$NOGIT" && DWARVES_KIT_LOG_DIR="$CLOG" bash -c 'trap "echo CALLER-EXIT" EXIT; source "$1" check tiny tr; echo "rc=$?"' _ "$GL" 2>/dev/null)"
+out="$(cd "$NOGIT" && DEVKIT_LOG_DIR="$CLOG" bash -c 'trap "echo CALLER-EXIT" EXIT; source "$1" check tiny tr; echo "rc=$?"' _ "$GL" 2>/dev/null)"
 has "a sourced check that writes the cache returns 0" "$out" "rc=0"
 has "a sourced check that writes the cache keeps the caller's EXIT trap" "$out" "CALLER-EXIT"
 has "the sourced check did write its entry" "$(cat "$CLOG/.gate-check.cache")" "	tr	"
@@ -138,7 +138,7 @@ PL="$KIT_DIR/lib/gate/proof-ledger.sh"
 PLOG="$TD/plogs"; mkdir -p "$PLOG"
 PR="$TD/proofrepo"; mkrepo "$PR"; git -C "$PR" checkout -qb feat/reused-slug
 BASE="$(git -C "$PR" rev-parse main)"
-pl() { (cd "$PR" && DWARVES_KIT_LOG_DIR="$PLOG" bash "$PL" "$@"); }
+pl() { (cd "$PR" && DEVKIT_LOG_DIR="$PLOG" bash "$PL" "$@"); }
 commit() { printf '%s\n' "$2" > "$PR/$1"; git -C "$PR" add "$1"; git -C "$PR" commit -qm "$3"; }
 # A Makefile is behavioral but not source code, so an override may waive it.
 commit Makefile 'all: ; @true' "build: add a Makefile"
@@ -164,15 +164,15 @@ chk "an older pushed head the override's head contains stays covered" "$(pl chec
 PR2="$TD/proofrepo2"; mkrepo "$PR2"; git -C "$PR2" checkout -qb feat/rewrite
 BASE2="$(git -C "$PR2" rev-parse main)"
 printf 'all: ; @true\n' > "$PR2/Makefile"; git -C "$PR2" add Makefile; git -C "$PR2" commit -qm "build: Makefile"
-(cd "$PR2" && DWARVES_KIT_LOG_DIR="$PLOG" bash "$PL" override rewrite "verified by hand" >/dev/null 2>&1)
+(cd "$PR2" && DEVKIT_LOG_DIR="$PLOG" bash "$PL" override rewrite "verified by hand" >/dev/null 2>&1)
 git -C "$PR2" commit -q --amend -m "build: Makefile (amended)"
-chk "an override on a rewritten branch fails closed" "$( (cd "$PR2" && DWARVES_KIT_LOG_DIR="$PLOG" bash "$PL" check "$PR2" "$BASE2" rewrite) >/dev/null 2>&1 && echo 1 || echo 0)"
+chk "an override on a rewritten branch fails closed" "$( (cd "$PR2" && DEVKIT_LOG_DIR="$PLOG" bash "$PL" check "$PR2" "$BASE2" rewrite) >/dev/null 2>&1 && echo 1 || echo 0)"
 # Back-compat: an entry written before the binding (no head=) still covers its slug.
 PR3="$TD/proofrepo3"; mkrepo "$PR3"; git -C "$PR3" checkout -qb feat/legacy
 BASE3="$(git -C "$PR3" rev-parse main)"
 printf 'all: ; @true\n' > "$PR3/Makefile"; git -C "$PR3" add Makefile; git -C "$PR3" commit -qm "build: Makefile"
 printf '2026-01-01T00:00:00Z | %s | legacy | OVERRIDE | pre-binding entry\n' "$TD/proofrepo3" >> "$PLOG/proof-overrides.log"
-chk "a legacy entry without head= still covers its slug" "$( (cd "$PR3" && DWARVES_KIT_LOG_DIR="$PLOG" bash "$PL" check "$PR3" "$BASE3" legacy) >/dev/null 2>&1; echo $?)"
+chk "a legacy entry without head= still covers its slug" "$( (cd "$PR3" && DEVKIT_LOG_DIR="$PLOG" bash "$PL" check "$PR3" "$BASE3" legacy) >/dev/null 2>&1; echo $?)"
 
 echo "=== usage errors exit 64 (EX_USAGE) ==="
 # rc_of <cmd...>: the exit code, output discarded.
@@ -285,7 +285,7 @@ echo "=== install.sh --json ==="
 IH="$TD/ihome"; mkdir -p "$IH/cwd" "$IH/tmp" "$IH/.claude"
 # inst <args...>: install.sh in a fresh HOME, stdout in $IH/out, stderr in $IH/err, exit code echoed.
 inst() {
-  ( cd "$IH/cwd" && env -u CLAUDE_DIR -u DWARVES_KIT -u KIT_CONFIG_ROOT -u KIT_FORCE_FULL -u XDG_STATE_HOME -u XDG_CONFIG_HOME \
+  ( cd "$IH/cwd" && env -u CLAUDE_DIR -u DEVKIT -u KIT_CONFIG_ROOT -u KIT_FORCE_FULL -u XDG_STATE_HOME -u XDG_CONFIG_HOME \
       -u KIT_LEDGER_DIR HOME="$IH" TMPDIR="$IH/tmp" KIT_CONFIG_OPERATOR="$IH/none" bash "$KIT_DIR/install.sh" "$@" ) > "$IH/out" 2> "$IH/err"
   echo $?
 }
@@ -300,11 +300,11 @@ env_ok "install.sh --json with an unknown flag" "$(cat "$IH/out")" devkit.instal
 chk "install --json --bogus: exit 64, the error is a warning and still on stderr" "$([ "$rc" -eq 64 ] && jq -e '.warnings[0] | startswith("[error] unknown argument")' "$IH/out" >/dev/null && grep -q 'unknown argument' "$IH/err"; echo $?)"
 rc="$(inst --uninstall --json)"
 env_ok "install.sh --uninstall --json" "$(cat "$IH/out")" devkit.install.uninstall/1 "$rc"
-chk "uninstall --json: settings.json no longer carries a kit hook" "$(jq -e '[(.hooks // {})[][]?.hooks[]?.command] | map(select(test("dwarves-kit"))) | length == 0' "$IH/.claude/settings.json" >/dev/null 2>&1; echo $?)"
+chk "uninstall --json: settings.json no longer carries a kit hook" "$(jq -e '[(.hooks // {})[][]?.hooks[]?.command] | map(select(test("devkit"))) | length == 0' "$IH/.claude/settings.json" >/dev/null 2>&1; echo $?)"
 # With the Claude Code plugin installed the installer refuses to wire hooks but exits 0: the
 # envelope says REFUSED (ok false) and lists the refusal, the exit code stays the installer's.
-IP="$TD/iplugin"; mkdir -p "$IP/cwd" "$IP/tmp" "$IP/.claude/plugins/cache/dwarves-marketplace/kit/1.0.0/lib"
-( cd "$IP/cwd" && env -u CLAUDE_DIR -u DWARVES_KIT -u KIT_CONFIG_ROOT -u KIT_FORCE_FULL -u XDG_STATE_HOME -u XDG_CONFIG_HOME \
+IP="$TD/iplugin"; mkdir -p "$IP/cwd" "$IP/tmp" "$IP/.claude/plugins/cache/devkit/kit/1.0.0/lib"
+( cd "$IP/cwd" && env -u CLAUDE_DIR -u DEVKIT -u KIT_CONFIG_ROOT -u KIT_FORCE_FULL -u XDG_STATE_HOME -u XDG_CONFIG_HOME \
     -u KIT_LEDGER_DIR HOME="$IP" TMPDIR="$IP/tmp" KIT_CONFIG_OPERATOR="$IP/none" bash "$KIT_DIR/install.sh" --json ) > "$IP/out" 2>/dev/null
 rc=$?
 chk "install --json under the plugin: exit 0, code REFUSED, ok false, the refusal listed" "$([ "$rc" -eq 0 ] && jq -e '.code == "REFUSED" and .ok == false and .exit_code == 0 and (.state.refused | length) > 0' "$IP/out" >/dev/null; echo $?)"

@@ -1,6 +1,6 @@
 # Verification: concurrent check cache writes dropped entries
 
-Observed on `@chinhld12/devkit` `master` CI run `47962023395` (`f6d8d732`, `test (ubuntu-latest, shard 3/5)`): `test-wave5-ax-ledger.sh` failed with `FAIL 12 concurrent checks keep all 12 cache entries (got 10)`. A follow-up CI run (`47976182350`, `902ae92a`, `ubuntu-26.04`) failed both `12 concurrent checks` (`got 11`) and `6 concurrent writers reclaiming a dead lock` (`got 5`).
+Observed on `chinhld12/devkit` `master` CI run `47962023395` (`f6d8d732`, `test (ubuntu-latest, shard 3/5)`): `test-wave5-ax-ledger.sh` failed with `FAIL 12 concurrent checks keep all 12 cache entries (got 10)`. A follow-up CI run (`47976182350`, `902ae92a`, `ubuntu-26.04`) failed both `12 concurrent checks` (`got 11`) and `6 concurrent writers reclaiming a dead lock` (`got 5`).
 
 ## Cause
 
@@ -52,8 +52,8 @@ Command:
     printf "%s\n" "$HOLDER" > "$TD/f/.gate-check.cache.lock"
     printf "%s\n" "$HOLDER" > "$TD/d/.gate-check.cache.lock/pid"
     sleep 2.2
-    t0="$(date +%s)"; (cd "$TD/nogit" && DWARVES_KIT_LOG_DIR="$TD/f" /bin/bash "$GL" check tiny w1 >/dev/null 2>&1); rc_f=$?; el_f=$(( $(date +%s) - t0 )); ex_f=0; [ -f "$TD/f/.gate-check.cache.lock" ] && ex_f=1
-    t0="$(date +%s)"; (cd "$TD/nogit" && DWARVES_KIT_LOG_DIR="$TD/d" /bin/bash "$GL" check tiny w1 >/dev/null 2>&1); rc_d=$?; el_d=$(( $(date +%s) - t0 )); ex_d=0; [ -d "$TD/d/.gate-check.cache.lock" ] && ex_d=1
+    t0="$(date +%s)"; (cd "$TD/nogit" && DEVKIT_LOG_DIR="$TD/f" /bin/bash "$GL" check tiny w1 >/dev/null 2>&1); rc_f=$?; el_f=$(( $(date +%s) - t0 )); ex_f=0; [ -f "$TD/f/.gate-check.cache.lock" ] && ex_f=1
+    t0="$(date +%s)"; (cd "$TD/nogit" && DEVKIT_LOG_DIR="$TD/d" /bin/bash "$GL" check tiny w1 >/dev/null 2>&1); rc_d=$?; el_d=$(( $(date +%s) - t0 )); ex_d=0; [ -d "$TD/d/.gate-check.cache.lock" ] && ex_d=1
     kill "$HOLDER" 2>/dev/null || true
     echo "wedged-file: rc=$rc_f elapsed=${el_f}s preserved=$ex_f"
     echo "wedged-dir:  rc=$rc_d elapsed=${el_d}s preserved=$ex_d"
@@ -84,14 +84,14 @@ Command (run in both ubuntu:26.04 and debian:bookworm-slim via container run --r
   p12=0; f12=0; p6=0; f6=0
   for r in $(seq 1 30); do
     CLOG="$TD/c12_$r"; PIDS=""
-    for i in $(seq 1 12); do (cd "$NOGIT" && DWARVES_KIT_LOG_DIR="$CLOG" bash /work/lib/gate/gate-ledger.sh check tiny "c$i" >/dev/null 2>&1) & PIDS="$PIDS $!"; done
+    for i in $(seq 1 12); do (cd "$NOGIT" && DEVKIT_LOG_DIR="$CLOG" bash /work/lib/gate/gate-ledger.sh check tiny "c$i" >/dev/null 2>&1) & PIDS="$PIDS $!"; done
     for p in $PIDS; do wait "$p"; done
     n="$(tail -n +2 "$CLOG/.gate-check.cache" 2>/dev/null | grep -c . || true)"; left=0; for f in "$CLOG"/.gate-check.cache.*; do [ -e "$f" ] && left=1; done
     if [ "$n" -eq 12 ] && [ "$left" -eq 0 ]; then p12=$((p12 + 1)); else f12=$((f12 + 1)); fi
     SLOG="$TD/sr6_$r"
     if [ $((r % 2)) -eq 1 ]; then mkdir -p "$SLOG/.gate-check.cache.lock"; printf '999999\n' > "$SLOG/.gate-check.cache.lock/pid"; else printf '999999\n' > "$SLOG/.gate-check.cache.lock"; fi
     PIDS=""
-    for i in $(seq 1 6); do (cd "$NOGIT" && DWARVES_KIT_LOG_DIR="$SLOG" bash /work/lib/gate/gate-ledger.sh check tiny "sr$i" >/dev/null 2>&1) & PIDS="$PIDS $!"; done
+    for i in $(seq 1 6); do (cd "$NOGIT" && DEVKIT_LOG_DIR="$SLOG" bash /work/lib/gate/gate-ledger.sh check tiny "sr$i" >/dev/null 2>&1) & PIDS="$PIDS $!"; done
     for p in $PIDS; do wait "$p"; done
     n6="$(tail -n +2 "$SLOG/.gate-check.cache" 2>/dev/null | grep -c . || true)"; left6=0; for f in "$SLOG"/.gate-check.cache.*; do [ -e "$f" ] && left6=1; done
     if [ "$n6" -eq 6 ] && [ "$left6" -eq 0 ]; then p6=$((p6 + 1)); else f6=$((f6 + 1)); fi

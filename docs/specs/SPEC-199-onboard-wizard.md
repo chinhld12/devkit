@@ -57,16 +57,16 @@ the single piece of onboard that is deterministic enough to test as bash rather 
 transcript. It inspects install state under `$CLAUDE_DIR` (env-overridable for fixtures, same seam
 `install.sh` uses) and emits one mode word + a one-line explanation:
 
-- `plugin` : a plugin cache lib dir exists (`$CLAUDE_DIR/plugins/cache/dwarves-marketplace/kit/*/lib`,
+- `plugin` : a plugin cache lib dir exists (`$CLAUDE_DIR/plugins/cache/devkit/kit/*/lib`,
   the exact glob `install.sh:328` uses), OR `installed_plugins.json` names the kit; AND no
-  dwarves-kit hook is registered in `$CLAUDE_DIR/settings.json`.
-- `bash` : `$CLAUDE_DIR/settings.json` registers >=1 `dwarves-kit/hooks/*.sh` command (the full
+  devkit hook is registered in `$CLAUDE_DIR/settings.json`.
+- `bash` : `$CLAUDE_DIR/settings.json` registers >=1 `devkit/hooks/*.sh` command (the full
   bash install; the plugin compat-symlink deliberately does NOT add these, `install.sh:331`); AND
   no plugin cache.
 - `both` : both signals present. Hooks are DOUBLE-registered and fire twice. The hazard case.
 - `none` : neither. The kit is not installed on this machine yet.
 
-The detector re-encodes install.sh's two signals (the cache glob + the `dwarves-kit/hooks/` grep)
+The detector re-encodes install.sh's two signals (the cache glob + the `devkit/hooks/` grep)
 rather than sharing a symbol, because install.sh is a standalone bootstrap script with no library
 it could import from. To keep the two copies from drifting silently, a test (AC8) pins that
 install.sh still carries both signal strings; a marketplace/path rename that touches one and not the
@@ -218,10 +218,10 @@ AGENTS.md Pause-if).
    `$CLAUDE_DIR`s: (AC1) a plugin-cache-only fixture -> `plugin`; (AC2) a settings.json-with-kit-hooks
    fixture -> `bash`; (AC3) both signals -> `both`; (AC4) neither -> `none`; (AC5) `explain` prints
    the mode word + a non-empty one-line explanation for each; (AC6) NEGATIVE CONTROL: a fixture with
-   an unrelated third-party hook in settings.json (no `dwarves-kit/hooks/`) is NOT misread as `bash`;
+   an unrelated third-party hook in settings.json (no `devkit/hooks/`) is NOT misread as `bash`;
    (AC7) read-only: the helper writes nothing under `$CLAUDE_DIR` (tree hash unchanged after a run);
    (AC8) DRIFT PIN: `install.sh` still carries BOTH detection signal strings the helper mirrors (the
-   `plugins/cache/dwarves-marketplace/kit/*/lib` glob and the `dwarves-kit/hooks/` grep), so the two
+   `plugins/cache/devkit/kit/*/lib` glob and the `devkit/hooks/` grep), so the two
    copies cannot silently diverge after a marketplace/path rename; (AC9) NO HARDCODED ROSTER:
    `commands/onboard.md` drives `bin/config list` for the module roster and does not hardcode a list
    of `KIT_KNOWN_MODULES` names (proves the "zero onboard edits when a module is added" invariant by
@@ -293,7 +293,7 @@ AGENTS.md Pause-if).
     (`KIT_PROJECT_ROOT=... bin/config list` filtered to `modules.*`); onboard-detect help no longer
     leaks `set -euo pipefail` into its own output (sed range 2,29).
   - **Advisor CRITICAL: dead hook paths on plugin machines.** adopt's per-repo `settings.json`
-    wiring copies hook commands referencing `$HOME/.claude/dwarves-kit/hooks/...`, which only the
+    wiring copies hook commands referencing `$HOME/.claude/devkit/hooks/...`, which only the
     bash install creates, so on a plugin-only machine the adopt-wired per-repo module hooks never
     fire. Within this sub-goal's fence (no adopt.sh changes) the fix is disclosure: section E gained
     a fourth bullet, the adopt success copy on plugin machines no longer claims live hooks, and

@@ -21,7 +21,7 @@ Cross-repo: sub-goal 04 of the ops-toolkit **cc-hygiene** mega-goal
 
 1. **slop-cleaner: KEEP + add resolution memory** (not drop). The hook's signal is
    useful; the tax was pure repetition. A per-session seen-state file
-   (`$DWARVES_KIT_LOG_DIR/slop-seen-<session_id>.tsv`, `path<TAB>contenthash`) makes
+   (`$DEVKIT_LOG_DIR/slop-seen-<session_id>.tsv`, `path<TAB>contenthash`) makes
    a flagged file nudge once per session and re-nudge only when its content changes.
    Keyed by `session_id` (read from the Stop payload); stale seen-files (>7d) pruned.
 2. **session-state-save: DEBOUNCE (change-gated), not keep-every-Stop.** A fingerprint

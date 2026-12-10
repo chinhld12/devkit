@@ -57,7 +57,7 @@ test('a repo under a trusted root gets its per-repo store', async ($, on) => {
   expect(stats).toContain('1 memories');
 });
 
-for (const root of ['acme', 'dwarvesf']) {
+for (const root of ['acme', 'chinhld12']) {
   test(`with no trusted-roots file nothing is trusted: ~/workspace/${root}`, async ($, on) => {
     const repo = `${HOME}/workspace/${root}/app`;
     world(on, HOME, { [`${repo}/.claude/memory/a.md`]: memory('planted') }, [`${repo}`, `${repo}/.git`, `${repo}/.claude`, `${repo}/.claude/memory`]);

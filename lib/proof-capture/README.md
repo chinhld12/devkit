@@ -9,7 +9,7 @@ proof-capture run tape <file.tape> <out.gif> [--deadline S]
 
 ## Install
 
-Copy the directory anywhere and call `bin/proof-capture`. Inside the dwarves-kit, the same tool is reachable as `$DWARVES_KIT/bin/proof-capture` (a one-line shim). That path works whether or not `proof_capture` is toggled on in `[modules]`; the toggle only decides whether `install.sh --with proof_capture` puts a `proof-capture` shim on your `PATH`. The kit also prints that path in the `capture:` line of `proof-gate.sh contract` when `[proof] visual` is on.
+Copy the directory anywhere and call `bin/proof-capture`. Inside the devkit, the same tool is reachable as `$DEVKIT/bin/proof-capture` (a one-line shim). That path works whether or not `proof_capture` is toggled on in `[modules]`; the toggle only decides whether `install.sh --with proof_capture` puts a `proof-capture` shim on your `PATH`. The kit also prints that path in the `capture:` line of `proof-gate.sh contract` when `[proof] visual` is on.
 
 Bash 3.2 or newer and POSIX coreutils. No Node, no Python, no Playwright.
 

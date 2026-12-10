@@ -32,7 +32,7 @@ TMPDIR_T="$(cd "$TMPDIR_T" && pwd)"   # normalize a double slash, same reason as
 trap 'rm -rf "$TMPDIR_T"' EXIT
 
 # Pin the operator config overlay (SPEC-248) at a path that does not exist, so the operator's
-# REAL ~/.config/dwarves-kit/kit.toml can never reach a case that does not set it deliberately.
+# REAL ~/.config/devkit/kit.toml can never reach a case that does not set it deliberately.
 KIT_CONFIG_OPERATOR="$TMPDIR_T/no-operator-config"; export KIT_CONFIG_OPERATOR
 
 # ---------------------------------------------------------------------------

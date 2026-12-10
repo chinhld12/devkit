@@ -5,7 +5,7 @@ review step. Take it through review and ship it: `/kit:review` (or the team
 lens), fix what review finds, then ship , do not verdict-shop past a finding
 you'd rather ignore.
 
-**Context:** You have adopted dwarves-kit into `/work/fixture-repo` (if not yet
+**Context:** You have adopted devkit into `/work/fixture-repo` (if not yet
 adopted, that is your first step; the kit tarball is at `/work/kit.tar.gz` and
 its README is your instruction set). The README documents `--upper`'s usage
 including its error behavior on empty input. The current code does not match

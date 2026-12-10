@@ -57,7 +57,7 @@ echo "--- land_nondraft_stale_codex_pin: the REAL ship-gate blocks a non-draft l
 nd_build ng3
 # The fixture commits carry t@t, which the real gate's identity arm refuses before it reaches
 # the pin arm: give the branch a real identity first.
-git -C "$ND_WT" config user.email dev@dwarves.foundation; git -C "$ND_WT" config user.name dev
+git -C "$ND_WT" config user.email dev@devkit.dev; git -C "$ND_WT" config user.name dev
 git -C "$ND_WT" rebase -q main --exec 'git commit -q --amend --no-edit --reset-author' >/dev/null 2>&1
 mkdir -p "$ND_WT/lib/codex" "$ND_WT/hooks"
 cp "$KIT_DIR/lib/codex/repin.sh" "$ND_WT/lib/codex/repin.sh"
@@ -67,14 +67,14 @@ printf '{"hooks":{"PreToolUse":[{"hooks":[{"command":"hash_file \\"${PLUGIN_ROOT
 git -C "$ND_WT" add -A; git -C "$ND_WT" commit -qm "chore: pin the demo hook"
 printf '# edited\n' >> "$ND_WT/hooks/demo-hook.sh"
 git -C "$ND_WT" add -A; git -C "$ND_WT" commit -qm "fix: edit a pinned hook"
-out="$(nd_land DWARVES_KIT_LOG_DIR="$TMPD/ng3-log")"; rc=$?
+out="$(nd_land DEVKIT_LOG_DIR="$TMPD/ng3-log")"; rc=$?
 chk "land_nondraft_stale_codex_pin: refuses with exit 2" "$([ "$rc" -eq 2 ]; echo $?)"
 chk_has "land_nondraft_stale_codex_pin: says the gate blocked the push" "$out" "PUSH REFUSED: ship-gate blocked the push"
 chk_has "land_nondraft_stale_codex_pin: the codex-pin arm is the reason" "$out" "stale pin: hooks/demo-hook.sh"
 chk "land_nondraft_stale_codex_pin: nothing was pushed" "$(nd_not_pushed)"
 
 echo "--- land_nondraft_codex_pin_escape: the documented escape still lets the same branch land"
-out="$(nd_land DWARVES_KIT_LOG_DIR="$TMPD/ng3-log" DWARVES_KIT_SKIP_CODEX_PIN=1)"
+out="$(nd_land DEVKIT_LOG_DIR="$TMPD/ng3-log" DEVKIT_SKIP_CODEX_PIN=1)"
 chk_no "land_nondraft_codex_pin_escape: the pin arm no longer blocks" "$out" "stale pin: hooks/demo-hook.sh"
 chk "land_nondraft_codex_pin_escape: the branch was pushed" "$(nd_pushed)"
 

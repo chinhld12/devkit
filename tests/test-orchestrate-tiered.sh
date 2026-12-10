@@ -136,8 +136,8 @@ else fail "C7 ignored pin: rc=$rc events '$(events "$D")' out: $(tr '\n' ' ' < "
 mk_case scrub tiered; D=$CASE_DIR
 nf_node "$D" feat/node-c c.txt three; nf_node "$D" feat/node-d d.txt four
 nf_mega "$D" SG-01:feat/node-c:11 SG-02:feat/node-d:12; nf_heads "$D" 11:feat/node-c 12:feat/node-d
-KIT_LEDGER_DIR="$TMP/ledger" DWARVES_KIT_LOG_DIR="$TMP/logs" converge "$D" SG-01 SG-02; rc=$?
-if [ "$rc" = 0 ] && [ "$(grep -c '^env cfg= op= proj= ledger= logdir=$' "$STUB_LOG")" = 1 ]; then pass "C6: join_cmd runs with KIT_CONFIG_*, KIT_PROJECT_ROOT, KIT_LEDGER_DIR and DWARVES_KIT_LOG_DIR scrubbed"
+KIT_LEDGER_DIR="$TMP/ledger" DEVKIT_LOG_DIR="$TMP/logs" converge "$D" SG-01 SG-02; rc=$?
+if [ "$rc" = 0 ] && [ "$(grep -c '^env cfg= op= proj= ledger= logdir=$' "$STUB_LOG")" = 1 ]; then pass "C6: join_cmd runs with KIT_CONFIG_*, KIT_PROJECT_ROOT, KIT_LEDGER_DIR and DEVKIT_LOG_DIR scrubbed"
 else fail "C6 scrub: rc=$rc env lines: $(grep '^env' "$STUB_LOG" | tr '\n' '|')"; fi
 
 # An interrupt mid-join: the throwaway worktrees go, the wave is marked failed, nothing merges.

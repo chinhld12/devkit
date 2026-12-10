@@ -38,7 +38,7 @@ chk "flick got ONE request holding all three pairs" "$(jq -e '.point == "wrap-7b
 
 # The real flick, backend none: it fails open, and the row still names the outcome. FLICK_TEST=1 is the
 # switch that lets flick honour the scratch config; the log dir is pinned so no real log line is written.
-out="$(printf 'cand-a board enhance\n' | KIT_CONFIG_OPERATOR="$CFG_ON" KIT_CONFIG_ROOT="$TMPD/no-root" FLICK_TEST=1 DWARVES_KIT_LOG_DIR="$TMPD/flick-log" bash "$WRAP" flick-7b 2>&1)"; rc=$?
+out="$(printf 'cand-a board enhance\n' | KIT_CONFIG_OPERATOR="$CFG_ON" KIT_CONFIG_ROOT="$TMPD/no-root" FLICK_TEST=1 DEVKIT_LOG_DIR="$TMPD/flick-log" bash "$WRAP" flick-7b 2>&1)"; rc=$?
 chk "real flick, backend none: exits 0" "$([ "$rc" -eq 0 ]; echo $?)"
 chk_has "real flick, backend none: the row says error and the reason" "$out" "flick wrap-7b: 0 answered, 0 denied, 1 error (none, backend_none)"
 

@@ -12,5 +12,5 @@ edited, only replaced by a freshly dated render if ever refreshed.
 | `control-plane-report-2026-07-25.html` | control-plane RUN_REPORT (6 real kit-absorptions rids) | `python3 report.py build --rids kit-template-fields,grill-conditioning,kit-emit-sweep,kit-pitch,lane-de-escalation,mega-mirror-sync --overlay ../kit-absorptions.overlay.json --out out.html` |
 
 The real-session renders embed data read from this host's run ledgers
-(`~/.local/state/dwarves-kit/logs/runs/`), which is exactly why the snapshot is
+(`~/.local/state/devkit/logs/runs/`), which is exactly why the snapshot is
 committed: a machine without those ledgers can still open the result.

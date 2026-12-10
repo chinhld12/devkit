@@ -31,22 +31,22 @@ trap 'rm -rf "$ROOT"' EXIT
 # --- fixture builders -------------------------------------------------------
 # A plugin-cache fixture: the exact path install.sh:328 globs for.
 make_plugin_cache() {  # $1 = CLAUDE_DIR
-  mkdir -p "$1/plugins/cache/dwarves-marketplace/kit/2.0.0/lib"
+  mkdir -p "$1/plugins/cache/devkit/kit/2.0.0/lib"
 }
-# A bash-install fixture: settings.json with a dwarves-kit hook command.
+# A bash-install fixture: settings.json with a devkit hook command.
 make_bash_hooks() {  # $1 = CLAUDE_DIR
   mkdir -p "$1"
   cat > "$1/settings.json" <<'EOF'
 {
   "hooks": {
     "PreToolUse": [
-      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "$HOME/.claude/dwarves-kit/hooks/safety-gate.sh" } ] }
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "$HOME/.claude/devkit/hooks/safety-gate.sh" } ] }
     ]
   }
 }
 EOF
 }
-# A settings.json with ONLY an unrelated third-party hook (no dwarves-kit).
+# A settings.json with ONLY an unrelated third-party hook (no devkit).
 make_thirdparty_hooks() {  # $1 = CLAUDE_DIR
   mkdir -p "$1"
   cat > "$1/settings.json" <<'EOF'
@@ -101,7 +101,7 @@ done
 echo ""
 echo "=== AC6: NEGATIVE CONTROL -- unrelated third-party hook is NOT read as bash ==="
 D="$ROOT/thirdparty"; make_thirdparty_hooks "$D"
-assert_ne "a non-dwarves-kit hook in settings.json is not misread as bash" "$(run_mode "$D")" "bash"
+assert_ne "a non-devkit hook in settings.json is not misread as bash" "$(run_mode "$D")" "bash"
 assert_eq "...it reads as none (no kit signal at all)" "$(run_mode "$D")" "none"
 
 echo ""
@@ -124,14 +124,19 @@ RC=0; grep -q 'installed_plugins\.json' "$INSTALL_SH" && RC=1
 assert_eq "install.sh no longer reads installed_plugins.json itself (one detector)" "$RC" "0"
 # Roster-only plugin (no cache dir): the detector still says plugin, so install and adopt agree.
 D="$ROOT/roster"; mkdir -p "$D/plugins"
-echo '{"version":2,"plugins":{"kit@dwarves-marketplace":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
-assert_eq "roster names kit@dwarves-marketplace, no cache dir -> plugin" "$(run_mode "$D")" "plugin"
-# The marketplace's new name reads the same as the old one.
-D="$ROOT/roster-devkit"; mkdir -p "$D/plugins"
 echo '{"version":2,"plugins":{"kit@devkit":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
 assert_eq "roster names kit@devkit, no cache dir -> plugin" "$(run_mode "$D")" "plugin"
-D="$ROOT/cache-devkit"; mkdir -p "$D/plugins/cache/devkit/kit/2.0.0/lib"
-assert_eq "devkit marketplace cache dir and no roster file -> plugin" "$(run_mode "$D")" "plugin"
+# Any marketplace name counts: a kit installed from a renamed or forked marketplace must still
+# stop install.sh from wiring the bash hooks beside it.
+D="$ROOT/roster-othermkt"; mkdir -p "$D/plugins"
+echo '{"version":2,"plugins":{"kit@some-old-marketplace":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
+assert_eq "roster names kit@some-old-marketplace -> plugin" "$(run_mode "$D")" "plugin"
+D="$ROOT/cache-othermkt"; mkdir -p "$D/plugins/cache/some-old-marketplace/kit/2.0.0/lib"
+assert_eq "kit cache under another marketplace, no roster file -> plugin" "$(run_mode "$D")" "plugin"
+D="$ROOT/disabled-othermkt"; mkdir -p "$D/plugins"
+echo '{"version":2,"plugins":{"kit@some-old-marketplace":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
+echo '{"enabledPlugins":{"kit@some-old-marketplace":false}}' > "$D/settings.json"
+assert_eq "kit from another marketplace disabled -> none" "$(run_mode "$D")" "none"
 # Negative control: a roster that names only some other plugin is not the kit.
 D="$ROOT/roster-other"; mkdir -p "$D/plugins"
 echo '{"version":2,"plugins":{"other@elsewhere":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
@@ -144,16 +149,16 @@ assert_eq "stale cache dir, roster without the kit -> none" "$(run_mode "$D")" "
 # NC: the same cache with no roster file at all is still read as a plugin (older Claude Code, fixtures).
 D="$ROOT/cache-no-roster"; make_plugin_cache "$D"
 assert_eq "cache dir and no roster file -> plugin" "$(run_mode "$D")" "plugin"
-# An unanchored match would read devkit@dwarves-marketplace as the kit.
+# An unanchored match would read devkit@devkit as the kit.
 D="$ROOT/roster-lookalike"; mkdir -p "$D/plugins"
-echo '{"version":2,"plugins":{"devkit@dwarves-marketplace":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
-assert_eq "roster key devkit@dwarves-marketplace is not the kit -> none" "$(run_mode "$D")" "none"
+echo '{"version":2,"plugins":{"devkit@devkit":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
+assert_eq "roster key devkit@devkit is not the kit -> none" "$(run_mode "$D")" "none"
 # A plugin switched off in settings.json is not present, roster or not.
 D="$ROOT/disabled"; mkdir -p "$D/plugins"
-echo '{"version":2,"plugins":{"kit@dwarves-marketplace":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
-echo '{"enabledPlugins":{"kit@dwarves-marketplace":false}}' > "$D/settings.json"
+echo '{"version":2,"plugins":{"kit@devkit":[{"scope":"user"}]}}' > "$D/plugins/installed_plugins.json"
+echo '{"enabledPlugins":{"kit@devkit":false}}' > "$D/settings.json"
 assert_eq "kit plugin disabled in enabledPlugins -> none" "$(run_mode "$D")" "none"
-echo '{"enabledPlugins":{"kit@dwarves-marketplace":true}}' > "$D/settings.json"
+echo '{"enabledPlugins":{"kit@devkit":true}}' > "$D/settings.json"
 assert_eq "NC: the same install enabled -> plugin" "$(run_mode "$D")" "plugin"
 
 echo ""

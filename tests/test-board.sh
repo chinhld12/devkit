@@ -27,7 +27,7 @@
 #                                    (not fails) when that is unset or absent, which is the CI case
 #                                    -- same precedent as test-weekend-batch.sh's dotfiles skip.
 #                                    Both sides run THIS checkout: the shim resolves the kit
-#                                    through $DWARVES_KIT, which the pair() helper pins to KIT_DIR.
+#                                    through $DEVKIT, which the pair() helper pins to KIT_DIR.
 #                                    Without that pin the shim reaches the operator's INSTALLED
 #                                    kit, and every branch that changes render output fails here
 #                                    for version skew rather than for a regression.
@@ -360,7 +360,7 @@ if [ -x "$OPS/_meta/board" ] && [ -x "$OPS/_meta/board-all" ] && [ -f "$OPS/_met
   RP="$TMPDIR_T/render-proof"; mkdir -p "$RP"
   pair() {
     local label="$1" before="$2" after="$3"
-    DWARVES_KIT="$KIT_DIR" bash -c "$before" > "$RP/$label.before" 2>&1
+    DEVKIT="$KIT_DIR" bash -c "$before" > "$RP/$label.before" 2>&1
     bash -c "$after"  > "$RP/$label.after"  2>&1
     if cmp -s "$RP/$label.before" "$RP/$label.after"; then
       assert "NC-e: $label byte-identical" 0

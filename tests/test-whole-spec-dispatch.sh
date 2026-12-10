@@ -77,7 +77,7 @@ echo ""
 echo "=== behavior: recheck-sample.sh decide ==="
 RS="$KIT_DIR/lib/gate/recheck-sample.sh"
 WT="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-export DWARVES_KIT_LOG_DIR="$WT/log"
+export DEVKIT_LOG_DIR="$WT/log"
 d() { bash "$RS" decide "$@" 2>/dev/null; }
 assert "N=0 never samples" "$([ "$(d rid-a 0)" = skipped ] && [ "$(d rid-b 0)" = skipped ] && echo 0 || echo 1)"
 assert "N=1 samples every run" "$([ "$(d rid-a 1)" = sampled ] && [ "$(d rid-b 1)" = sampled ] && echo 0 || echo 1)"
@@ -130,7 +130,7 @@ done
 assert "'|| true' in a plain source file is not flagged" "$([ -z "$(ce)" ] && echo 0 || echo 1)"
 assert "an unknown base ref exits 64" "$(cd "$R" && bash "$CE" nope >/dev/null 2>&1; [ $? -eq 64 ] && echo 0 || echo 1)"
 mv -f "$WT" "${WT}.done"
-unset DWARVES_KIT_LOG_DIR
+unset DEVKIT_LOG_DIR
 echo ""
 echo "=== $PASS/$((PASS+FAIL)) passed, $FAIL failed ==="
 [ "$FAIL" -eq 0 ]

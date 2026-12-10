@@ -18,7 +18,7 @@
 #                                                 (to one repo, or a per-repo summary of all)
 # Options:
 #   --name LABEL   the sweep's label, as in its `LABEL: start` log lines (default board-sweep)
-#   --log FILE     the sweep's log (default ~/Library/Logs/dwarves-kit/<LABEL>.log)
+#   --log FILE     the sweep's log (default ~/Library/Logs/devkit/<LABEL>.log)
 #
 # A hand-run `board sync --dry-run` over ssh can die on a spoke's local
 # permission (an Apple Automation prompt, say), and that exit 1 is not
@@ -47,7 +47,7 @@ while [ $# -gt 0 ]; do case "$1" in
   *) echo "unknown flag: $1" >&2; exit 2;;
 esac; done
 
-[ -n "$LOG" ] || LOG="$HOME/Library/Logs/dwarves-kit/$NAME.log"
+[ -n "$LOG" ] || LOG="$HOME/Library/Logs/devkit/$NAME.log"
 
 # ---- --last-tick: read-only, never sweeps -----------------------------------
 last_tick_mode() {

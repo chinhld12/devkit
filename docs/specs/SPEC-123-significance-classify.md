@@ -143,7 +143,7 @@ itself fails loudly off a work branch); a missing/unwritable `$RUNS_DIR` degrade
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 bash tests/test-significance-classify.sh   # all AC green, incl. every negative control
 bash tests/test-meta.sh                    # no regression in the corpus-wide suite
 ```

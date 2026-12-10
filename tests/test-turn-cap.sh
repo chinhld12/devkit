@@ -28,7 +28,7 @@ fail() { echo "FAIL $*"; fails=$((fails + 1)); }
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 trap 'rm -rf "$TMP"' EXIT
-export DWARVES_KIT_LOG_DIR="$TMP/kitlogs"
+export DEVKIT_LOG_DIR="$TMP/kitlogs"
 
 # --- fixture: one auto sub-goal; the run ends "all checked; done" on flip ---
 mk_megagoal() {
@@ -112,7 +112,7 @@ grep -q '^- \[x\] SG-01' "$D1/ROADMAP.md" && pass "SG-01 box flipped by the succ
 LOGD="$TMP/tok-logs"; mkdir -p "$LOGD"
 D1B="$TMP/mg1b"; mk_megagoal "$D1B"
 export MOCK_ROADMAP="$D1B/ROADMAP.md" MOCK_COUNT="$TMP/count1b" MOCK_PDIR="$TMP/pdir1b" MOCK_ARGS="$TMP/args1b.log" MOCK_DONE_AT=2
-TIER4_CLOSE=0 TURN_CAP=3 DWARVES_KIT_LOG_DIR="$LOGD" CLAUDE_CMD="$TMP/claude-mock" bash "$ORCH" run "$D1B" >/dev/null 2>&1 < /dev/null
+TIER4_CLOSE=0 TURN_CAP=3 DEVKIT_LOG_DIR="$LOGD" CLAUDE_CMD="$TMP/claude-mock" bash "$ORCH" run "$D1B" >/dev/null 2>&1 < /dev/null
 TL="$LOGD/runs/turncap-fixture.log"
 { [ -f "$TL" ] && [ "$(grep -c '| TOKENS |' "$TL")" = 2 ]; } \
   && pass "both segments recorded TOKENS (capped segment + final)" \

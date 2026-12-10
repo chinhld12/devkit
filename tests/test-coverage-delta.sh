@@ -102,12 +102,12 @@ D="$WORK/t10"; make_repo "$D"
 echo "changed() { :; }" >> "$D/lib/thing.sh"; git -C "$D" add -A
 LEDGER_ROOT="$WORK/ledger"; mkdir -p "$LEDGER_ROOT"
 # point the kit log dir at a throwaway path so we can read what the gate wrote.
-export DWARVES_KIT_LOG_DIR="$LEDGER_ROOT"
+export DEVKIT_LOG_DIR="$LEDGER_ROOT"
 bash "$GATE" check "$D" "$(base "$D")" --rid cd-test-run >/dev/null 2>&1
 LINE="$(grep -rh 'coverage-delta' "$LEDGER_ROOT" 2>/dev/null | head -1)"
 if { trap '' PIPE; printf '%s' "$LINE" 2>/dev/null || :; } | grep -qE '\| GATE \| coverage-delta \| ran \|'; then pass "T10 ledger has a GATE|coverage-delta|ran line"; else fail "T10 no coverage-delta GATE line found (got: '$LINE')"; fi
 if { trap '' PIPE; printf '%s' "$LINE" 2>/dev/null || :; } | grep -qE 'src=[0-9]+ test=[0-9]+'; then pass "T10 ledger line carries src=/test= counts"; else fail "T10 line missing src=/test=: '$LINE'"; fi
-unset DWARVES_KIT_LOG_DIR
+unset DEVKIT_LOG_DIR
 
 echo "---"
 [ "$fails" -eq 0 ] && { echo "ALL PASS"; exit 0; } || { echo "FAILS: $fails"; exit 1; }

@@ -5,7 +5,7 @@ status      = "pilot"
 entry       = "bin/session-recall"
 created     = 2026-06-29
 
-# Moved into dwarves-kit (kit-foldin SG-03, 2026-07-05) from ops-toolkit's
+# Moved into devkit (kit-foldin SG-03, 2026-07-05) from ops-toolkit's
 # tools/session-recall/, renamed session-recall -> session-recall per the kit naming
 # rule (drop the host-agent prefix). Keeps bin/session-recall and session_recall.py
 # unchanged (surgical, avoids test churn -- same call SG-04 made for

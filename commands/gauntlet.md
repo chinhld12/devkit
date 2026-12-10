@@ -63,7 +63,7 @@ repo without fixtures.
 | Probe model | the synthetic probe | Sonnet, DELIBERATELY not frontier: a smarter model succeeds despite a bad artifact and destroys the signal |
 | Probe credentials | the ONLY secret the clean room gets | one spend-capped model API key; never CF / 1P / GitHub credentials |
 | Round cap | hard stop | 3 |
-| Runner host | where rounds physically run | `kit.toml` `[gauntlet] runner_host`: "local", or an ssh alias (an always-on host suits long campaigns and the resume scenario); `run-remote.sh` ships committed state, runs there, pulls the record back. The probe key resolves ON the runner host from `gauntlet.probe_key_ref`, never traveling over ssh. The shipped default is empty; the operator sets it in `~/.config/devkit/kit.toml` (or the old `~/.config/dwarves-kit/kit.toml` while only that one exists), and a remote run with no ref exits 65 before any ssh. One shared pair for every preset; the key shape is frozen (root-only-readable) |
+| Runner host | where rounds physically run | `kit.toml` `[gauntlet] runner_host`: "local", or an ssh alias (an always-on host suits long campaigns and the resume scenario); `run-remote.sh` ships committed state, runs there, pulls the record back. The probe key resolves ON the runner host from `gauntlet.probe_key_ref`, never traveling over ssh. The shipped default is empty; the operator sets it in `~/.config/devkit/kit.toml`, and a remote run with no ref exits 65 before any ssh. One shared pair for every preset; the key shape is frozen (root-only-readable) |
 
 ## Presets
 
@@ -210,7 +210,7 @@ change (same rule as the debug loop's evidence ledger). Failed rounds persist th
 logs too, and rule 8's scrub applies to them before any commit.
 
 **Large artifacts stay out of git.** Raw `transcript.jsonl` streams, `fixture-repo.tar.gz`
-and any file over 200 KB go into a release asset on `@chinhld12/devkit`
+and any file over 200 KB go into a release asset on `chinhld12/devkit`
 (`gauntlet-corpus-<YYYY-MM>`, created with `--latest=false`), never the tree; `.gitignore`
 blocks them under `docs/verification/gauntlet/`. `docs/verification/gauntlet/CORPUS.md` records
 each release tag, asset name, sha256, fetch and unpack steps, and a per-file table: update it

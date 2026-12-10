@@ -5,13 +5,13 @@ portable across hosts. A missing source is skipped (empty table), never fatal.
 There is no derivable db path: `stats` materializes in-memory per invocation
 and persists nothing, so no `*_DB` cache knob exists.
 
-**Adapter-default split (SPEC/goal 05K, the ops-toolkit -> dwarves-kit move).** Two
+**Adapter-default split (SPEC/goal 05K, the ops-toolkit -> devkit move).** Two
 different flavors of default live in this file, and they now behave differently:
 
-- **Kit-internal sources** (`DWARVES_KIT_LIB`, `STATS_GIT_REPO_DIR`,
+- **Kit-internal sources** (`DEVKIT_LIB`, `STATS_GIT_REPO_DIR`,
   `STATS_MEMORY_REPO_DIR`): these describe "wherever this tool's own repo is".
   Before the move that repo was ops-toolkit (hardcoded); now that the tool lives
-  INSIDE dwarves-kit, the default is computed at runtime via `_kit_repo_root()`
+  INSIDE devkit, the default is computed at runtime via `_kit_repo_root()`
   instead of a hardcoded personal path -- a simplification (same-repo-relative), not
   new machinery, and it never goes stale again on a future move.
 - **ops-toolkit-specific sources** (`STATS_TIDE_DB`, `STATS_TGCLEANUP_DIR`,
@@ -19,7 +19,7 @@ different flavors of default live in this file, and they now behave differently:
   ops-toolkit tools, not kit-generic ones. These now have NO hardcoded fallback --
   an unset env var means "not configured", handled by the existing skip-safe
   contract (an absent/None source returns an empty table, never an exception).
-  `DWARVES_KIT_LOG_DIR` stays unchanged: it was already host-generic (XDG state,
+  `DEVKIT_LOG_DIR` stays unchanged: it was already host-generic (XDG state,
   see `lib/kit-log-dir.sh`), never ops-toolkit- or repo-specific, so the move does
   not affect it. `STATS_SESSIONS_DIR`/`STATS_SECRET_GUARD_LOG`/
   `STATS_MEMORY_PROJECTS_ROOT` are likewise host-generic (Claude Code's own
@@ -47,7 +47,7 @@ def _env_path_optional(name: str) -> Path | None:
 
 
 def _kit_repo_root() -> Path:
-    """This tool's own repo root, now that it lives inside dwarves-kit (05K move). The
+    """This tool's own repo root, now that it lives inside devkit (05K move). The
     primary lookup mirrors `lib/weekend-batch.sh`'s `_repo_root()` shell convention:
     `git rev-parse --show-toplevel` (correct under a worktree checkout too). The
     fallback deliberately does NOT mirror the shell version (which falls back to
@@ -72,12 +72,12 @@ def _kit_repo_root() -> Path:
 
 
 def kit_lib_dir() -> Path:
-    """dwarves-kit lib dir (holds lane-telemetry.sh, the mandated kit reader).
+    """devkit lib dir (holds lane-telemetry.sh, the mandated kit reader).
     Kit-internal (05K): now that this tool lives INSIDE the kit, the default is this
     repo's OWN `lib/` (via `_kit_repo_root()`), not a separately-installed
-    `~/.claude/dwarves-kit/lib` copy that could drift from the code actually running
+    `~/.claude/devkit/lib` copy that could drift from the code actually running
     this CLI."""
-    return _env_path("DWARVES_KIT_LIB", str(_kit_repo_root() / "lib"))
+    return _env_path("DEVKIT_LIB", str(_kit_repo_root() / "lib"))
 
 
 def kit_log_dir() -> Path:
@@ -118,7 +118,7 @@ def kit_log_dir() -> Path:
             )
         return Path(ledger_dir).expanduser()
     xdg = os.environ.get("XDG_STATE_HOME", "~/.local/state")
-    return _env_path("DWARVES_KIT_LOG_DIR", f"{xdg}/dwarves-kit/logs")
+    return _env_path("DEVKIT_LOG_DIR", f"{xdg}/devkit/logs")
 
 
 def home_repo() -> str:
@@ -175,7 +175,7 @@ def secret_guard_log_path() -> Path:
 
 def git_repo_dir() -> Path:
     """The repo whose commit history `git_fixes` reads. Kit-internal (05K):
-    defaults to this tool's OWN repo root (`_kit_repo_root()`, now dwarves-kit) rather
+    defaults to this tool's OWN repo root (`_kit_repo_root()`, now devkit) rather
     than a hardcoded ops-toolkit path; override per-invocation to run
     `defect-correlation` against a different repo's history (e.g.
     `STATS_GIT_REPO_DIR=~/workspace/<owner>/ops-toolkit`). v1 is
@@ -203,7 +203,7 @@ def rejected_findings_repos() -> list[Path]:
     one-knob-per-adapter convention instead.
 
     ops-toolkit-specific (05K): the pre-move default named two specific repos
-    (ops-toolkit + dwarves-kit) by hardcoded personal path. No default post-move --
+    (ops-toolkit + devkit) by hardcoded personal path. No default post-move --
     an unset env var yields an empty list (zero repos scanned, the same honest-empty
     contract `read_rejected_findings` already applies to any repo with no ledger
     file); pass an explicit comma-separated list to opt in."""
@@ -222,7 +222,7 @@ def memory_projects_root() -> Path:
 
 def exclude_rids() -> list[str]:
     """Glob patterns of run ids the ceremony lens never counts. Test suites that forget
-    `DWARVES_KIT_LOG_DIR` leave fixture ledgers (`sg-*`, `tier4-fixture*`, `turncap-fixture*`)
+    `DEVKIT_LOG_DIR` leave fixture ledgers (`sg-*`, `tier4-fixture*`, `turncap-fixture*`)
     in the real ledger root; the lens hides them at read time and prints what it hid.
     Comma-separated env `STATS_EXCLUDE_RIDS` replaces the default list."""
     raw = os.environ.get("STATS_EXCLUDE_RIDS", "sg-*,tier4-fixture*,turncap-fixture*")

@@ -15,8 +15,8 @@ unset $(git rev-parse --local-env-vars)
 APS_HOME="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; HOME="$APS_HOME"; export HOME
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 KIT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-export DWARVES_KIT_LOG_DIR="$APS_HOME/logs"
-unset CLAUDE_PLUGIN_ROOT KIT_LEDGER_DIR DWARVES_KIT_DEBUG
+export DEVKIT_LOG_DIR="$APS_HOME/logs"
+unset CLAUDE_PLUGIN_ROOT KIT_LEDGER_DIR DEVKIT_DEBUG
 
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); echo "PASS $1"; }

@@ -163,14 +163,14 @@ if [ "$APPLY" -eq 0 ]; then
   cat "$rendered"
   echo "---"
   echo "dry-run: would then run:"
-  echo "  mkdir -p \"$HOME/Library/LaunchAgents\" \"$HOME/Library/Logs/dwarves-kit\""
+  echo "  mkdir -p \"$HOME/Library/LaunchAgents\" \"$HOME/Library/Logs/devkit\""
   echo "  launchctl bootout \"gui/\$(id -u)/$label\" 2>/dev/null || true"
   echo "  launchctl bootstrap \"gui/\$(id -u)\" \"$plist\""
   echo "re-run with --apply on the target host to actually install."
   exit 0
 fi
 
-mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs/dwarves-kit"
+mkdir -p "$HOME/Library/LaunchAgents" "$HOME/Library/Logs/devkit"
 cp "$rendered" "$plist"
 launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$plist"

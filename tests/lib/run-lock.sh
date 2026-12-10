@@ -11,7 +11,7 @@
 #
 # Env: KIT_TEST_LOCK=0         off (CI also turns it off)
 #      KIT_TEST_LOCK_HELD      set by the holder; nested runners skip locking
-#      KIT_TEST_LOCK_DIR       lock path (default /tmp/dwarves-kit-test-lock.<uid>)
+#      KIT_TEST_LOCK_DIR       lock path (default /tmp/devkit-test-lock.<uid>)
 #      KIT_TEST_LOCK_WAIT=<s>  give up after this long and run anyway (default 1800)
 #      KIT_TEST_LOCK_POLL=<s>  poll interval (default 2)
 # bash 3.2 compatible: mkdir is the atomic primitive, macOS has no flock.
@@ -30,7 +30,7 @@ run_lock_exec() { # run_lock_exec <script> [args...]; returns 0 to run inline, e
   local script="$1"; shift
   local max="${KIT_TEST_LOCK_WAIT:-1800}" poll="${KIT_TEST_LOCK_POLL:-2}"
   local waited=0 next_note=0 pid
-  _RL_DIR="${KIT_TEST_LOCK_DIR:-/tmp/dwarves-kit-test-lock.$(id -u)}"
+  _RL_DIR="${KIT_TEST_LOCK_DIR:-/tmp/devkit-test-lock.$(id -u)}"
   while ! mkdir "$_RL_DIR" 2>/dev/null; do
     pid="$(_rl_info 1)"
     # ponytail: a pid recycled by an unrelated process reads as alive, and the mv takeover

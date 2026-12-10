@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-clean-room.sh -- a stranger can install the kit and use it with none of the maintainer's setup.
 #
-# One end-to-end run in a sandbox: a fresh HOME (no ~/.config/dwarves-kit, no ~/.claude), a PATH
+# One end-to-end run in a sandbox: a fresh HOME (no ~/.config/devkit, no ~/.claude), a PATH
 # of system tools plus bash, jq and git (no op, no direnv, no gh login), and a fresh git repo as
 # the project. Every kit command runs under `env -i`, so nothing leaks in from the host shell.
 #
@@ -80,9 +80,9 @@ run() { OUT="$(cd "$REPO" && cr "$@" 2>&1)"; RC=$?; printf '%s\n' "$OUT" >> "$OU
 # Dirs a clean-room run may write into. Under the fake HOME that is only what the install owns
 # (~/.claude, the ~/.local/bin shims) and the kit's data dirs (XDG state, XDG cache and the
 # operator config dir, as lib/config/data-path.sh resolves them). A kit feature that writes
-# anywhere else in HOME, or a stranger's legacy ~/.claude/dwarves-kit/state, fails the run.
-ALLOWED_WRITE_DIRS=("$HOME_DIR/.claude" "$HOME_DIR/.local/bin" "$HOME_DIR/.local/state/dwarves-kit"
-                    "$HOME_DIR/.cache/dwarves-kit" "$HOME_DIR/.config/dwarves-kit" "$HOME_DIR/.agents/skills"
+# anywhere else in HOME, or a stranger's legacy ~/.claude/devkit/state, fails the run.
+ALLOWED_WRITE_DIRS=("$HOME_DIR/.claude" "$HOME_DIR/.local/bin" "$HOME_DIR/.local/state/devkit"
+                    "$HOME_DIR/.cache/devkit" "$HOME_DIR/.config/devkit" "$HOME_DIR/.agents/skills"
                     "$REPO" "$REMOTE" "$TMP_DIR" "$BIN_DIR")
 # The harness's own bookkeeping files in the sandbox root.
 HARNESS_PATHS=("$OUT_LOG" "$MARKER")
@@ -91,8 +91,8 @@ HARNESS_PATHS=("$OUT_LOG" "$MARKER")
 real_home_canaries() {
   [ -n "$REAL_HOME" ] && [ "$REAL_HOME" != "/" ] || return 0
   local d
-  for d in "$REAL_HOME/.config/dwarves-kit" "$REAL_HOME/.local/state/dwarves-kit" \
-           "$REAL_HOME/.local/bin" "$REAL_HOME/.claude/dwarves-kit/logs" \
+  for d in "$REAL_HOME/.config/devkit" "$REAL_HOME/.local/state/devkit" \
+           "$REAL_HOME/.local/bin" "$REAL_HOME/.claude/devkit/logs" \
            "$REAL_HOME/.claude/commands" "$REAL_HOME/.claude/agents" \
            "$REAL_HOME/.claude/skills" "$REAL_HOME/.claude/output-styles"; do
     [ -e "$d" ] && printf '%s\n' "$d"
@@ -104,7 +104,7 @@ real_home_canaries() {
 real_home_install_dirs() {
   local d
   while IFS= read -r d; do
-    case "$d" in */.local/state/*|*/dwarves-kit/logs) ;; *) printf '%s\n' "$d" ;; esac
+    case "$d" in */.local/state/*|*/devkit/logs) ;; *) printf '%s\n' "$d" ;; esac
   done < <(real_home_canaries)
 }
 
@@ -194,7 +194,7 @@ fi
 
 # --- preconditions: the room is really clean ---------------------------------------------------
 echo "== preconditions =="
-eq "no ~/.config/devkit or dwarves-kit in the fake HOME" "$({ [ -e "$HOME_DIR/.config/devkit" ] || [ -e "$HOME_DIR/.config/dwarves-kit" ]; } && echo present || echo absent)" "absent"
+eq "no ~/.config/devkit in the fake HOME" "$([ -e "$HOME_DIR/.config/devkit" ] && echo present || echo absent)" "absent"
 eq "no ~/.claude in the fake HOME" "$([ -e "$HOME_DIR/.claude" ] && echo present || echo absent)" "absent"
 eq "op is not on the clean PATH" "$(cr sh -c 'command -v op' 2>/dev/null)" ""
 eq "direnv is not on the clean PATH" "$(cr sh -c 'command -v direnv' 2>/dev/null)" ""
@@ -222,7 +222,7 @@ cr git -C "$REPO" add -A && cr git -C "$REPO" commit -qm "chore: init"
 run bash "$KIT_DIR/install.sh"
 eq "install.sh exits 0" "$RC" "0"
 has "install announces the kit location" "$OUT" "devkit installer"
-KIT="$HOME_DIR/.claude/dwarves-kit"
+KIT="$HOME_DIR/.claude/devkit"
 chk "installed engine has bin/config" "$([ -x "$KIT/bin/config" ] || [ -f "$KIT/bin/config" ]; echo $?)"
 chk "installed engine has hooks/ship-gate.sh" "$([ -f "$KIT/hooks/ship-gate.sh" ]; echo $?)"
 chk "installed kit.toml written" "$([ -f "$KIT/kit.toml" ]; echo $?)"
@@ -230,9 +230,9 @@ chk "settings.json registers hooks" "$(jq -e '.hooks | length > 0' "$HOME_DIR/.c
 eq "settings.json hook commands point at the fake HOME copy, never at the checkout" \
   "$(jq -r '[.hooks[][].hooks[].command] | .[]' "$HOME_DIR/.claude/settings.json" | grep -cF -- "$KIT_DIR/")" "0"
 # The commands carry a literal $HOME, so they resolve to the fake HOME at run time.
-eq "settings.json hook commands all run the copy under \$HOME/.claude/dwarves-kit/hooks" \
+eq "settings.json hook commands all run the copy under \$HOME/.claude/devkit/hooks" \
   "$(jq -r '[.hooks[][].hooks[].command] | .[]' "$HOME_DIR/.claude/settings.json" | grep -c 'hooks/')" \
-  "$(jq -r '[.hooks[][].hooks[].command] | .[]' "$HOME_DIR/.claude/settings.json" | grep -cF -- '$HOME/.claude/dwarves-kit/hooks/')"
+  "$(jq -r '[.hooks[][].hooks[].command] | .[]' "$HOME_DIR/.claude/settings.json" | grep -cF -- '$HOME/.claude/devkit/hooks/')"
 run bash "$KIT/lib/onboard-detect.sh" explain
 eq "onboard-detect exits 0" "$RC" "0"
 has "onboard-detect reports the bash install" "$OUT" "bash"
@@ -323,19 +323,19 @@ eq "config list exits 0" "$RC" "0"
 # --- runtime data lands in the data dirs, never in the old ~/.claude paths ------------------------
 echo "== a stranger's runtime data: XDG dirs only =="
 run bash "$KIT/bin/config" data path state harvest
-eq "state resolves under the fake HOME's XDG state dir" "$OUT" "$HOME_DIR/.local/state/dwarves-kit/harvest"
+eq "state resolves under the fake HOME's XDG state dir" "$OUT" "$HOME_DIR/.local/state/devkit/harvest"
 run bash "$KIT/bin/config" data path cache context-hints
-eq "cache resolves under the fake HOME's XDG cache dir" "$OUT" "$HOME_DIR/.cache/dwarves-kit/context-hints"
+eq "cache resolves under the fake HOME's XDG cache dir" "$OUT" "$HOME_DIR/.cache/devkit/context-hints"
 run bash "$KIT/bin/config" data
 lacks "config data shows no legacy path for a stranger" "$OUT" " legacy "
 printf '%s' '{"prompt":"hello","session_id":"cr-ctx"}' | cr bash "$KIT/hooks/context-hints.sh" >/dev/null 2>&1
-eq "a hook writes its state under the XDG cache dir" "$([ -f "$HOME_DIR/.cache/dwarves-kit/context-hints/cr-ctx.json" ] && echo yes || echo no)" "yes"
-eq "...and nothing appears under the old ~/.claude/dwarves-kit/state" "$([ -e "$HOME_DIR/.claude/dwarves-kit/state" ] && echo present || echo absent)" "absent"
+eq "a hook writes its state under the XDG cache dir" "$([ -f "$HOME_DIR/.cache/devkit/context-hints/cr-ctx.json" ] && echo yes || echo no)" "yes"
+eq "...and nothing appears under the old ~/.claude/devkit/state" "$([ -e "$HOME_DIR/.claude/devkit/state" ] && echo present || echo absent)" "absent"
 
 # --- the sandbox rules --------------------------------------------------------------------------
 echo "== writes stay in the sandbox; nothing names the host =="
 assert_writes_land_only_in "after the full run" "$SANDBOX" "$SNAP_BEFORE" "${ALLOWED_WRITE_DIRS[@]}" "${HARNESS_PATHS[@]}"
-eq "no operator config appeared in the fake HOME" "$({ [ -e "$HOME_DIR/.config/devkit" ] || [ -e "$HOME_DIR/.config/dwarves-kit" ]; } && echo present || echo absent)" "absent"
+eq "no operator config appeared in the fake HOME" "$({ [ -e "$HOME_DIR/.config/devkit" ] || [ -e "$HOME_DIR/.config/devkit" ]; } && echo present || echo absent)" "absent"
 
 # The whole shipped kit.toml is scanned, comments included: every install copies it to a stranger.
 assert_no_host_leak "generated files" \

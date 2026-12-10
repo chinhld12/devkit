@@ -52,7 +52,7 @@ by construction; one line per call; values sanitized.*
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 # 1. gate-ledger tokens subcommand writes a TOKENS line; check() ignores it (not a gate):
 bash tests/test-ledger-durability.sh   # + the SPEC-110 tokens block (write + check-ignores-it NC)
 # 2. handoff_gen sum-usage sums the seed transcript's usage:

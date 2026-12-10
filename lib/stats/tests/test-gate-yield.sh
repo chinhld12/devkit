@@ -27,7 +27,7 @@ hasnt(){ case "$3" in *"$2"*) bad "$1 (unexpected: $2)";; *) ok "$1";; esac; }
 
 # ---- env: kit source points at the COMMITTED fixture; everything else is empty/absent ------
 FIX="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-export DWARVES_KIT_LOG_DIR="$ROOT/tests/fixtures/kit-gates"
+export DEVKIT_LOG_DIR="$ROOT/tests/fixtures/kit-gates"
 export STATS_TIDE_DB="$FIX/state.sqlite"          # absent -> skip-safe empty table
 export STATS_TGCLEANUP_DIR="$FIX/tg"              # empty -> skip-safe
 export STATS_LEARNED_MD="$FIX/learned.md"         # absent -> skip-safe
@@ -41,7 +41,7 @@ mkdir -p "$STATS_TGCLEANUP_DIR"
 
 R() { uv run stats "$@" 2>&1; }
 
-FIXTURE_BEFORE="$(find "$DWARVES_KIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
+FIXTURE_BEFORE="$(find "$DEVKIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
 
 echo "== G-rebuild: kit_gates materializes, one row per GATE line across the fixture set =="
 OUT="$(R rebuild)"
@@ -127,7 +127,7 @@ REJ="$FIX/rej-logs"; mkdir -p "$REJ/runs"
   echo "2026-10-01T00:00:02Z | GATE | validate | ran | second pass"
   echo "2026-10-01T00:00:03Z | GATE | docs | ran | written"
 } > "$REJ/runs/rej-one.log"
-REJYIELD="$(DWARVES_KIT_LOG_DIR="$REJ" STATS_DB_REMOVED="$FIX/rej.duckdb" bash -c 'uv run stats rebuild >/dev/null 2>&1; uv run stats gate-yield --json 2>&1')"
+REJYIELD="$(DEVKIT_LOG_DIR="$REJ" STATS_DB_REMOVED="$FIX/rej.duckdb" bash -c 'uv run stats rebuild >/dev/null 2>&1; uv run stats gate-yield --json 2>&1')"
 REJ_VAL="$(printf '%s' "$REJYIELD" | python3 -c '
 import json, sys
 for r in json.load(sys.stdin):
@@ -228,7 +228,7 @@ AFTER="$(R show kit_gates --json)"
 if [ "$BEFORE" = "$AFTER" ] && [ -n "$BEFORE" ]; then ok "G-remat identical output"; else bad "G-remat output differs after delete+rebuild"; fi
 
 echo "== G-nc: read-only negative control (fixture files are never mutated) =="
-FIXTURE_AFTER="$(find "$DWARVES_KIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
+FIXTURE_AFTER="$(find "$DEVKIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
 if [ "$FIXTURE_BEFORE" = "$FIXTURE_AFTER" ]; then ok "G-nc fixture ledger files byte-identical after rebuild+queries"; else bad "G-nc a fixture file changed"; fi
 
 echo ""

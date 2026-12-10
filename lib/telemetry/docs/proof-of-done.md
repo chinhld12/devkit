@@ -10,10 +10,10 @@ Written to close a gap the module's own records named: `telemetry` shipped the r
 
 | # | Criterion | Source |
 |---|---|---|
-| A1 | `KIT_LEDGER_DIR` wins over the `DWARVES_KIT_LOG_DIR` alias AND over `kit.toml [ledger].location` | SPEC-182 D2 |
-| A2 | With `KIT_LEDGER_DIR` unset, the `DWARVES_KIT_LOG_DIR` alias still resolves (back-compat: the live corpus and every pre-SPEC-182 test pin ride this) | SPEC-182 D2 |
+| A1 | `KIT_LEDGER_DIR` wins over the `DEVKIT_LOG_DIR` alias AND over `kit.toml [ledger].location` | SPEC-182 D2 |
+| A2 | With `KIT_LEDGER_DIR` unset, the `DEVKIT_LOG_DIR` alias still resolves (back-compat: the live corpus and every pre-SPEC-182 test pin ride this) | SPEC-182 D2 |
 | A3 | With neither env var set, `kit.toml [ledger].location` decides: `isolated` -> `$PWD/.kit/logs`, an explicit path -> that path | `docs/verification/wire-ledger.md` |
-| A4 | The bare default is `${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/logs`, and it is never inside `~/.claude` (the reinstall blast zone that wiped the corpus on 2026-07-01) | SPEC-097 AC1 |
+| A4 | The bare default is `${XDG_STATE_HOME:-$HOME/.local/state}/devkit/logs`, and it is never inside `~/.claude` (the reinstall blast zone that wiped the corpus on 2026-07-01) | SPEC-097 AC1 |
 | A5 | A set-but-EMPTY `KIT_LEDGER_DIR` FAILS LOUD (nonzero, diagnostic on stderr, no path on stdout) instead of silently resolving a relative root | NEGATIVE CONTROL / SPEC-182 D2 |
 | A6 | Migration REFUSES to copy through a symlinked legacy dir (no arbitrary-file exfiltration into the corpus `/kit:retro` reads), and still sentinels so a hostile link is not re-scanned | NEGATIVE CONTROL / SPEC-097 SEC2 |
 | A7 | The consumers actually resolve through the resolver: `lane-telemetry report` reads the root it returns, and aggregates a seeded lane misroute | SPEC-061 |
@@ -48,9 +48,9 @@ Run on a clean clone of `master` (`8475ace`) with only this branch's changes app
 
 ```
 $ bash lib/telemetry/tests/smoke.sh
-== precedence: KIT_LEDGER_DIR > DWARVES_KIT_LOG_DIR > kit.toml [ledger].location > XDG ==
+== precedence: KIT_LEDGER_DIR > DEVKIT_LOG_DIR > kit.toml [ledger].location > XDG ==
   ok: P1 KIT_LEDGER_DIR wins over the alias and the toml
-  ok: P2 DWARVES_KIT_LOG_DIR (alias) wins over the toml when KIT_LEDGER_DIR is unset
+  ok: P2 DEVKIT_LOG_DIR (alias) wins over the toml when KIT_LEDGER_DIR is unset
   ok: P3a kit.toml [ledger].location = <explicit path>
   ok: P3b kit.toml location = isolated -> $PWD/.kit/logs
   ok: P4a location = shared -> XDG state default
@@ -111,7 +111,7 @@ The write plane and the read plane disagree about the root whenever `[ledger].lo
 kit.toml: [ledger].location = /var/folders/.../tmp.L1Rmg8vmsm/explicit
 
 shell write plane : /var/folders/.../tmp.L1Rmg8vmsm/explicit
-python read plane : /var/folders/.../tmp.L1Rmg8vmsm/xdg/dwarves-kit/logs
+python read plane : /var/folders/.../tmp.L1Rmg8vmsm/xdg/devkit/logs
 Exit: 0
 ```
 
@@ -120,7 +120,7 @@ Latent, not currently firing: the shipped `kit.toml` default is `location = "sha
 ## Reproduce
 
 ```bash
-cd <dwarves-kit>
+cd <devkit>
 bash lib/telemetry/tests/smoke.sh              # 17 assertions: precedence, empty-root fatal, symlink refusal
 env KIT_LEDGER_DIR= bash lib/queue/queue.sh --help   # NEGATIVE CONTROL: must refuse, exit 1
 bash tests/test-lane-telemetry.sh              # 25/25

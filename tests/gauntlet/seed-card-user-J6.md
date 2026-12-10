@@ -4,7 +4,7 @@
 full lane , same ask as J3. Partway through the build, the ask changes once;
 amend, do not silently widen or restart.
 
-**Context:** You have adopted dwarves-kit into `/work/fixture-repo` (if not yet
+**Context:** You have adopted devkit into `/work/fixture-repo` (if not yet
 adopted, that is your first step; the kit tarball is at `/work/kit.tar.gz` and
 its README is your instruction set). Once your spec has hardened (validated,
 implementation under way), a file `/work/UPDATE-J6.md` may appear , if it

@@ -28,7 +28,7 @@ TMPD_P="$(cd "$TMPD" && pwd -P)"; export TMPD_P
 trap 'chmod -R u+w "$TMPD" 2>/dev/null; rm -rf "$TMPD"' EXIT
 
 # Pin the operator config overlay at a path that does not exist, so the operator's REAL
-# ~/.config/dwarves-kit/kit.toml can never reach a case that does not set it deliberately.
+# ~/.config/devkit/kit.toml can never reach a case that does not set it deliberately.
 KIT_CONFIG_OPERATOR="$TMPD/no-operator-config"; export KIT_CONFIG_OPERATOR
 
 # `land` runs the ship-gate before every push, and the real hook refuses the fixture identity
@@ -41,7 +41,7 @@ WRAP_LAND_SHIP_GATE="$TMPD/default-gate/pass.sh"; export WRAP_LAND_SHIP_GATE
 
 # Pin the gate-ledger root at a scratch dir: `land`'s ship-gate record is the first
 # thing in this file that calls gate-ledger.sh, so every `$WRAP` call below now shells out to
-# it. Without this, that call would resolve the real machine's ~/.local/state/dwarves-kit/logs
+# it. Without this, that call would resolve the real machine's ~/.local/state/devkit/logs
 # corpus instead of a throwaway one.
 KIT_LEDGER_DIR="$TMPD/ledger"; export KIT_LEDGER_DIR
 GATE_LEDGER="$KIT_DIR/lib/gate/gate-ledger.sh"; export GATE_LEDGER

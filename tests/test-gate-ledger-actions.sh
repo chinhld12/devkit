@@ -15,7 +15,7 @@ eq() { if [ "$2" = "$3" ]; then pass "$1"; else fail "$1: got [$2] want [$3]"; f
 
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX") || exit 1
 trap 'rm -rf "$TMP"' EXIT
-gl() { env DWARVES_KIT_LOG_DIR="$TMP/logs" bash "$GL" "$@"; }
+gl() { env DEVKIT_LOG_DIR="$TMP/logs" bash "$GL" "$@"; }
 
 gl action r1 greenlight-retry sha=aaa111 n=1 >/dev/null
 gl action r1 greenlight-retry sha=aaa111 n=2 >/dev/null

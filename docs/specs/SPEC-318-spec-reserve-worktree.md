@@ -7,7 +7,7 @@ Type: bug
 
 ## Problem
 
-`lib/spec/spec-next.sh reserve` writes one ledger line per claim, `<iso> | RESERVE | num=NNN repo=<key>`. The key is `basename` of `git rev-parse --show-toplevel`. A git worktree at `<repo>/.claude/worktrees/<slug>` has its own toplevel, so its key is the slug. Three worktrees of dwarves-kit each read zero live reservations under their own key and all claimed SPEC-315 within three minutes (`spec-reservations.log`: `repo=negctl-hint`, `repo=prompt-lens-eval`, `repo=land-ship-record`, plus an earlier `repo=red-suites-on-master num=315`). The mutex worked. The key split one repo into four.
+`lib/spec/spec-next.sh reserve` writes one ledger line per claim, `<iso> | RESERVE | num=NNN repo=<key>`. The key is `basename` of `git rev-parse --show-toplevel`. A git worktree at `<repo>/.claude/worktrees/<slug>` has its own toplevel, so its key is the slug. Three worktrees of devkit each read zero live reservations under their own key and all claimed SPEC-315 within three minutes (`spec-reservations.log`: `repo=negctl-hint`, `repo=prompt-lens-eval`, `repo=land-ship-record`, plus an earlier `repo=red-suites-on-master num=315`). The mutex worked. The key split one repo into four.
 
 A second gap sits in `_scan_numbers()`. It lists `$ROOT/docs/specs` for the current checkout only. Branch names and commit subjects already come from the shared ref store, so every worktree sees them. An uncommitted spec file in a sibling worktree stays invisible.
 
@@ -70,7 +70,7 @@ Approaches considered:
 | Approach | Unique per repo | Same across worktrees | Why not / why |
 |---|---|---|---|
 | `basename` of the toplevel (current) | no | no | The bug. |
-| `basename` of the main checkout (dirname of the common dir) | no | yes | Two clones named `dwarves-kit` in different parents share a key. Shared liveness only over-reserves, but the realized-prune of repo A can drop repo B's live line when A's scan holds B's number, and B then hands that number out twice. |
+| `basename` of the main checkout (dirname of the common dir) | no | yes | Two clones named `devkit` in different parents share a key. Shared liveness only over-reserves, but the realized-prune of repo A can drop repo B's live line when A's scan holds B's number, and B then hands that number out twice. |
 | `origin` remote URL | yes for pushed repos | yes | A repo with no remote, or two clones of one remote on one machine, breaks it. Two clones of one remote would share a key and a counter while scanning different trees. |
 | Absolute common-dir path (chosen) | yes | yes | One `git rev-parse` call, no network, no config. The path is the identity git itself uses to tie worktrees together. |
 

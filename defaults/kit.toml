@@ -10,7 +10,7 @@
 # `install.sh` renders `~/.claude/devkit/kit.toml` (the live install copy)
 # FROM this file at install time, recomputing only the `[modules]` section from
 # the run's `--with` flags; every other section copies through verbatim. In a
-# kit-repo-local dev session (KIT_CONFIG_ROOT / DWARVES_KIT pointed at this
+# kit-repo-local dev session (KIT_CONFIG_ROOT / DEVKIT pointed at this
 # checkout), the resolver reads THIS file directly, no install step needed.
 #
 # READ MODEL (locked, ADR pending): a single resolver `lib/config/kit-config.sh`
@@ -315,7 +315,7 @@ notion_taskboard_pull_done_option = ""  # [impl] Status option never pulled; def
 # Scope of the exported fleet payload. Empty = PERSONAL (everything on this
 # host). Non-empty = TEAM: a hard allowlist of repos, filtered before any
 # metric, so a shared payload cannot leak other projects' numbers.
-repos = ""                      # [impl] comma list, e.g. "dwarves-kit,webapp"; CLI --repos overrides
+repos = ""                      # [impl] comma list, e.g. "devkit,webapp"; CLI --repos overrides
 push_url = ""                   # [impl] gateway base for `export --push` (FORGE_ADMIN_TOKEN in env)
 
 [session_report]                # `session-report` (lib/session/observe/bin/session-report); operator-only, root-only reads
@@ -385,7 +385,7 @@ registry = ""                   # [consumer] extra scan locations for `find --su
                                  #        crons|memory). Empty = built-in scan only (this repo + the
                                  #        kit + home dirs). Env override: PRECEDENT_REGISTRY. Default
                                  #        path when both are empty (inventory.py's own fallback):
-                                 #        ${XDG_CONFIG_HOME:-$HOME/.config}/devkit/inventory.txt (or the old dwarves-kit dir)
+                                 #        ${XDG_CONFIG_HOME:-$HOME/.config}/devkit/inventory.txt
 
 [intake]                        # `intake gate` decision stores (lib/intake/intake.sh)
 url_ledger = ""                 # [consumer] command that answers "have we consumed this URL",

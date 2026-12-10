@@ -28,7 +28,7 @@ fail() { echo "FAIL $*"; fails=$((fails + 1)); }
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 WPID=""
 trap '[ -n "$WPID" ] && kill "$WPID" 2>/dev/null; rm -rf "$TMP"' EXIT
-export DWARVES_KIT_LOG_DIR="$TMP/kitlogs"
+export DEVKIT_LOG_DIR="$TMP/kitlogs"
 
 # shellcheck source=../lib/queue/orchestrate.sh
 source "$ORCH"

@@ -14,8 +14,8 @@ CONFORM="$HERE/lib/conform.sh"
 # (post-SG-01 subsystem path). Fall back to an installed copy for an out-of-tree run.
 REPO_ROOT="$(cd "$HERE/../../.." && pwd)"
 GATE_LEDGER="$REPO_ROOT/lib/gate/gate-ledger.sh"
-[ -f "$GATE_LEDGER" ] || GATE_LEDGER="$HOME/.claude/dwarves-kit/lib/gate/gate-ledger.sh"
-[ -f "$GATE_LEDGER" ] || GATE_LEDGER="$HOME/.claude/dwarves-kit/lib/gate-ledger.sh"
+[ -f "$GATE_LEDGER" ] || GATE_LEDGER="$HOME/.claude/devkit/lib/gate/gate-ledger.sh"
+[ -f "$GATE_LEDGER" ] || GATE_LEDGER="$HOME/.claude/devkit/lib/gate-ledger.sh"
 DOCS="$(cd "$HERE/.." && pwd)/docs"
 
 pass=0
@@ -42,17 +42,17 @@ check() {
 echo "== Tier A: a real line copied from a live kit ledger =="
 # `|| true`: with pipefail a missing ledger dir (grep exits 2) or many logs (head closes the pipe, grep
 # dies of SIGPIPE) ended the suite before any assertion; no live line means the fixture fallback below.
-real_line="$(grep -m1 '| START |' "$HOME/.local/state/dwarves-kit/logs/runs"/*.log 2>/dev/null | head -1 | sed 's/^[^:]*\.log://' || true)"
+real_line="$(grep -m1 '| START |' "$HOME/.local/state/devkit/logs/runs"/*.log 2>/dev/null | head -1 | sed 's/^[^:]*\.log://' || true)"
 if [ -z "$real_line" ]; then
   echo "SKIP  no live kit run ledger found on this machine; falling back to a fixture line"
-  real_line="2026-07-02T18:52:48Z | START | lane=normal classified=normal type=spec-feature ctype=spec-feature repo=dwarves-kit"
+  real_line="2026-07-02T18:52:48Z | START | lane=normal classified=normal type=spec-feature ctype=spec-feature repo=devkit"
 fi
 check "real live kit line passes" PASS "$real_line"
 
 echo
 echo "== Tier A: the planned debt + token marker shapes (generated, never hand-typed) =="
 SCRATCH="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-export DWARVES_KIT_LOG_DIR="$SCRATCH"
+export DEVKIT_LOG_DIR="$SCRATCH"
 bash "$GATE_LEDGER" tokens sg01-nc-rid in=1200 out=340 cache_read=5000 cache_create=0 cost=0.42 >/dev/null
 bash "$GATE_LEDGER" debt sg01-nc-rid significance=high worthiness=high verdict=tap response=defer reason="weekend batch" >/dev/null
 tokens_line="$(grep '| TOKENS |' "$SCRATCH/runs/sg01-nc-rid.log")"

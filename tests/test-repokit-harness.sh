@@ -57,13 +57,13 @@ make_sandbox() {
 # Owners
 | Path | What | Owner | Sponsor |
 |---|---|---|---|
-| `scripts/check.sh` | check | @dwarvesf | |
-| `scripts/check-owners.sh` | owners | @dwarvesf | |
-| `scripts/secret-scan.sh` | secrets | @dwarvesf | |
-| `scripts/pr-shape.sh` | shape | @dwarvesf | |
-| `scripts/doctor.sh` | doctor | @dwarvesf | |
-| `.githooks/pre-commit` | pre-commit | @dwarvesf | |
-| `.githooks/pre-push` | pre-push | @dwarvesf | |
+| `scripts/check.sh` | check | @chinhld12 | |
+| `scripts/check-owners.sh` | owners | @chinhld12 | |
+| `scripts/secret-scan.sh` | secrets | @chinhld12 | |
+| `scripts/pr-shape.sh` | shape | @chinhld12 | |
+| `scripts/doctor.sh` | doctor | @chinhld12 | |
+| `.githooks/pre-commit` | pre-commit | @chinhld12 | |
+| `.githooks/pre-push` | pre-push | @chinhld12 | |
 EOF
         git -C "$dir/repo" add -A
         git -C "$dir/repo" commit -q -m "chore: initial harness"

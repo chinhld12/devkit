@@ -23,7 +23,7 @@ W="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 trap 'rm -rf "$W"' EXIT
 export KIT_LOAD_WARN=100000 TA_MARK="$W/mark"
 unset KIT_LEDGER_DIR
-export DWARVES_KIT_LOG_DIR="$W/logs"
+export DEVKIT_LOG_DIR="$W/logs"
 export KIT_SUITE_TIMES_FILE="$W/hist.tsv"
 
 # The binary under test runs from $W/tabin so its siblings (the history helper, the log-dir lib)
@@ -62,13 +62,13 @@ echo "== 1b. NEGATIVE CONTROL: drop the picked-path part of the key and the stal
 mkdir -p "$W/mbin"
 sed '/\$1 == t { print \$2 }/s|"\$TMP/pickers"|/dev/null|' "$TA" >"$W/mbin/test-affected"
 if cmp -s "$TA" "$W/mbin/test-affected"; then bad "the mutation changed nothing (the key line moved?)"; else ok "mutant built: picked paths no longer feed the key"; fi
-export DWARVES_KIT_LOG_DIR="$W/mlogs"
+export DEVKIT_LOG_DIR="$W/mlogs"
 echo four > commands/c.md
 bash "$W/mbin/test-affected" --base "$BASE" >/dev/null 2>&1
 echo five > commands/c.md
 out="$(bash "$W/mbin/test-affected" --base "$BASE" 2>&1)"
 has   "$out" "CACHED tests/test-meta-agents-commands.sh" "mutant: the changed glob-read input comes back CACHED (the defect)"
-export DWARVES_KIT_LOG_DIR="$W/logs"
+export DEVKIT_LOG_DIR="$W/logs"
 
 echo "== 2. the runner fallback lists the area suites, each with its own timeout =="
 git checkout -q -- commands/c.md

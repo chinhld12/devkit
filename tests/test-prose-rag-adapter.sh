@@ -149,7 +149,7 @@ echo "== the install.sh wrapper on PATH is skipped, not taken (SPEC-251) =="
 # The exact bytes kit_write_cli_shim writes, marker line included: the wrapper only execs
 # the shim, so taking it means the operator gets a `filled` engine that serves nothing.
 mkdir -p "$TMPD/wrapbin" "$TMPD/linkbin"
-printf '#!/usr/bin/env bash\n# dwarves-kit CLI shim (installed by install.sh; re-run install.sh to refresh)\nexec "%s" "$@"\n' \
+printf '#!/usr/bin/env bash\n# devkit CLI shim (installed by install.sh; re-run install.sh to refresh)\nexec "%s" "$@"\n' \
   "$SHIM" > "$TMPD/wrapbin/prose-rag"
 chmod +x "$TMPD/wrapbin/prose-rag"
 

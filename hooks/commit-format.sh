@@ -10,7 +10,7 @@
 
 set -uo pipefail
 # Hook logs live under the ledger root (lib/telemetry/hook-log-dir.sh); the fallback keeps a hook running without lib/.
-[ -f "${BASH_SOURCE[0]%/*}/../lib/telemetry/hook-log-dir.sh" ] && . "${BASH_SOURCE[0]%/*}/../lib/telemetry/hook-log-dir.sh" 2>/dev/null || kit_hook_log_dir() { printf '%s' "${KIT_LEDGER_DIR:-${DWARVES_KIT_LOG_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/logs}}/hooks"; }
+[ -f "${BASH_SOURCE[0]%/*}/../lib/telemetry/hook-log-dir.sh" ] && . "${BASH_SOURCE[0]%/*}/../lib/telemetry/hook-log-dir.sh" 2>/dev/null || kit_hook_log_dir() { printf '%s' "${KIT_LEDGER_DIR:-${DEVKIT_LOG_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/devkit/logs}}/hooks"; }
 INPUT=$(cat 2>/dev/null) || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 CMD=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null) || exit 0
@@ -22,7 +22,7 @@ printf '%s' "$CMD" | grep -qE '\bgit\b.*\bcommit\b' || exit 0
 # Off by config? `[gate] commit_format = false` in the project's gate config (or the operator
 # overlay), resolved by lib/gate/gate-policy.sh; this hook reads no config itself.
 # Only exit 1 from the reader means off; a broken reader means on.
-kit_home="$HOME/.claude/devkit"; [ -d "$kit_home/lib" ] || kit_home="$HOME/.claude/dwarves-kit"   # the old root until install.sh fills devkit
+kit_home="$HOME/.claude/devkit"
 POLICY="${CLAUDE_PLUGIN_ROOT:-$kit_home}/lib/gate/gate-policy.sh"
 if [ -f "$POLICY" ]; then
   PRC=0; bash "$POLICY" enabled commit_format "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" || PRC=$?

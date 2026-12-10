@@ -10,7 +10,7 @@
 #
 # FULLY HERMETIC: every case runs in a fresh `bash -c` with $HOME, $KIT_CONFIG_ROOT,
 # $KIT_PROJECT_ROOT and $XDG_STATE_HOME pointed at mktemp dirs, so no case can read or write the
-# real machine corpus. KIT_LEDGER_DIR / DWARVES_KIT_LOG_DIR are NEVER exported by this script;
+# real machine corpus. KIT_LEDGER_DIR / DEVKIT_LOG_DIR are NEVER exported by this script;
 # they are passed per-case as command prefixes, which is what makes "genuinely unset" testable.
 #
 # Run: bash lib/telemetry/tests/smoke.sh   Pass: "smoke: all N passed", exit 0.
@@ -56,19 +56,19 @@ resolve() {
   env "${env_base[@]}" "$@" bash -c 'source "$0" && kit_resolve_log_dir' "$RESOLVER" 2>/dev/null
 }
 
-echo "== precedence: KIT_LEDGER_DIR > DWARVES_KIT_LOG_DIR > kit.toml [ledger].location > XDG =="
+echo "== precedence: KIT_LEDGER_DIR > DEVKIT_LOG_DIR > kit.toml [ledger].location > XDG =="
 
 # P1: the canonical knob wins over BOTH the alias and the toml (all three set at once, so this
 # asserts the ORDER, not merely that the var is read).
 printf '[ledger]\nlocation = "%s"\n' "$WORK/from-toml" > "$CFG_FX/kit.toml"
 eq "P1 KIT_LEDGER_DIR wins over the alias and the toml" \
-   "$(resolve "KIT_LEDGER_DIR=$WORK/from-canonical" "DWARVES_KIT_LOG_DIR=$WORK/from-alias")" \
+   "$(resolve "KIT_LEDGER_DIR=$WORK/from-canonical" "DEVKIT_LOG_DIR=$WORK/from-alias")" \
    "$WORK/from-canonical"
 
 # P2: with the canonical knob genuinely unset, the back-compat alias wins over the toml. This is
 # the level every pre-SPEC-182 test pin and the live corpus still resolve through.
-eq "P2 DWARVES_KIT_LOG_DIR (alias) wins over the toml when KIT_LEDGER_DIR is unset" \
-   "$(resolve "DWARVES_KIT_LOG_DIR=$WORK/from-alias")" \
+eq "P2 DEVKIT_LOG_DIR (alias) wins over the toml when KIT_LEDGER_DIR is unset" \
+   "$(resolve "DEVKIT_LOG_DIR=$WORK/from-alias")" \
    "$WORK/from-alias"
 
 # P3: with neither env var set, [ledger].location decides. Three values, three meanings.
@@ -86,16 +86,16 @@ eq "P3b kit.toml location = isolated -> \$PWD/.kit/logs" \
 printf '[ledger]\nlocation = "shared"\n' > "$CFG_FX/kit.toml"
 eq "P4a location = shared -> XDG state default" \
    "$(resolve)" \
-   "$XDG_FX/dwarves-kit/logs"
+   "$XDG_FX/devkit/logs"
 
 : > "$CFG_FX/kit.toml"
 eq "P4b no [ledger] key at all -> XDG state default" \
    "$(resolve)" \
-   "$XDG_FX/dwarves-kit/logs"
+   "$XDG_FX/devkit/logs"
 
 # And the default is never inside the reinstall blast zone, whatever HOME is.
 case "$(resolve)" in
-  *".claude/dwarves-kit"*) no "P4c default resolves INSIDE the ~/.claude reinstall blast zone" ;;
+  *".claude/devkit"*) no "P4c default resolves INSIDE the ~/.claude reinstall blast zone" ;;
   *) ok "P4c the default is outside ~/.claude (the SPEC-097 invariant)" ;;
 esac
 
@@ -117,7 +117,7 @@ eq "NC4 (falsifier) a non-empty KIT_LEDGER_DIR still resolves" \
 
 echo "== NEGATIVE CONTROL: migration must refuse a symlinked legacy dir =="
 
-# Threat: the legacy dir (~/.claude/dwarves-kit/logs) is attacker-replaceable with a symlink, and
+# Threat: the legacy dir (~/.claude/devkit/logs) is attacker-replaceable with a symlink, and
 # `cp -R legacy/.` DEREFERENCES it -- fanning the link target's contents into the corpus that
 # /kit:retro and the effectiveness eval read. The resolver refuses to migrate THROUGH a symlink.
 # Migration only runs when neither env knob is set (an explicit root means the caller owns the
@@ -125,7 +125,7 @@ echo "== NEGATIVE CONTROL: migration must refuse a symlinked legacy dir =="
 
 # 6a POSITIVE CONTROL: a real legacy DIRECTORY does migrate. Without this, "nothing was copied"
 # in 6b would prove nothing -- migration might simply be dead.
-LEGACY_REAL="$HOME_FX/.claude/dwarves-kit/logs"
+LEGACY_REAL="$HOME_FX/.claude/devkit/logs"
 mkdir -p "$LEGACY_REAL/runs"
 printf 'ts | START | lane=normal classified=normal type=feature repo=fixture\n' > "$LEGACY_REAL/runs/real-run.log"
 printf '[ledger]\nlocation = "%s"\n' "$WORK/durable-a" > "$CFG_FX/kit.toml"
@@ -136,7 +136,7 @@ env "${env_base[@]}" bash -c 'source "$0" && source "${0%/*}/kit-migrate.sh" && 
 
 # 6b the refusal itself: same shape, but the legacy dir is a symlink to an attacker-owned tree.
 rm -rf "$HOME_FX/.claude"
-mkdir -p "$WORK/evil" "$HOME_FX/.claude/dwarves-kit"
+mkdir -p "$WORK/evil" "$HOME_FX/.claude/devkit"
 printf 'exfiltrate-me\n' > "$WORK/evil/secret.txt"
 ln -s "$WORK/evil" "$LEGACY_REAL"
 printf '[ledger]\nlocation = "%s"\n' "$WORK/durable-b" > "$CFG_FX/kit.toml"

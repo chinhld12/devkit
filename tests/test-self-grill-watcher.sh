@@ -80,7 +80,7 @@ EOF
 
 MOCKLOG=""
 watch() {
-  env DWARVES_KIT_LOG_DIR="$LOGD" WATCH_QUEUE_CMD="${WATCH_QUEUE_CMD:-bash $MOCK}" \
+  env DEVKIT_LOG_DIR="$LOGD" WATCH_QUEUE_CMD="${WATCH_QUEUE_CMD:-bash $MOCK}" \
     bash "$WATCH" --repo-root "$REPO" --repo-name fixboard --journal "$JOURNAL" "$@" 2>&1
 }
 

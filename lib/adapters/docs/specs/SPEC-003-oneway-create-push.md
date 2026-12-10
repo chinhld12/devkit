@@ -8,7 +8,7 @@ alongside the two-way mesh, it does not modify it.
 
 ID-138 asks for the DISTRIBUTE half of the work-radar: push a repo's classified
 `BACKLOG.md` rows OUT to a per-group sink so a team can see the work. The v1
-sink is the Dwarves **Notion Task Board**, a foreign, team-OWNED database with
+sink is the team **Notion Task Board**, a foreign, team-OWNED database with
 its own schema (`Task` / `Status` / `Priority` / `Weight` / `Owner` / `Notes`)
 and team members who edit the cards after they land.
 

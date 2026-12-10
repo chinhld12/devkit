@@ -11,8 +11,8 @@ CODEX_HOOKS_FILE="${CODEX_HOOKS_FILE:-$KIT_DIR/hooks/codex-hooks.json}"
 ENTRY="$KIT_DIR/hooks/anchor-root.sh"
 NORMALIZER="$KIT_DIR/hooks/entry-normalize.jq"
 POLICIES=(safety-gate.sh secrets-guard.sh ship-gate.sh commit-format.sh board-row-gate.sh batch-debt-warn.sh spec-drift-guard.sh money-gate.sh tool-policy-guard.sh anti-rationalization.sh slop-cleaner.sh citation-guard.sh)
-TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/dwarves-kit-codex-hooks.XXXXXX")" || exit 1
-export DWARVES_KIT_LOG_DIR="$TEST_DIR/logs"
+TEST_DIR="$(mktemp -d "${TMPDIR:-/tmp}/devkit-codex-hooks.XXXXXX")" || exit 1
+export DEVKIT_LOG_DIR="$TEST_DIR/logs"
 export PLUGIN_ROOT="$KIT_DIR"
 
 PASS=0
@@ -230,8 +230,8 @@ git -C "$SHIP_REPO" commit -qm 'test: add fixture change'
 SHIP_PAYLOAD='{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"git push origin feat/ship-case"}}'
 RC=$(run_adapter_in "$SHIP_REPO" PreToolUse ship-gate.sh "$SHIP_PAYLOAD")
 assert_equal "incomplete feature push is blocked" "2" "$RC"
-mkdir -p "$DWARVES_KIT_LOG_DIR/runs"
-printf '2026-09-14T00:00:00Z | START | lane=normal classified=normal type=spec-feature repo=%s\n2026-09-14T00:01:00Z | GATE | spec | ran | fixture\n2026-09-14T00:02:00Z | GATE | build | ran | fixture\n2026-09-14T00:02:30Z | GATE | review | ran | fixture\n2026-09-14T00:03:00Z | GATE | ship | ran | fixture\n' "$SHIP_REPO" > "$DWARVES_KIT_LOG_DIR/runs/ship-case.log"
+mkdir -p "$DEVKIT_LOG_DIR/runs"
+printf '2026-09-14T00:00:00Z | START | lane=normal classified=normal type=spec-feature repo=%s\n2026-09-14T00:01:00Z | GATE | spec | ran | fixture\n2026-09-14T00:02:00Z | GATE | build | ran | fixture\n2026-09-14T00:02:30Z | GATE | review | ran | fixture\n2026-09-14T00:03:00Z | GATE | ship | ran | fixture\n' "$SHIP_REPO" > "$DEVKIT_LOG_DIR/runs/ship-case.log"
 RC=$(run_adapter_in "$SHIP_REPO" PreToolUse ship-gate.sh "$SHIP_PAYLOAD")
 assert_equal "complete feature push is allowed" "0" "$RC"
 RC=$(run_adapter PreToolUse ship-gate.sh '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"git status --short"}}')
@@ -328,7 +328,7 @@ SYNTHETIC_TOKEN='ghp''_abcd1234abcd1234abcd1234abcd1234abcd'
 TOKEN_PAYLOAD=$(jq -cn --arg command "cat /workspace/app/.env # $SYNTHETIC_TOKEN" '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$command}}')
 RC=$(run_adapter PreToolUse secrets-guard.sh "$TOKEN_PAYLOAD")
 assert_equal "token-shaped secret attempt is blocked" "2" "$RC"
-if grep -R -F "$SYNTHETIC_TOKEN" "$TEST_DIR/stdout" "$TEST_DIR/stderr" "$DWARVES_KIT_LOG_DIR" >/dev/null 2>&1; then
+if grep -R -F "$SYNTHETIC_TOKEN" "$TEST_DIR/stdout" "$TEST_DIR/stderr" "$DEVKIT_LOG_DIR" >/dev/null 2>&1; then
   fail "token fixture is absent from hook output and logs"
 else
   pass "token fixture is absent from hook output and logs"
@@ -338,7 +338,7 @@ AWS_FIXTURE='AK''IAABCDEFGHIJKLMNOP'
 AWS_PAYLOAD=$(jq -cn --arg command "cat /workspace/$AWS_FIXTURE/.env" '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$command}}')
 RC=$(run_adapter PreToolUse secrets-guard.sh "$AWS_PAYLOAD")
 assert_equal "AWS-shaped secret attempt is blocked" "2" "$RC"
-if grep -R -F "$AWS_FIXTURE" "$TEST_DIR/stdout" "$TEST_DIR/stderr" "$DWARVES_KIT_LOG_DIR" >/dev/null 2>&1; then
+if grep -R -F "$AWS_FIXTURE" "$TEST_DIR/stdout" "$TEST_DIR/stderr" "$DEVKIT_LOG_DIR" >/dev/null 2>&1; then
   fail "AWS fixture is absent from hook output and logs"
 else
   pass "AWS fixture is absent from hook output and logs"
@@ -348,7 +348,7 @@ AWS_CWD="$TEST_DIR/$AWS_FIXTURE"
 mkdir -p "$AWS_CWD"
 RC=$(run_adapter_in "$AWS_CWD" PreToolUse secrets-guard.sh '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"cat .env"}}')
 assert_equal "secret attempt from AWS-shaped working directory is blocked" "2" "$RC"
-if grep -R -F "$AWS_FIXTURE" "$TEST_DIR/stdout" "$TEST_DIR/stderr" "$DWARVES_KIT_LOG_DIR" >/dev/null 2>&1; then
+if grep -R -F "$AWS_FIXTURE" "$TEST_DIR/stdout" "$TEST_DIR/stderr" "$DEVKIT_LOG_DIR" >/dev/null 2>&1; then
   fail "working directory token fixture is absent from output and logs"
 else
   pass "working directory token fixture is absent from output and logs"

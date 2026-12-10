@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # bin/intake -- STABLE consumer entrypoint for the intake subsystem.
 #
-# Consumers reference THIS stable path, never a deep `$DWARVES_KIT/lib/intake/<file>.sh`
+# Consumers reference THIS stable path, never a deep `$DEVKIT/lib/intake/<file>.sh`
 # path. Forwards to the intake subsystem entry, which owns the verb grammar.
 #
 # Usage:

@@ -143,7 +143,7 @@ commit windowed.py  "v2" "fix(windowed-out-notes): patch late"          "2026-06
 # fix() commit never contaminates an unrelated slug's row (mirrors SPEC-132's F-nc-unrelated).
 commit unrelated.py "v1" "fix(something-else): unrelated patch"         "2026-02-15T00:00:00+00:00"
 
-export DWARVES_KIT_LOG_DIR="$FIX/kit-runs"             # absent -> skip-safe empty kit_gates
+export DEVKIT_LOG_DIR="$FIX/kit-runs"             # absent -> skip-safe empty kit_gates
 export STATS_GIT_REPO_DIR="$GITREPO"
 export STATS_TIDE_DB="$FIX/state.sqlite"          # absent -> skip-safe empty table
 export STATS_TGCLEANUP_DIR="$FIX/tg"              # empty -> skip-safe
@@ -291,7 +291,7 @@ with tempfile.TemporaryDirectory() as td:
     results.append(("O3-empty-file", row3[3] == 0 and row3[4] is False))
 
     # O4: nested .claude/worktrees/<x> copy of the SAME repo must NOT double-count a file
-    # (the real risk confirmed in dwarves-kit at design time: a nested worktree directory
+    # (the real risk confirmed in devkit at design time: a nested worktree directory
     # duplicates every docs/implementation-notes/*.md file physically on disk).
     (root / ".claude" / "worktrees" / "fake" / "docs" / "implementation-notes").mkdir(parents=True)
     (root / ".claude" / "worktrees" / "fake" / "docs" / "implementation-notes" / "empty-file.md").write_text("")
@@ -366,7 +366,7 @@ mkzero() {  # mkzero <dir> <slug>
 for i in 1 2 3 4 5; do mkentries "$ADENSE" "dense-$i" 4; done
 for i in 1 2 3 4 5; do mkzero "$ASPARSE" "sparse-$i"; done
 
-export DWARVES_KIT_LOG_DIR="$FIX/kit-runs-empty"
+export DEVKIT_LOG_DIR="$FIX/kit-runs-empty"
 export STATS_TIDE_DB="$FIX/state-empty.sqlite"
 export STATS_TGCLEANUP_DIR="$FIX/tg-empty"
 export STATS_LEARNED_MD="$FIX/learned-empty.md"

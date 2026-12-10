@@ -58,10 +58,10 @@ cmd_mirror() {
   if [ -n "$OPT_REMOTE" ]; then
     # ONE ssh call: the remote host execs its OWN copy of board-mirror.sh's apply-plan (argv
     # vectors decoded from the piped plan JSON, never a templated shell string -- card text stays
-    # opaque data end to end). The remote host is expected to already have a dwarves-kit checkout
-    # reachable at --remote-kit-path (default matches the existing DWARVES_KIT convention used by
+    # opaque data end to end). The remote host is expected to already have a devkit checkout
+    # reachable at --remote-kit-path (default matches the existing DEVKIT convention used by
     # ops-toolkit's own board-all shim); provisioning that checkout is a separate, later step.
-    local remote_kit="${OPT_REMOTE_KIT_PATH:-\$HOME/.claude/dwarves-kit}"
+    local remote_kit="${OPT_REMOTE_KIT_PATH:-\$HOME/.claude/devkit}"
     # shellcheck disable=SC2029  # intentional: ${remote_kit} expands client-side (it names the
     # remote path as a local variable); the remote command itself has no other variables to expand.
     results="$(ssh "$OPT_REMOTE" "bash ${remote_kit}/lib/adapters/hermes/board-mirror.sh apply-plan" < "$plan")"

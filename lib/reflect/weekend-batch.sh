@@ -23,7 +23,7 @@
 # disposition `waved` covered both meanings; it is split so each word has one meaning.
 #
 # The kit does not reinvent pedagogy or a second dedup/batching engine here (see its
-# Alternatives section): this lib is the dwarves-kit-generic collection half. What a consumer does with
+# Alternatives section): this lib is the devkit-generic collection half. What a consumer does with
 # the collected digest (route it into a study process, quiz on it, publish from it) is that
 # consumer's own skill, in that consumer's own repo; this file knows the contract below and no
 # consumer by name. The engine may know an overlay only through a config key the overlay fills.
@@ -37,7 +37,7 @@
 #   weekend-batch.sh mark-paid <rid> [--note "<text>"]
 #     -> re-emits the rid's last significance/worthiness/verdict with response=engage (closes it).
 #
-# DWARVES_KIT_LOG_DIR overrides the durable log-dir resolver (see lib/telemetry/kit-log-dir.sh); tests point
+# DEVKIT_LOG_DIR overrides the durable log-dir resolver (see lib/telemetry/kit-log-dir.sh); tests point
 # it at a temp dir so the fixture ledger never touches the real machine corpus.
 
 set -euo pipefail

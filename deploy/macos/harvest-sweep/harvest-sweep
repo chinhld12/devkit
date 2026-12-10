@@ -32,7 +32,7 @@ ENV_FILE="$CONFIG_DIR/env"
 
 LABEL="${HARVEST_SWEEP_LABEL:-harvest-sweep}"
 STATE="${HARVEST_STATE_DIR:-$(kit_data_path state harvest)}"
-LOG_DIR="$HOME/Library/Logs/dwarves-kit"
+LOG_DIR="$HOME/Library/Logs/devkit"
 LOG="$LOG_DIR/$LABEL.log"
 mkdir -p "$LOG_DIR"
 

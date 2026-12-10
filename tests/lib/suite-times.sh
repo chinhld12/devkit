@@ -39,7 +39,7 @@
 # Every read verb takes at most the newest cap lines (log_tail below). Appends already trim
 # the log to the cap, so a rotated log is read whole and the window only bounds a stale
 # over-cap file; tail seeks from the end, so a 50,000-line log answers as fast as 20,000.
-# Env: KIT_SUITE_TIMES_FILE  the log (default ${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/suite-times.tsv)
+# Env: KIT_SUITE_TIMES_FILE  the log (default ${XDG_STATE_HOME:-$HOME/.local/state}/devkit/suite-times.tsv)
 #      KIT_SUITE_TIMES_CAP   lines kept, and the read window (default 20000; non-numeric falls back to it)
 set -u
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -48,7 +48,7 @@ TIMEOUTS="${SUITE_TIMES_TIMEOUTS:-$KIT_DIR/bin/test-affected.timeouts}"
 TAB="$(printf '\t')"
 MIN_SAMPLES=5
 
-log_file() { printf '%s' "${KIT_SUITE_TIMES_FILE:-${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/suite-times.tsv}"; }
+log_file() { printf '%s' "${KIT_SUITE_TIMES_FILE:-${XDG_STATE_HOME:-$HOME/.local/state}/devkit/suite-times.tsv}"; }
 
 cap() {
   local c="${KIT_SUITE_TIMES_CAP:-20000}"

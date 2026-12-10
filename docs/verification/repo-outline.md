@@ -157,7 +157,7 @@ env -u XDG_CONFIG_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME \
 REPO="$TMP/consumer" && mkdir -p "$REPO" && git -C "$REPO" init -q && \
 git -C "$REPO" config user.email "test@example.com" && git -C "$REPO" config user.name "Test" && \
 printf '# Demo\n' > "$REPO/README.md" && git -C "$REPO" add README.md && git -C "$REPO" commit -qm "chore: init" && \
-KIT_BIN="$TMP/home/.claude/dwarves-kit" && \
+KIT_BIN="$TMP/home/.claude/devkit" && \
 env -u XDG_CONFIG_HOME -u XDG_STATE_HOME -u XDG_CACHE_HOME \
     -u KIT_DATA_ROOT -u KIT_CONFIG_OPERATOR -u CLAUDE_PLUGIN_ROOT \
     HOME="$TMP/home" CLAUDE_DIR="$TMP/home/.claude" \

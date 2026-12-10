@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kit-verb: adopt pointer | inject the small AGENTS.md pointer, proof marker and CLAUDE.md loader into a target repo, hash-safe and idempotent
-# adopt.sh -- idempotently inject the dwarves-kit operate-contract into a target repo.
+# adopt.sh -- idempotently inject the devkit operate-contract into a target repo.
 #
 # Adoption = the per-repo trigger that makes an agent classify + pick a lane and that makes the
 # ship-gate engage. It injects a small AGENTS.md POINTER (lib/adopt/AGENTS.pointer.md: four default rules
@@ -63,20 +63,18 @@
 # wired set from its CURRENT .kit.toml; nothing reads .kit.toml at hook-fire time.
 set -uo pipefail
 
-KIT_ROOT="$HOME/.claude/devkit"; [ -d "$KIT_ROOT/lib" ] || KIT_ROOT="$HOME/.claude/dwarves-kit"   # the old root until install.sh re-runs
+KIT_ROOT="$HOME/.claude/devkit"
 KIT_ROOT="${CLAUDE_PLUGIN_ROOT:-$KIT_ROOT}"
 # KIT_ROOT is THIS machine's absolute install path. Never render it into a consumer repo:
 # those files get committed, so an expanded /Users/<operator> leaks a personal home to every
 # reader of that repo. KIT_REF is the portable form the consumer's own shell expands, and it
-# resolves for every install mode because install.sh keeps ~/.claude/dwarves-kit pointing at
-# the install (the compat link to ~/.claude/devkit, or a checkout cloned there). It stays the old
-# name on purpose: a committed file must resolve on a teammate's host that has not re-run install.sh. settings.json already writes its
-# hook commands as $HOME/.claude/dwarves-kit/hooks/*.sh for the same reason.
+# resolves for every install mode because install.sh installs into ~/.claude/devkit (or a checkout
+# is cloned there). settings.json writes its hook commands as $HOME/.claude/devkit/hooks/*.sh too.
 # shellcheck disable=SC2088 # intentional literal tilde rendered into committed consumer files
-KIT_REF="~/.claude/dwarves-kit"
+KIT_REF="~/.claude/devkit"
 CLAUDE_DIR="${CLAUDE_DIR:-$HOME/.claude}"   # overridable for fixtures, like install.sh
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SRC_ROOT="$(cd "$SELF_DIR/.." && pwd)"   # the dwarves-kit repo root when run from its lib/
+SRC_ROOT="$(cd "$SELF_DIR/.." && pwd)"   # the devkit repo root when run from its lib/
 # The one module table (names, hooks, defaults), shared with install.sh.
 # shellcheck source=lib/config/modules.sh
 source "$SELF_DIR/config/modules.sh" || { echo "adopt: module table missing: $SELF_DIR/config/modules.sh" >&2; exit 1; }
@@ -274,7 +272,7 @@ workflow_block() {
   cat <<EOF
 # WORKFLOW.md (pointer)
 
-This repo is adopted into the dwarves-kit. The canonical lanes and the lane x phase gate matrix
+This repo is adopted into the devkit. The canonical lanes and the lane x phase gate matrix
 live in the installed kit: \`$KIT_REF/WORKFLOW.md\`. Read that for the lanes and the gate at each
 phase boundary. The gate machinery (gate-ledger, ship-gate) parses that copy, not this file.
 EOF
@@ -285,7 +283,7 @@ EOF
 # normal case, writing into CLAUDE.md) keeps the import.
 claude_block() {
   printf '%s\n' "$START"
-  printf '## Operating layer (dwarves-kit)\n\n'
+  printf '## Operating layer (devkit)\n\n'
   [ "${1:-}" = "self" ] || printf '@AGENTS.md\n\n'
   printf 'Before touching code, classify the lane: `bash %s/bin/classify lane classify "<task>"`.\n' "$KIT_REF"
   printf 'A full-lane change records its gates via `%s/bin/gate ledger` or the ship-gate blocks the push.\n' "$KIT_REF"
@@ -426,7 +424,7 @@ if [ ! -f "$marker" ]; then
     cat > "$marker" <<EOF
 # Verification (proof-of-done marker)
 
-Presence of this file opts this repo into the dwarves-kit proof-of-done ship-gate. A
+Presence of this file opts this repo into the devkit proof-of-done ship-gate. A
 behavioral/stateful change owes a recorded run here; the shape per loop type comes from the
 install: \`bash $KIT_REF/lib/gate/proof-gate.sh contract "<task>"\`.
 EOF
@@ -715,7 +713,7 @@ fi
 # override, else the kit-root default -- the resolver from goal 01), so a hand-edited .kit.toml
 # is picked up the next time adopt runs. Never on hook-fire (Not: runtime per-call module
 # toggling). A jq MERGE, never a settings.json rewrite: only kit-module hook entries
-# (dwarves-kit/hooks/*) are added/removed; every other entry in the file is preserved untouched.
+# (devkit/hooks/*) are added/removed; every other entry in the file is preserved untouched.
 # Modules with no hook in the table never touch settings.json regardless of their .kit.toml value.
 if [ -n "$kit_root_toml" ] && [ "$RESOLVER_OK" -eq 1 ] && command -v jq >/dev/null 2>&1; then
   enabled_list="" wired_hook_names=""
@@ -768,7 +766,7 @@ if [ -n "$kit_root_toml" ] && [ "$RESOLVER_OK" -eq 1 ] && command -v jq >/dev/nu
     # Whole kit command strings, not hook basenames: a rewrite that keeps the same hooks but
     # changes how they are invoked (the anchor-root.sh prefix) is still a change to report.
     before_wired=""
-    [ -f "$project_settings" ] && before_wired="$(jq -r '[.hooks // {} | to_entries[]? | .value[]? | .hooks[]? | .command] | .[]' "$project_settings" 2>/dev/null | grep -F 'dwarves-kit/hooks/' | sort -u)"
+    [ -f "$project_settings" ] && before_wired="$(jq -r '[.hooks // {} | to_entries[]? | .value[]? | .hooks[]? | .command] | .[]' "$project_settings" 2>/dev/null | grep -F 'devkit/hooks/' | sort -u)"
 
     filtered="$(mktemp "${TMPDIR:-/tmp}/kit.XXXXXX")"
     if [ -n "$hook_re" ]; then
@@ -787,7 +785,7 @@ if [ -n "$kit_root_toml" ] && [ "$RESOLVER_OK" -eq 1 ] && command -v jq >/dev/nu
 
     mkdir -p "$(dirname "$project_settings")"
     # One code path for both "no project settings.json yet" and "re-wiring an existing
-    # one" (a missing file reads as {}): strip any prior kit-module hook (dwarves-kit/
+    # one" (a missing file reads as {}): strip any prior kit-module hook (devkit/
     # hooks/*, added by an earlier adopt run), then union in the currently-enabled set.
     # Canonicalized (jq -S, arrays sorted by their own JSON text) so a re-run over an
     # UNCHANGED .kit.toml reproduces byte-identical output -- adopt's own idempotency
@@ -800,7 +798,7 @@ if [ -n "$kit_root_toml" ] && [ "$RESOLVER_OK" -eq 1 ] && command -v jq >/dev/nu
       | .hooks = (
           ((($ex.hooks // {}) | to_entries
             | map(.value |= (
-                map(.hooks |= map(select(.command | tostring | contains("dwarves-kit/hooks/") | not)))
+                map(.hooks |= map(select(.command | tostring | contains("devkit/hooks/") | not)))
                 | map(select(.hooks | length > 0))
               ))
            ) + ($kh | to_entries))
@@ -821,7 +819,7 @@ if [ -n "$kit_root_toml" ] && [ "$RESOLVER_OK" -eq 1 ] && command -v jq >/dev/nu
     rm -f "$filtered"
 
     after_wired=""
-    [ -f "$project_settings" ] && after_wired="$(jq -r '[.hooks // {} | to_entries[]? | .value[]? | .hooks[]? | .command] | .[]' "$project_settings" 2>/dev/null | grep -F 'dwarves-kit/hooks/' | sort -u)"
+    [ -f "$project_settings" ] && after_wired="$(jq -r '[.hooks // {} | to_entries[]? | .value[]? | .hooks[]? | .command] | .[]' "$project_settings" 2>/dev/null | grep -F 'devkit/hooks/' | sort -u)"
     [ "$before_wired" != "$after_wired" ] && did=1
     echo "adopt: project hook-module wiring for $TARGET -> modules:${enabled_list:-<none>}"
   fi

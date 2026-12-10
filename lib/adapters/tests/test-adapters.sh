@@ -24,7 +24,7 @@ eqd() {
 W="$(mktemp -d "${TMPDIR:-/tmp}/kit-adapters.XXXXXX")" || exit 1
 W="$(cd "$W" && pwd -P)"
 trap 'command rm -rf "$W"' EXIT
-unset KIT_ADAPTERS_DIR KIT_PROJECT_ROOT DWARVES_KIT
+unset KIT_ADAPTERS_DIR KIT_PROJECT_ROOT DEVKIT
 
 PY="$(command -v python3)"
 FIXTURE="$KIT/lib/sync/tests/fixtures/adapters"
@@ -244,10 +244,10 @@ printf 'from __future__ import annotations\nopen(%s, "w").write("ran")\n\n\ndef 
 # the kit's own adapters are in the default directory, so the decoy test compares with a run from a neutral cwd
 base_py="$(cd "$W" && env -u KIT_ADAPTERS_DIR "$PY" -I "$W/pydump.py" "$KIT/lib/sync" rows app)"
 base_sh="$(cd "$W" && env -u KIT_ADAPTERS_DIR bash -c '. "$0"; adapters_rows app' "$SH")"
-dec="$(cd "$W/decoyrepo" && KIT_PROJECT_ROOT="$W/decoyrepo" DWARVES_KIT="$W/decoyrepo" env -u KIT_ADAPTERS_DIR "$PY" -I "$W/pydump.py" "$KIT/lib/sync" rows app)"
-eq "python never loads a decoy adapter from cwd, KIT_PROJECT_ROOT or DWARVES_KIT" "$dec" "$base_py"
-dec="$(cd "$W/decoyrepo" && KIT_PROJECT_ROOT="$W/decoyrepo" DWARVES_KIT="$W/decoyrepo" env -u KIT_ADAPTERS_DIR bash -c '. "$0"; adapters_rows app' "$SH")"
-eq "bash never loads a decoy adapter from cwd, KIT_PROJECT_ROOT or DWARVES_KIT" "$dec" "$base_sh"
+dec="$(cd "$W/decoyrepo" && KIT_PROJECT_ROOT="$W/decoyrepo" DEVKIT="$W/decoyrepo" env -u KIT_ADAPTERS_DIR "$PY" -I "$W/pydump.py" "$KIT/lib/sync" rows app)"
+eq "python never loads a decoy adapter from cwd, KIT_PROJECT_ROOT or DEVKIT" "$dec" "$base_py"
+dec="$(cd "$W/decoyrepo" && KIT_PROJECT_ROOT="$W/decoyrepo" DEVKIT="$W/decoyrepo" env -u KIT_ADAPTERS_DIR bash -c '. "$0"; adapters_rows app' "$SH")"
+eq "bash never loads a decoy adapter from cwd, KIT_PROJECT_ROOT or DEVKIT" "$dec" "$base_sh"
 [ ! -e "$W/decoy.marker" ] && ok "the decoy module never ran" || bad "the decoy adapter module ran"
 # no kit.toml key selects the directory: plant the plausible ones in the project, operator and kit-root files
 mkdir -p "$W/cfg/op" "$W/cfg/root"

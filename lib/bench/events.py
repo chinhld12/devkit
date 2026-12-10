@@ -139,7 +139,7 @@ def expected_plan(lane, kit_root=None):
     import os
     import re
     import subprocess
-    roots = [r for r in (kit_root, os.environ.get("DWARVES_KIT_ROOT"),
+    roots = [r for r in (kit_root, os.environ.get("DEVKIT_ROOT"),
                          Path(__file__).resolve().parents[2]) if r]
     for r in roots:
         gs = Path(r) / "lib" / "gate" / "gate-ledger.sh"
@@ -297,8 +297,8 @@ def resolve_run(arg):
     p = Path(arg)
     if p.exists():
         return p
-    root = Path(os.environ.get("DWARVES_KIT_LOG_DIR",
-                               Path.home() / ".local/state/dwarves-kit/logs"))
+    root = Path(os.environ.get("DEVKIT_LOG_DIR",
+                               Path.home() / ".local/state/devkit/logs"))
     cand = root / "runs" / f"{arg}.log"
     if cand.exists():
         return cand

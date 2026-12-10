@@ -42,7 +42,7 @@ mkkit() { # $1=dir
 
 gate() { # $1=repo  -> echoes exit code, stderr to $2
   ( cd "$1" && printf '{"tool_input":{"command":"git push -u origin HEAD"}}' \
-      | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" \
+      | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" \
         bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"${2:-/dev/null}"; echo $? )
 }
 
@@ -120,9 +120,9 @@ git -C "$T9" switch -qc feat/frg-escape
 printf '#!/usr/bin/env bash\necho demo-agent\n' > "$T9/tests/test-frg.sh"
 git -C "$T9" add -A; git -C "$T9" commit -qm "add a test naming a feature"
 RC9="$( cd "$T9" && printf '{"tool_input":{"command":"git push -u origin HEAD"}}' \
-  | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" DWARVES_KIT_SKIP_REGISTRY_FRESHNESS=1 \
+  | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" DEVKIT_SKIP_REGISTRY_FRESHNESS=1 \
     bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1; echo $? )"
-[ "$RC9" = 0 ] && ok "DWARVES_KIT_SKIP_REGISTRY_FRESHNESS=1 skips the arm (exit 0)" \
+[ "$RC9" = 0 ] && ok "DEVKIT_SKIP_REGISTRY_FRESHNESS=1 skips the arm (exit 0)" \
   || no "the escape hatch should skip the arm (got $RC9)"
 
 # 10. a repo with no generator is never gated (the consumer-repo scoping)
@@ -170,7 +170,7 @@ cp -R "$KIT/lib" "$OLDKIT/lib"
 sed 's/FEATURE_REGISTRY_ROOT/LEGACY_SCAN_ROOT/g' "$KIT/$REG" > "$OLDKIT/$REG"
 ERR13="$(mktemp "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 RC13="$( cd "$T4" && printf '{"tool_input":{"command":"git push -u origin HEAD"}}' \
-  | CLAUDE_PLUGIN_ROOT="$OLDKIT" DWARVES_KIT_LOG_DIR="$LOGDIR" \
+  | CLAUDE_PLUGIN_ROOT="$OLDKIT" DEVKIT_LOG_DIR="$LOGDIR" \
     bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$ERR13"; echo $? )"
 [ "$RC13" = 0 ] && grep -q 'registry freshness check skipped' "$ERR13" \
   && ok "an install too old to scan another tree skips the arm with a note (exit 0)" \
@@ -238,9 +238,9 @@ git -C "$T19" switch -qc feat/pin-escape
 printf '# edited\n' >> "$T19/hooks/demo-hook.sh"
 git -C "$T19" add -A; git -C "$T19" commit -qm "fix: edit a pinned hook"
 RC19="$( cd "$T19" && printf '{"tool_input":{"command":"git push -u origin HEAD"}}' \
-  | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" DWARVES_KIT_SKIP_CODEX_PIN=1 \
+  | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" DEVKIT_SKIP_CODEX_PIN=1 \
     bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1; echo $? )"
-[ "$RC19" = 0 ] && ok "DWARVES_KIT_SKIP_CODEX_PIN=1 skips the arm (exit 0)" || no "the escape hatch should skip the arm (got $RC19)"
+[ "$RC19" = 0 ] && ok "DEVKIT_SKIP_CODEX_PIN=1 skips the arm (exit 0)" || no "the escape hatch should skip the arm (got $RC19)"
 
 # 20. a non-kit repo (no lib/codex/repin.sh) that carries a hooks/codex-hooks.json with no pins
 # is never blocked by the pin arm

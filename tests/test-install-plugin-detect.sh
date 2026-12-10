@@ -21,7 +21,7 @@ if [ "$GOT" = "$WANT" ]; then ok "shell-only install links every command ($GOT)"
 
 # 2. plugin install (kit@* in installed_plugins.json) creates no bare symlinks
 H2="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; mkdir -p "$H2/.claude/plugins" "$H2/.claude/commands"
-echo '{"version":2,"plugins":{"kit@dwarves-marketplace":[{"scope":"user"}]}}' > "$H2/.claude/plugins/installed_plugins.json"
+echo '{"version":2,"plugins":{"kit@devkit":[{"scope":"user"}]}}' > "$H2/.claude/plugins/installed_plugins.json"
 ln -s "$KIT_DIR/commands/design.md" "$H2/.claude/commands/design.md"   # stale link from an earlier shell install
 ln -s /elsewhere/other.md "$H2/.claude/commands/other.md"              # foreign link, must survive
 run_install "$H2"

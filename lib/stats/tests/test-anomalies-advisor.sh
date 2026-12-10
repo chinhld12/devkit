@@ -70,7 +70,7 @@ commit_multi() {
 }
 
 # ---- env: point every source at the fixtures -----------------------------------------------
-export DWARVES_KIT_LOG_DIR="$KITLOG"
+export DEVKIT_LOG_DIR="$KITLOG"
 export STATS_GIT_REPO_DIR="$GITREPO"
 export STATS_TIDE_DB="$FIX/state.sqlite"          # absent -> skip-safe empty table
 export STATS_TGCLEANUP_DIR="$FIX/tg"              # empty -> skip-safe

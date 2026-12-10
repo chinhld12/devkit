@@ -19,7 +19,7 @@ Layered by design: the spine installs unconditionally. It is the hooks that guar
 | `quiz_gate` | `/kit:quiz-gate` (the understanding-gate nudge) | hookless (command) |
 | `weekend_batch` | the debt-paydown reader/closer (`bin/reflect debt`; engine `lib/reflect/weekend-batch.sh`, renamed from `learn`), invoked by a consumer's own skill or directly | hookless (lib) |
 | `worktree` | `worktree-provision` on PATH (manual worktree env-symlink + install provisioner, `lib/worktree-provision/`) | hookless (CLI) |
-| `proof_capture` | `proof-capture` on PATH (visual proof capture: `run page` makes a PNG with a headless Chromium-family browser, `run tape` makes a GIF with `vhs`; `lib/proof-capture/`, a directory that also runs with no kit file). `$DWARVES_KIT/bin/proof-capture` works with the module off; the toggle only decides the PATH shim | hookless (CLI) |
+| `proof_capture` | `proof-capture` on PATH (visual proof capture: `run page` makes a PNG with a headless Chromium-family browser, `run tape` makes a GIF with `vhs`; `lib/proof-capture/`, a directory that also runs with no kit file). `$DEVKIT/bin/proof-capture` works with the module off; the toggle only decides the PATH shim | hookless (CLI) |
 | `money_gate` | `money-gate` (PreToolUse Edit/Write guard for money-touching edits; inert until you set `MONEY_GATE_REPOS`) | hook |
 | `prose_rag` | `prose-rag` recall inject (UserPromptSubmit, dormant until `PROSE_RAG_INJECT=1`) + the `prose-rag` CLI alias over context-kit's `ctx` engine verbs (`lib/prose-rag/`) | hook + CLI |
 | `sync` | `board sync` two-way spoke mirror (BACKLOG.md ⇄ Apple Reminders / Notion / Hermes kanban; engine `lib/sync/`, per-repo `.kit.toml [sync]` config), inert without `[sync] sources` | hookless (lib) |
@@ -46,7 +46,7 @@ The bash installer needs `jq` (for the settings merge) and `git`, and refuses to
 In any Claude Code session:
 
 ```
-/plugin marketplace add @chinhld12/devkit
+/plugin marketplace add chinhld12/devkit
 /plugin install kit@devkit
 ```
 
@@ -61,7 +61,7 @@ All three non-Claude runtimes route the 12 shared PreToolUse and Stop guards (`s
 ### Codex plugin
 
 ```bash
-codex plugin marketplace add @chinhld12/devkit
+codex plugin marketplace add chinhld12/devkit
 codex plugin add kit@devkit
 ```
 
@@ -95,7 +95,7 @@ only in environments without Claude Code's plugin system (CI, project templates,
 versions), or as a kit maintainer:
 
 ```bash
-git clone https://github.com/@chinhld12/devkit.git ~/.claude/devkit
+git clone https://github.com/chinhld12/devkit.git ~/.claude/devkit
 cd ~/.claude/devkit && bash install.sh
 ```
 
@@ -103,7 +103,7 @@ Needs `jq` and `git` (see Requirements above). No root / no package manager (CI 
 
 **Hooks arm only in a NEW Claude Code session.** The installer registers hooks in `settings.json`, but a session that was already running (and any single-shot headless run: `claude -p`, CI agents) never re-reads them, so every gate is advisory there: gate-ledger calls still work and record, but nothing blocks. Restart the session after installing; treat headless runs as unguarded by design.
 
-Cloning in place is simplest, but `install.sh` also runs from a checkout anywhere, installing into the canonical `~/.claude/devkit` root (with an automatic backward-compatible `~/.claude/dwarves-kit` symlink for existing installs). To uninstall: `bash ~/.claude/devkit/install.sh --uninstall`.
+Cloning in place is simplest, but `install.sh` also runs from a checkout anywhere, installing into the canonical `~/.claude/devkit` root. To uninstall: `bash ~/.claude/devkit/install.sh --uninstall`.
 
 **What the installer touches, and takes back:**
 
@@ -133,23 +133,30 @@ line. `--json` composes with `--with`, `--prune`, `--force-both`, and `--uninsta
 
 ## Pick one (the bash installer is plugin-aware)
 
-The two paths no longer collide. If the plugin is already installed, `install.sh` detects it (the same detector `/kit:onboard` shows, `lib/onboard-detect.sh`), says it **refused** to wire hooks, and does a **compat-only** install: it symlinks the `~/.claude/devkit/{lib,WORKFLOW.md,AGENTS.md}` paths (and maintains the `~/.claude/dwarves-kit` compatibility symlink), so docs that call `bash ~/.claude/devkit/lib/<x>.sh` (plain bash, where `${CLAUDE_PLUGIN_ROOT}` is unset) keep resolving, and skips the hook + command registration the plugin already owns. No double-registered hooks. A `--with` on a plugin machine is refused with exit 64 before any write. Wire the bash hooks anyway with `bash install.sh --force-both` (e.g. for the `statusLine` HUD, which the v1 plugin schema does not configure); every hook then fires twice. `lib/adopt.sh` follows the same rule: on a plugin machine it wires no per-repo hooks.
+The two paths no longer collide. If the plugin is already installed, `install.sh` detects it (the same detector `/kit:onboard` shows, `lib/onboard-detect.sh`), says it **refused** to wire hooks, and does a **compat-only** install: it symlinks the `~/.claude/devkit/{lib,WORKFLOW.md,AGENTS.md}` paths, so docs that call `bash ~/.claude/devkit/lib/<x>.sh` (plain bash, where `${CLAUDE_PLUGIN_ROOT}` is unset) keep resolving, and skips the hook + command registration the plugin already owns. No double-registered hooks. A `--with` on a plugin machine is refused with exit 64 before any write. Wire the bash hooks anyway with `bash install.sh --force-both` (e.g. for the `statusLine` HUD, which the v1 plugin schema does not configure); every hook then fires twice. `lib/adopt.sh` follows the same rule: on a plugin machine it wires no per-repo hooks.
 
 **Invocation differs by path:** installed as the plugin, commands are namespaced `/kit:<name>` (e.g. `/kit:spec`); via the bash installer they resolve bare `/<name>` (e.g. `/spec`). The manual uses the plugin form.
 
 ## Product name and CLI stability
 
-Reader-facing docs refer to the product as **devkit** (one word, lowercase). Canonical paths use `devkit` with automatic backward-compatible fallbacks to legacy `dwarves-kit` names so existing shell scripts, hooks, and project configs keep working without edits:
+Reader-facing docs refer to the product as **devkit** (one word, lowercase). The product was renamed with a hard cut: old paths, env var names and the old marketplace name are no longer read. An install made under the old names must be removed and reinstalled, and old-prefix env vars renamed to `DEVKIT_*`.
 
-| Surface | Canonical spelling (with compat fallback) |
+Upgrading a machine that ran the kit under its previous name (`<old>` below is that name's directory):
+
+1. Remove the old plugin first (`/plugin uninstall kit@<old-marketplace>`). `install.sh` detects a `kit` plugin from any marketplace and refuses to wire hooks beside it, so skipping this step leaves a compat-only install.
+2. Copy the data into the new directories without overwriting: `cp -Rn ~/.local/state/<old>/. ~/.local/state/devkit/`, then the same for `~/.cache/<old>`, `~/.config/<old>`, and `~/.claude/<old>/{logs,state}` into `~/.claude/devkit/`. The gate ledger lives in `~/.local/state/devkit/logs/runs`; a branch whose gates were recorded before the rename is blocked at push until its ledger file is in the new directory.
+3. Rename old-prefix env vars in your shell profile to `DEVKIT_*`, then install: `/plugin marketplace add chinhld12/devkit` and `/plugin install kit@devkit`, or `bash install.sh`.
+4. Once the new install works, delete the old directories by hand.
+
+| Surface | Canonical spelling |
 |---|---|
-| GitHub repository | `@chinhld12/devkit` |
+| GitHub repository | `chinhld12/devkit` |
 | Plugin and marketplace | `kit`, `devkit`, `kit@devkit` |
 | Slash commands | `/kit:*` (for example `/kit:start`, `/kit:spec`, `/kit:ship`) |
 | Project and kit config | `kit.toml` (unified), `.kit.toml`, `.kit/` |
-| Install and runtime paths | `~/.claude/devkit` (with `~/.claude/dwarves-kit` compat symlink), `~/.config/devkit` (fallback `~/.config/dwarves-kit`), `~/.local/state/devkit`, `~/.cache/devkit` |
-| Environment variables | `KIT_*`, `DEVKIT_ROOT`, `DWARVES_*` (compat) |
-| Hook banners and traces | `[devkit]` / `[dwarves-kit]` and `[dwarves-kit:<name>]` |
+| Install and runtime paths | `~/.claude/devkit`, `~/.config/devkit`, `~/.local/state/devkit`, `~/.cache/devkit` |
+| Environment variables | `KIT_*`, `DEVKIT_*` |
+| Hook banners and traces | `[devkit]` and `[devkit:<name>]` |
 | Historical records | Existing `CHANGELOG.md` entries, specs, ADRs, retros, research, and verification records |
 
 <!-- provenance: ADR-0024 -->

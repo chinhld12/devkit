@@ -10,7 +10,7 @@ Source: board item "ship-gate demanded 12 full-lane overrides to push a vendor f
 
 ## Problem
 
-`~/dev/hermes-agent` is a fork of upstream `NousResearch/hermes-agent`. The operator's local patches sit as commits on `dwarves/<release>-personal`, on top of an upstream release tag. Each patch is gated on its own in ops-toolkit `tools/hermes/patches`, with its own PR and proof.
+`~/dev/hermes-agent` is a fork of upstream `NousResearch/hermes-agent`. The operator's local patches sit as commits on `mirror/<release>-personal`, on top of an upstream release tag. Each patch is gated on its own in ops-toolkit `tools/hermes/patches`, with its own PR and proof.
 
 The ship-gate diffs a pushed branch against the merge base with the remote default branch. Upstream cuts its release tags on a line that is not on `main`. The merge base of the fork branch and `origin/main` is therefore `edf0a7e` (2026-08-05), even after a fresh fetch. The gate reads 33,636 commits and 11,737 files as "this change", including upstream's own `.github/` tree. The floor hits `full ci: .github/actionlint.yaml` and demands all 12 required full-lane gates. The session cleared the push by writing 12 override reasons in 13 seconds. That ledger is audit noise, not review.
 
@@ -18,7 +18,7 @@ The operator's real delta on that branch is 36 commits and 63 files.
 
 ## Grounding
 
-Live block message (2026-10-02T02:28:57Z, `ship-gate.log`: `BLOCKED | ship-gate | v2026.9.21-personal (hard-path ci)`), command `git push dwarves dwarves/v2026.9.21-personal`:
+Live block message (2026-10-02T02:28:57Z, `ship-gate.log`: `BLOCKED | ship-gate | v2026.9.21-personal (hard-path ci)`), command `git push mirror mirror/v2026.9.21-personal`:
 
 ```
 BLOCKED: ship-gate. This diff touches a hard path (ci: .github/actionlint.yaml); the full lane's gates apply whatever the spec's Lane says:
@@ -33,7 +33,7 @@ Measured on the real checkout (git 2.55.0):
 
 | Fact | Value |
 |---|---|
-| remotes | `origin` = upstream (fetch refspec `+refs/tags/*:refs/tags/*`), `dwarves` = the mirror |
+| remotes | `origin` = upstream (fetch refspec `+refs/tags/*:refs/tags/*`), `mirror` = the mirror |
 | `origin/HEAD` | unset, so `_resolve_base` picks `origin/main` |
 | `origin/main` after `git fetch origin main` | `edf0a7e` (2026-08-05); merge base with the fork branch is still `edf0a7e`: 33,636 commits, `.github/` in the diff |
 | upstream release commit under the stack | `d337b73` "chore(release): v0.21.4 (v2026.9.21)", NOT an ancestor of `origin/main` |
@@ -47,18 +47,18 @@ Measured on the real checkout (git 2.55.0):
 
 Three findings shape the design. First, no upstream branch ref contains the release tag, so a merge base against any upstream remote ref (Option A) reproduces the 33,636-commit diff. Second, a correct base still leaves one honest hard-path hit: the operator does change a CI file. A base fix alone still costs 12 overrides on every release rebase. Third, the right tag is often absent locally, so the resolver must say how to fetch it, never fetch inside the hook.
 
-Dry trace, negative control (a non-vendor branch touching `.github` must still be blocked). Operator config names `~/dev/hermes-agent`, template `dwarves/<tag>-personal`, committers `nntruonghan@gmail.com`. A branch `feat/ci-tweak` in the same repo edits `.github/workflows/ci.yaml`:
+Dry trace, negative control (a non-vendor branch touching `.github` must still be blocked). Operator config names `~/dev/hermes-agent`, template `mirror/<tag>-personal`, committers `nntruonghan@gmail.com`. A branch `feat/ci-tweak` in the same repo edits `.github/workflows/ci.yaml`:
 
 ```
 push feat/ci-tweak
-  -> vendor-base.sh: repo matches, "feat/ci-tweak" does not fit "dwarves/<tag>-personal" -> no output
+  -> vendor-base.sh: repo matches, "feat/ci-tweak" does not fit "mirror/<tag>-personal" -> no output
   -> MBASE stays merge-base(HEAD, origin/main)
   -> floor: "full ci: .github/workflows/ci.yaml"
   -> check full ci-tweak --kit-lanes: 12 gaps -> exit 2 BLOCKED (unchanged from today)
   -> a "vendor-fork" override in the ledger is not consulted: V4 applies only when V3 applied
 ```
 
-Second trace, the planted tag with a foreign top commit. Branch `dwarves/v9.9-personal`. The agent commits the top commit as `noreply@github.com` and runs `git tag v9.9 HEAD~1`. The identity set comes from config, never from the delta. Check (e) runs `git log -1 -E --committer='nntruonghan@gmail\.com' v9.9^{commit}` and hits the operator commits under the tag. The resolver prints `not applied: tag v9.9 sits on commits by a configured fork committer`. MBASE stays, and the push is BLOCKED as today.
+Second trace, the planted tag with a foreign top commit. Branch `mirror/v9.9-personal`. The agent commits the top commit as `noreply@github.com` and runs `git tag v9.9 HEAD~1`. The identity set comes from config, never from the delta. Check (e) runs `git log -1 -E --committer='nntruonghan@gmail\.com' v9.9^{commit}` and hits the operator commits under the tag. The resolver prints `not applied: tag v9.9 sits on commits by a configured fork committer`. MBASE stays, and the push is BLOCKED as today.
 
 ## Picture
 
@@ -98,7 +98,7 @@ Second trace, the planted tag with a foreign top commit. Branch `dwarves/v9.9-pe
 
 | # | Rule | Lands in |
 |---|---|---|
-| V1 | New config block `[vendor_fork]` with three keys, all default empty (feature off, hook behaviour unchanged). `repo`: one path, absolute or `~/`-prefixed, of a vendor-fork checkout. `branch`: a branch template holding exactly one `<tag>` placeholder, e.g. `dwarves/<tag>-personal`. `committers`: space-separated emails of the operator identities that commit on the fork. Read with `kit_config_get_root` only: the operator `kit.toml` or the kit root, never a project `.kit.toml`, because the block decides which commits a ship gate ignores and a project file rides inside the PR it would judge. An empty or malformed key is a silent no-op. | `kit.toml`, `lib/config/module-registry.md` |
+| V1 | New config block `[vendor_fork]` with three keys, all default empty (feature off, hook behaviour unchanged). `repo`: one path, absolute or `~/`-prefixed, of a vendor-fork checkout. `branch`: a branch template holding exactly one `<tag>` placeholder, e.g. `mirror/<tag>-personal`. `committers`: space-separated emails of the operator identities that commit on the fork. Read with `kit_config_get_root` only: the operator `kit.toml` or the kit root, never a project `.kit.toml`, because the block decides which commits a ship gate ignores and a project file rides inside the PR it would judge. An empty or malformed key is a silent no-op. | `kit.toml`, `lib/config/module-registry.md` |
 | V2 | New resolver `lib/gate/vendor-base.sh base <root> <branch> <head>`, with a `# kit-verb:` header. Always exits 0. On a hit it prints exactly one line `<sha> <tag> <n>`: the 40-hex peeled tag commit, the tag, and the commit count of `<sha>..<head>`. It builds the line in a variable and prints it only after every check passes, so it never leaves a partial line. Checks (a) to (e), in order, are specified below. A miss on (a) or (b) prints nothing anywhere. A miss on (c), (d) or (e) prints nothing on stdout and one `vendor-base: not applied: <reason>` line on stderr. Any non-zero git exit inside (c), (d) or (e) is a miss, never a hit. Every git call pins `-c core.quotePath=false` and reads local refs only: no fetch, no network. | `lib/gate/vendor-base.sh` |
 | V3 | `hooks/ship-gate.sh` calls the resolver once, right after `MBASE` is computed, with the push-refs `BRANCH` and `PHEAD`, only when `MBASE` is non-empty. It accepts the stdout line only when it has exactly three fields, the first is 40 hex characters, and `git cat-file -e <sha>^{commit}` succeeds; anything else keeps today's base. On an accepted hit it sets `MBASE` to the sha and prints `[vendor-fork] judging <n> commit(s) since upstream tag <tag> (<sha12>); upstream history below it is not this change` on stderr. It appends `VENDOR-BASE \| <slug> \| <tag> <sha12> \| <n>` to `ship-gate.log`. It records `gate-ledger.sh action <slug> "vendor-base tag=<tag> sha=<sha12> head=<head12> commits=<n>"` once per head sha, skipping the write when that exact line already exists. On a stderr reason it prints `[vendor-fork] <reason>` and keeps today's base. A missing resolver file means today's behaviour. | `hooks/ship-gate.sh` |
 | V4 | (Operator approval required at validate.) Residual floor hit on a vendor base, kind `ci` only. `_floor_check` passes when the full lane's gates are all recorded (today's rule) OR when a covering `vendor-fork` override exists. The block message prints the exact command with the reason prefix filled in: `override <slug> vendor-fork "hit=ci:<path> head=<head12> <reason>"`. The hook reads the ledger by fields (awk split on ` \| `, `$2=="GATE" && $3=="vendor-fork" && $4=="override"`), the same way as the existing validate-by-size read. A recorded override COVERS the current push when three things hold. Its `hit=` path equals the current first hit. Its `head=` commit is an ancestor of, or equal to, `PHEAD`. `lane-classify.sh floor <root> <recorded head> <PHEAD>` prints nothing, so nothing new hit a hard path since the override. Any other floor kind (secrets, auth, migration, data-loss, submodule, extra) and every push where V3 did not apply ignore the override. | `hooks/ship-gate.sh` |
@@ -165,7 +165,7 @@ Residual risk: an agent that rewrites the operator commits under a forged commit
 | T3 | Hook cases | `tests/test-lanes-data.sh` | T1, T2a (T2b for V4 rows) | cases below green; each negative control turns red when its guard is removed |
 | T4 | Docs and projection | `lib/gate/README.md`, `docs/WORKFLOW.md` gate-ledger section, `docs/FEATURES.md` (regenerate) | T1 to T3 | README names the block, the five checks and the single override; registry freshness check clean |
 
-T3 fixture: an "upstream" history carrying `.github/workflows/ci.yml`, committed by an upstream identity. An ANNOTATED tag `v1.0` sits on it. An `origin` remote is added and `git update-ref refs/remotes/origin/main` points below the tag, off the tag's line. Two operator commits (committer `op@example.com`) with a clean file change sit on `dwarves/v1.0-personal`. The operator config arrives through `HOOK_OPERATOR`.
+T3 fixture: an "upstream" history carrying `.github/workflows/ci.yml`, committed by an upstream identity. An ANNOTATED tag `v1.0` sits on it. An `origin` remote is added and `git update-ref refs/remotes/origin/main` points below the tag, off the tag's line. Two operator commits (committer `op@example.com`) with a clean file change sit on `mirror/v1.0-personal`. The operator config arrives through `HOOK_OPERATOR`.
 
 | Case | Expect |
 |---|---|
@@ -179,8 +179,8 @@ T3 fixture: an "upstream" history carrying `.github/workflows/ci.yml`, committed
 | repo configured as `/tmp/...`, hook sees `/private/tmp/...` | same as the vendor branch case |
 | configured repo reached through a worktree | same as the vendor branch case |
 | malformed template (no `<tag>`, two `<tag>`, empty prefix and suffix) | exit 2, silent |
-| template with regex characters (`dwarves/<tag>.personal`) vs branch `dwarves/v1.0xpersonal` | exit 2, silent |
-| malformed tag captured (`dwarves/-x-personal`) | exit 2, silent |
+| template with regex characters (`mirror/<tag>.personal`) vs branch `mirror/v1.0xpersonal` | exit 2, silent |
+| malformed tag captured (`mirror/-x-personal`) | exit 2, silent |
 | tag missing locally | exit 2, stderr names the tag and the fetch hint |
 | tag equal to HEAD | exit 2, reason |
 | tag not an ancestor of HEAD | exit 2, reason |
@@ -218,14 +218,14 @@ Negative controls, each restored with `git checkout --` after it goes red:
 | drop the `ci`-only condition in V4 | `secrets`-kind hit |
 | drop the coverage floor run in V4 | new hard-path commit after the override |
 
-Live check after merge (operator machine): `git fetch origin tag v2026.9.21` in `~/dev/hermes-agent`. Add the `[vendor_fork]` block to the operator `kit.toml`. Rerun the hook on `dwarves/v2026.9.21-personal` with a dry payload. Expect `judging 36 commit(s) since upstream tag v2026.9.21`, then a block on `.github/dependabot.yml` that one `vendor-fork` override clears (with T2b).
+Live check after merge (operator machine): `git fetch origin tag v2026.9.21` in `~/dev/hermes-agent`. Add the `[vendor_fork]` block to the operator `kit.toml`. Rerun the hook on `mirror/v2026.9.21-personal` with a dry payload. Expect `judging 36 commit(s) since upstream tag v2026.9.21`, then a block on `.github/dependabot.yml` that one `vendor-fork` override clears (with T2b).
 
 ## After state
 
 - A push of a configured vendor fork branch is judged on the commits above its upstream tag: 36 commits, not 33,636.
 - A real hard-path change in the patch stack still blocks. A `ci` hit clears with one covering `vendor-fork` override (if V4 is approved) or the full lane's gates. Every other kind needs the full lane's gates.
 - Every other repo and branch behaves exactly as today, including a feature branch inside the fork repo.
-- The operator adds to `~/.config/dwarves-kit/kit.toml`: `[vendor_fork]`, `repo = "~/dev/hermes-agent"`, `branch = "dwarves/<tag>-personal"`, `committers = "nntruonghan@gmail.com"`.
+- The operator adds to `~/.config/devkit/kit.toml`: `[vendor_fork]`, `repo = "~/dev/hermes-agent"`, `branch = "mirror/<tag>-personal"`, `committers = "nntruonghan@gmail.com"`.
 
 ## Design
 

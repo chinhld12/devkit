@@ -6,11 +6,11 @@ Relates-to: SPEC-097 (ledger durability, the origin), SPEC-182 (stats plane; D2 
 
 ## Decision (one line)
 
-Every durable ledger the kit writes resolves its root through exactly ONE function, `kit_resolve_log_dir` in `lib/telemetry/kit-log-dir.sh`, whose default lives OUTSIDE `~/.claude/` (the plugin reinstall blast zone), whose precedence is `KIT_LEDGER_DIR` -> `DWARVES_KIT_LOG_DIR` -> `kit.toml [ledger].location` -> XDG state, and which FAILS LOUD rather than resolve a root it cannot trust.
+Every durable ledger the kit writes resolves its root through exactly ONE function, `kit_resolve_log_dir` in `lib/telemetry/kit-log-dir.sh`, whose default lives OUTSIDE `~/.claude/` (the plugin reinstall blast zone), whose precedence is `KIT_LEDGER_DIR` -> `DEVKIT_LOG_DIR` -> `kit.toml [ledger].location` -> XDG state, and which FAILS LOUD rather than resolve a root it cannot trust.
 
 ## Context
 
-**The incident.** Until SPEC-097 the run corpus defaulted to `~/.claude/dwarves-kit/logs`, inside the plugin's own state directory. That directory holds the real `logs/` beside symlinks (`lib`, `AGENTS.md`, `WORKFLOW.md`) that a plugin reinstall regenerates. On **2026-07-01 a plugin reinstall recreated the directory and wiped the entire run corpus.** Telemetry that cannot survive a reinstall cannot feed `/kit:retro` or the SPEC-073 effectiveness eval, which is the only reason the corpus exists. This was not a near-miss; the history was gone.
+**The incident.** Until SPEC-097 the run corpus defaulted to `~/.claude/devkit/logs`, inside the plugin's own state directory. That directory holds the real `logs/` beside symlinks (`lib`, `AGENTS.md`, `WORKFLOW.md`) that a plugin reinstall regenerates. On **2026-07-01 a plugin reinstall recreated the directory and wiped the entire run corpus.** Telemetry that cannot survive a reinstall cannot feed `/kit:retro` or the SPEC-073 effectiveness eval, which is the only reason the corpus exists. This was not a near-miss; the history was gone.
 
 **Why a resolver and not just a better default.** The corpus is written by many hands: the gate ledger, the proof ledger, the lane classifier's downgrade log, the precedent index, mega-merge, and (since 2026-07-14) the overnight queue's journal. A path constant copied into six libs is six places for the next default to drift, and drift here is silent: nothing errors, the writes just land somewhere the readers do not look. The property that matters is not "the default is good" but "there is exactly one place the default lives."
 
@@ -31,9 +31,9 @@ Every durable ledger the kit writes resolves its root through exactly ONE functi
 | # | Source | Resolves to | Why it is at this level |
 |---|---|---|---|
 | 1 | `$KIT_LEDGER_DIR` | the literal value | the canonical knob (SPEC-182 D2). Essential-tier config, one root per consumer. Wins over everything. |
-| 2 | `$DWARVES_KIT_LOG_DIR` | the literal value | back-compat alias, the pre-SPEC-182 name. Kept because every existing test pin and the live corpus resolve through it; retiring it would be churn with no gain. |
+| 2 | `$DEVKIT_LOG_DIR` | the literal value | back-compat alias, the pre-SPEC-182 name. Kept because every existing test pin and the live corpus resolve through it; retiring it would be churn with no gain. |
 | 3 | `kit.toml` / `.kit.toml` `[ledger].location` | `isolated` -> `$PWD/.kit/logs`; `shared` or unset -> level 4; any other value -> that explicit path | the config layer, read via `lib/config/kit-config.sh` (project `.kit.toml` overrides kit-root `kit.toml`). Sits BELOW the env vars so a test or a one-off run can always override a project's committed config. |
-| 4 | `${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/logs` | the hardcoded default | the whole point: XDG state is the canonical home for persistent state, and it is **entirely outside `~/.claude`**, so no `~/.claude/dwarves-kit*` reinstall can reach it. |
+| 4 | `${XDG_STATE_HOME:-$HOME/.local/state}/devkit/logs` | the hardcoded default | the whole point: XDG state is the canonical home for persistent state, and it is **entirely outside `~/.claude`**, so no `~/.claude/devkit*` reinstall can reach it. |
 
 **3. Set-but-empty is FATAL, never a fall-through.** A `KIT_LEDGER_DIR` that is SET but EMPTY makes `kit_resolve_log_dir` print a diagnostic to stderr and `return 1`. It does not fall through to the next level. The distinction is deliberate: a genuinely UNSET variable means "I have no opinion, use the chain" (erroring there would break every existing consumer), while a set-but-empty one means a caller computed a root and got nothing, and continuing would append to a relative path. Callers use the `LOG_DIR="$(kit_resolve_log_dir)" || exit 1` form so the failure is clean. `lib/queue/queue.sh` adds a second belt for the same footgun: it refuses a journal path of `/queue-journal.tsv` or `queue-journal.tsv` outright, because it is the one launcher that runs unattended overnight and a silently-misplaced journal there means the whole night's history lands in the filesystem root.
 

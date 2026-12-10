@@ -5,7 +5,7 @@
 # to the spec the ship-gate will read and pins blob+head+porcelain; close writes the
 # round's GATE/OUTCOME records in a fixed order; `| ROUND |` lines are additive.
 #
-# Isolation: every case runs under a fresh DWARVES_KIT_LOG_DIR in its own mktemp dir,
+# Isolation: every case runs under a fresh DEVKIT_LOG_DIR in its own mktemp dir,
 # and each git repo is a fresh mktemp repo on feat/vr-<case>.
 #
 # Run: bash tests/test-gate-validate-round.sh        (all cases)
@@ -31,7 +31,7 @@ cleanup() { local d; for d in "${TMPS[@]:-}"; do [ -n "$d" ] && rm -rf "$d" 2>/d
 trap cleanup EXIT
 
 LOGD=""
-gl() { env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
+gl() { env DEVKIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
 new_log() { LOGD="$(_mk)/logs"; mkdir -p "$LOGD/runs"; }
 ledger() { printf '%s/runs/%s.log' "$LOGD" "$1"; }
 
@@ -143,12 +143,12 @@ if want C1b; then
   for leg in plain outside otherrepo subdir gitdir gitcommon; do
     i=$((i+1)); new_log
     case "$leg" in
-      plain)     T="$(cd "$R" && env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b "$SP")" ;;
-      outside)   T="$(cd "$(_mk)" && env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b "$SP")" ;;
-      otherrepo) T="$(cd "$OTHER" && env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b "$SP")" ;;
-      subdir)    T="$(cd "$SUB" && env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b ../docs/specs/SPEC-001-vr-c1b.md)" ;;
-      gitdir)    T="$(cd "$R" && env GIT_DIR="$OTHER/.git" DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b "$SP")" ;;
-      gitcommon) T="$(cd "$R" && env GIT_COMMON_DIR="$OTHER/.git" DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b "$SP")" ;;
+      plain)     T="$(cd "$R" && env DEVKIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b "$SP")" ;;
+      outside)   T="$(cd "$(_mk)" && env DEVKIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b "$SP")" ;;
+      otherrepo) T="$(cd "$OTHER" && env DEVKIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b "$SP")" ;;
+      subdir)    T="$(cd "$SUB" && env DEVKIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b ../docs/specs/SPEC-001-vr-c1b.md)" ;;
+      gitdir)    T="$(cd "$R" && env GIT_DIR="$OTHER/.git" DEVKIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b "$SP")" ;;
+      gitcommon) T="$(cd "$R" && env GIT_COMMON_DIR="$OTHER/.git" DEVKIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c1b "$SP")" ;;
     esac
     RC=$?
     assert "C1b $leg: open exits 0" "$([ "$RC" -eq 0 ]; echo $?)"
@@ -300,7 +300,7 @@ if want C11a; then
   # makes (the shim fails exactly that subcommand and execs real git otherwise)
   for sub in hash-object rev-parse status; do
     SHIM="$(gitshim "$sub")"
-    refuse 1 "C11a open: git $sub failure maps to exit 1" vr-c11 env PATH="$SHIM:/usr/bin:/bin" DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c11 "$SP"
+    refuse 1 "C11a open: git $sub failure maps to exit 1" vr-c11 env PATH="$SHIM:/usr/bin:/bin" DEVKIT_LOG_DIR="$LOGD" bash "$GL" validate-round open vr-c11 "$SP"
   done
 
   # open over open / over a hand-written closing
@@ -793,7 +793,7 @@ x" "r"
     new_log; T="$(gl validate-round open vr-c11b "$SP")"
     SHIM="$(gitshim "$sub")"
     BEFORE="$(cat "$(ledger vr-c11b)")"
-    env PATH="$SHIM:/usr/bin:/bin" DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" validate-round close vr-c11b "$T" $KEYS 'r6=design-bearing=yes pass' >/dev/null 2>&1; RC=$?
+    env PATH="$SHIM:/usr/bin:/bin" DEVKIT_LOG_DIR="$LOGD" bash "$GL" validate-round close vr-c11b "$T" $KEYS 'r6=design-bearing=yes pass' >/dev/null 2>&1; RC=$?
     assert "C11b git $sub failure in close exits 1 (never 128)" "$([ "$RC" = 1 ]; echo $?)"
     assert "C11b git $sub failure wrote nothing" "$([ "$(cat "$(ledger vr-c11b)")" = "$BEFORE" ]; echo $?)"
   done
@@ -828,12 +828,12 @@ EOF
   grep -v ' | ROUND | ' "$F1" > "$D2/runs/vr-c12.log"
   # marker-keyed readers: byte-identical across the two ledgers
   for v in "check full vr-c12" "progress vr-c12 full" "descent vr-c12 full" "outcome-read vr-c12" "outcome-read vr-c12 design-record"; do
-    O1="$(env DWARVES_KIT_LOG_DIR="$D1" bash "$GL" $v 2>/dev/null)"; R1=$?
-    O2="$(env DWARVES_KIT_LOG_DIR="$D2" bash "$GL" $v 2>/dev/null)"; R2=$?
+    O1="$(env DEVKIT_LOG_DIR="$D1" bash "$GL" $v 2>/dev/null)"; R1=$?
+    O2="$(env DEVKIT_LOG_DIR="$D2" bash "$GL" $v 2>/dev/null)"; R2=$?
     assert "C12 '$v' byte-identical (rc $R1/$R2)" "$([ "$R1" = "$R2" ] && [ "$O1" = "$O2" ]; echo $?)"
   done
-  O1="$(env DWARVES_KIT_LOG_DIR="$D1" bash "$GL" report --period month 2>/dev/null)"
-  O2="$(env DWARVES_KIT_LOG_DIR="$D2" bash "$GL" report --period month 2>/dev/null)"
+  O1="$(env DEVKIT_LOG_DIR="$D1" bash "$GL" report --period month 2>/dev/null)"
+  O2="$(env DEVKIT_LOG_DIR="$D2" bash "$GL" report --period month 2>/dev/null)"
   assert "C12 report --period month non-empty (run inside the window)" "$([ -n "$O1" ] && { trap '' PIPE; echo "$O1" | grep -q 'vr-c12'; } && echo 0 || echo 1)"
   # The header's `since <now-30d>` stamp has one-second resolution and the two calls run
   # back to back, so a second boundary between them moves it. Mask the stamp; the rows
@@ -842,8 +842,8 @@ EOF
   O2="$(printf '%s\n' "$O2" | sed 's/since [0-9T:Z-]*)/since STAMP)/')"
   assert "C12 report --period month byte-identical" "$([ "$O1" = "$O2" ]; echo $?)"
   # python marker readers
-  A1="$(env DWARVES_KIT_LOG_DIR="$D1" python3 -c "import sys,os;from pathlib import Path;sys.path.insert(0,'$KIT_DIR/lib/stats/src');from stats.adapters import read_kit_gates;print(read_kit_gates(Path(os.environ['DWARVES_KIT_LOG_DIR'])/'runs'))" 2>/dev/null)"
-  A2="$(env DWARVES_KIT_LOG_DIR="$D2" python3 -c "import sys,os;from pathlib import Path;sys.path.insert(0,'$KIT_DIR/lib/stats/src');from stats.adapters import read_kit_gates;print(read_kit_gates(Path(os.environ['DWARVES_KIT_LOG_DIR'])/'runs'))" 2>/dev/null)"
+  A1="$(env DEVKIT_LOG_DIR="$D1" python3 -c "import sys,os;from pathlib import Path;sys.path.insert(0,'$KIT_DIR/lib/stats/src');from stats.adapters import read_kit_gates;print(read_kit_gates(Path(os.environ['DEVKIT_LOG_DIR'])/'runs'))" 2>/dev/null)"
+  A2="$(env DEVKIT_LOG_DIR="$D2" python3 -c "import sys,os;from pathlib import Path;sys.path.insert(0,'$KIT_DIR/lib/stats/src');from stats.adapters import read_kit_gates;print(read_kit_gates(Path(os.environ['DEVKIT_LOG_DIR'])/'runs'))" 2>/dev/null)"
   assert "C12 read_kit_gates identical" "$([ -n "$A1" ] && [ "$A1" = "$A2" ]; echo $?)"
   M1="$(python3 -c "import sys;sys.path.insert(0,'$KIT_DIR/lib/mega');import importlib.util;spec=importlib.util.spec_from_file_location('mr','$KIT_DIR/lib/mega/mega-report.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);print(m.parse_ledger('$D1','vr-c12'))" 2>/dev/null)"
   M2="$(python3 -c "import sys;sys.path.insert(0,'$KIT_DIR/lib/mega');import importlib.util;spec=importlib.util.spec_from_file_location('mr','$KIT_DIR/lib/mega/mega-report.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);print(m.parse_ledger('$D2','vr-c12'))" 2>/dev/null)"
@@ -860,12 +860,12 @@ EOF
   sed "s|$D2|LOGDIR|g" "$KR/docs/verification/generated/d2.md" > "$KR/d2.norm" 2>/dev/null
   assert "C12 proof-table generated output identical modulo ledger path" "$([ "$G1_RC" = 0 ] && cmp -s "$KR/d1.norm" "$KR/d2.norm"; echo $?)"
   # pitch/execute greps
-  S1="$(env DWARVES_KIT_LOG_DIR="$D1" bash "$GL" show vr-c12 | grep -Ei '\| GATE \| (grill|validate) \| ' | tail -1)"
-  S2="$(env DWARVES_KIT_LOG_DIR="$D2" bash "$GL" show vr-c12 | grep -Ei '\| GATE \| (grill|validate) \| ' | tail -1)"
+  S1="$(env DEVKIT_LOG_DIR="$D1" bash "$GL" show vr-c12 | grep -Ei '\| GATE \| (grill|validate) \| ' | tail -1)"
+  S2="$(env DEVKIT_LOG_DIR="$D2" bash "$GL" show vr-c12 | grep -Ei '\| GATE \| (grill|validate) \| ' | tail -1)"
   assert "C12 execute/pitch GATE greps identical" "$([ "$S1" = "$S2" ]; echo $?)"
   # last-timestamp readers: identical except the moved last ts / derived value
-  H1="$(env DWARVES_KIT_LOG_DIR="$D1" bash "$GL" history --json 2>/dev/null | grep vr-c12)"
-  H2="$(env DWARVES_KIT_LOG_DIR="$D2" bash "$GL" history --json 2>/dev/null | grep vr-c12)"
+  H1="$(env DEVKIT_LOG_DIR="$D1" bash "$GL" history --json 2>/dev/null | grep vr-c12)"
+  H2="$(env DEVKIT_LOG_DIR="$D2" bash "$GL" history --json 2>/dev/null | grep vr-c12)"
   N1="$(echo "$H1" | sed -E "s/${TSD}T[0-9:]+Z/TS/g")"; N2="$(echo "$H2" | sed -E "s/${TSD}T[0-9:]+Z/TS/g")"
   assert "C12 history identical modulo timestamps" "$([ "$N1" = "$N2" ] && [ "$H1" != "$H2" ]; echo $?)"
   RS1="$(python3 -c "import importlib.util;spec=importlib.util.spec_from_file_location('rp','$KIT_DIR/lib/bench/report.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);r=m.run_summary('$F1');print({k:v for k,v in r.items() if k!='t1'},r['t1'])" 2>/dev/null)"
@@ -878,8 +878,8 @@ EOF
   DSH2="$(python3 -c "import importlib.util;spec=importlib.util.spec_from_file_location('db','$KIT_DIR/lib/bench/dashboard.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);rows=m.collect_runs('$D2');print([{k:v for k,v in r.items() if k!='t1'} for r in rows],[r['t1'] for r in rows])" 2>/dev/null)"
   assert "C12 dashboard.collect_runs identical modulo t1" "$([ -n "$DSH1" ] && [ "${DSH1% \[*}" = "${DSH2% \[*}" ] && [ "$DSH1" != "$DSH2" ]; echo $?)"
   # lane-telemetry report: same rows modulo the `last` column timestamp
-  T1o="$(env DWARVES_KIT_LOG_DIR="$D1" bash "$KIT_DIR/lib/telemetry/lane-telemetry.sh" report 2>/dev/null | sed -E "s/${TSD}T[0-9:]+Z/TS/g")"
-  T2o="$(env DWARVES_KIT_LOG_DIR="$D2" bash "$KIT_DIR/lib/telemetry/lane-telemetry.sh" report 2>/dev/null | sed -E "s/${TSD}T[0-9:]+Z/TS/g")"
+  T1o="$(env DEVKIT_LOG_DIR="$D1" bash "$KIT_DIR/lib/telemetry/lane-telemetry.sh" report 2>/dev/null | sed -E "s/${TSD}T[0-9:]+Z/TS/g")"
+  T2o="$(env DEVKIT_LOG_DIR="$D2" bash "$KIT_DIR/lib/telemetry/lane-telemetry.sh" report 2>/dev/null | sed -E "s/${TSD}T[0-9:]+Z/TS/g")"
   assert "C12 lane-telemetry report identical modulo timestamps" "$([ -n "$T1o" ] && [ "$T1o" = "$T2o" ]; echo $?)"
 fi
 

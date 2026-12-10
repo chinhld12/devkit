@@ -122,7 +122,7 @@ commands under a different shell grammar needs its own review of the character s
 | Keep the regex-whitelist shape but require every regex to end in `$` (anchor both ends) | Closes the git-subcommand-only and find-presence-only gaps for the SPECIFIC patterns rewritten, but a `$`-anchored regex still cannot express "no `-delete` token anywhere among these args" without turning into the same per-flag enumeration this spec ends up doing anyway. Anchoring is necessary but not sufficient, so the fix goes straight to explicit flag lists rather than a halfway regex patch that still needs a second pass. |
 | Keep the character denylist but add the newly found smuggle characters to it (`"`, `'`, `\`, `$`, `{`, `}`) | The validation pass is the proof that this list never stays complete: it found five characters the first draft missed, and a sixth idea (history expansion `!`, `^` substitution, `[` globbing) would be next. The character set a command is allowed to contain is enumerable and small; the set of characters that can hurt is not. An allowlist is strictly easier to audit here. |
 | Unquote/unescape tokens before the Stage F scan instead of banning the metacharacters | Re-implementing bash's expansion rules inside a bash hook is exactly the partial-parser shape rejected above, and every unhandled expansion reintroduces the same bug. Banning the characters is simpler and the failure mode is only an extra prompt. |
-| Retire the Bash half and express the approved list as native `permissions.allow` rules in settings.json | `permissions.allow` is a Claude-Code-only surface; the hook form is the shape the kit can carry to other runtimes (the Codex adapter already ports the spine hooks via `hooks/codex-hooks.json` / `lib/codex/repin.sh`), and only the hook emits the per-stage `DWARVES_KIT_DEBUG` reason when a command falls through. Native rules also cannot express the staged checks (character allowlist, per-subcommand flag sets), so the equivalent rule list would be a coarser approximation with the same presence-check shape this fix removes. |
+| Retire the Bash half and express the approved list as native `permissions.allow` rules in settings.json | `permissions.allow` is a Claude-Code-only surface; the hook form is the shape the kit can carry to other runtimes (the Codex adapter already ports the spine hooks via `hooks/codex-hooks.json` / `lib/codex/repin.sh`), and only the hook emits the per-stage `DEVKIT_DEBUG` reason when a command falls through. Native rules also cannot express the staged checks (character allowlist, per-subcommand flag sets), so the equivalent rule list would be a coarser approximation with the same presence-check shape this fix removes. |
 | **Chosen: single-line + character allowlist gate, then a first-word allowlist, then an explicit safe-flag allowlist for every tool that has a write-capable option** | Directly implements "positively confirm read-only." Each stage is independently simple to read and to test; a character absent from Stage B, a tool absent from the first-word lists, or a flag absent from its safe-flag list is excluded by construction rather than by someone remembering to add it to a denylist. |
 
 ## Picture
@@ -204,8 +204,8 @@ Every check below runs in the order shown; the first failing check falls through
 invariant). The stale header comment at the top of the hook (the "SECURITY: Rejects any command
 containing pipe operators" lines) is rewritten to describe this contract, one line per stage,
 with Stage B named as a character allowlist. Every fall-through (the NUL guard and each stage)
-emits one `DWARVES_KIT_DEBUG=1` stderr line naming the stage and the failed check (same
-`[dwarves-kit:permission]` prefix as the existing debug lines), so an unexpected prompt is
+emits one `DEVKIT_DEBUG=1` stderr line naming the stage and the failed check (same
+`[devkit:permission]` prefix as the existing debug lines), so an unexpected prompt is
 diagnosable. Each line carries a stable grep-able token per fall-through point (`nul-guard`,
 `stage-a`, `stage-b`, `stage-c`, `stage-e`, `stage-f`); AC6 pins them.
 
@@ -385,7 +385,7 @@ appears on a code line of the hook (comment lines skipped, so prose cannot trip 
 
 | Class | Consequence | Why acceptable | Detection |
 |---|---|---|---|
-| A safe command uses a flag not yet on its tool's safe list (e.g. `git log --follow`) | Falls through to the normal prompt instead of auto-approving | The stated failure mode: never a false approve, only an extra prompt. The safe-flag lists can be extended later, named as a follow-up, without touching Stages A-C. | The prompt itself is the signal; `DWARVES_KIT_DEBUG=1` names `stage-f` as the refusing stage. |
+| A safe command uses a flag not yet on its tool's safe list (e.g. `git log --follow`) | Falls through to the normal prompt instead of auto-approving | The stated failure mode: never a false approve, only an extra prompt. The safe-flag lists can be extended later, named as a follow-up, without touching Stages A-C. | The prompt itself is the signal; `DEVKIT_DEBUG=1` names `stage-f` as the refusing stage. |
 | A safe command contains a banned character: a quote (`git log --format="%h %s"`, `find . -name '*.md'`), a backslash, a `$VAR`, a brace group, or any non-ASCII byte | Falls through to the normal prompt | These are exactly the smuggle characters: a quoted, escaped, or expanded `-flag` defeats any text-level leading-`-` check because bash restores the dash at run time. Banning them outright is what makes Stage F's "starts with `-`" test mean anything. The cost is an occasional prompt on a safe command. | The prompt itself; the `stage-b` debug line names the cause. |
 | An unquoted `*` in a Stage-D command (`ls *.md`, `cat *`) glob-expands to a filename the scan never saw, potentially one literally named like a flag | The planted name lands as a flag to a Stage-D tool | Stage D's admission criterion is "no flag on this tool writes or execs", verified per tool, so a planted flag-looking filename is harmless there. For gated tools `*` is banned outright (Stage F rule 1), so the same trick cannot reach find/git/file. | None needed at run time: harmlessness follows from the per-tool admission check. The gated-tool side is pinned by group-(a) cases a32-a34. |
 | Commands execute under the harness's non-interactive bash or zsh | Stage B's allowlist is derived from bash/zsh expansion rules | Recorded assumption: a runtime that executes Bash-tool commands under a different grammar (fish, PowerShell, cmd) needs its own review of the character set. The real Claude Code zsh shell snapshot is not default options: it enables `extendedglob`, `nocaseglob`, `autocd`, `cdablevars`, and `pathdirs`; probing the allowlist under that snapshot found no bypass (the extra glob characters extendedglob arms, `#`/`^`/`~`, only act on a pattern when globbing runs, and the only allowlisted glob char `*` is banned in gated-tool args; `nocaseglob` only changes match case; `autocd`/`cdablevars`/`pathdirs` act on command position or `cd`, and `cd` is never approved). Under zsh the only extra expansion the allowlist permits is `=word` at word start, which expands `word` to its absolute path (`=ls` -> `/bin/ls`); it only ever yields a path, never a `-`-token or a second command, so it is harmless. Out of scope beyond bash/zsh. | No hook-side detection. A wrong-grammar runtime surfaces as unexplained prompts (the fail-closed direction); an approval a grammar did not earn would only be caught by re-running the audit that produced this spec. |
@@ -414,7 +414,7 @@ permanent pin even when the old hook already rejected it by accident.
 - AC5: `sed -i ...` and `sort -o ...` do not auto-approve, and neither `sed` nor `sort` appears
   as a word on any code line of the rewritten hook source (comment lines are skipped, so prose
   cannot trip the check; grep-checkable, pinned by a test).
-- AC6: every instrumented fall-through emits its `DWARVES_KIT_DEBUG=1` stderr line carrying
+- AC6: every instrumented fall-through emits its `DEVKIT_DEBUG=1` stderr line carrying
   the stage token (`nul-guard`, `stage-a`, `stage-b`, `stage-c`, `stage-e`, `stage-f`); one
   representative input per stage asserts the token appears on stderr (## Test plan group (c)).
 
@@ -527,7 +527,7 @@ pinned here:**
 | b26 | `git status` with payload `.cwd` = `$KIT_DIR` (a real work tree) | the `.cwd`-driven probe path approves inside a work tree (b1/b2 already pin the `$PWD` fallback, the suite runs inside the repo) |
 | b27 | `git log --oneline -5` with payload `.cwd` = `$KIT_DIR` | same, on a Stage-F subcommand |
 
-**Group (c), debug lines (AC6):** six cases, each runs the hook with `DWARVES_KIT_DEBUG=1`,
+**Group (c), debug lines (AC6):** six cases, each runs the hook with `DEVKIT_DEBUG=1`,
 discards stdout, and asserts stderr carries the pinned stage token. One representative input
 per instrumented fall-through:
 

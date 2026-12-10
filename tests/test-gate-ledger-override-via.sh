@@ -10,16 +10,16 @@ set -uo pipefail
 KIT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 GL="$KIT_DIR/lib/gate/gate-ledger.sh"
 CONFORM="$KIT_DIR/lib/stats/tests/lib/conform.sh"
-# Pin the operator config layer so a real ~/.config/dwarves-kit never reaches the resolver.
+# Pin the operator config layer so a real ~/.config/devkit never reaches the resolver.
 export KIT_CONFIG_OPERATOR="${TMPDIR:-/tmp}/kit-no-operator.$$"
-export DWARVES_KIT_LOG_DIR; DWARVES_KIT_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-trap 'rm -rf "$DWARVES_KIT_LOG_DIR" 2>/dev/null' EXIT
+export DEVKIT_LOG_DIR; DEVKIT_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
+trap 'rm -rf "$DEVKIT_LOG_DIR" 2>/dev/null' EXIT
 PASS=0; FAIL=0
 check() {
   if eval "$2"; then echo "  PASS $1"; PASS=$((PASS+1)); else echo "  FAIL $1"; FAIL=$((FAIL+1)); fi
 }
 gl() { bash "$GL" "$@"; }
-log() { cat "$DWARVES_KIT_LOG_DIR/runs/$1.log" 2>/dev/null; }
+log() { cat "$DEVKIT_LOG_DIR/runs/$1.log" 2>/dev/null; }
 # The override row for a phase, whole line.
 orow() { log "$1" | grep -F "| GATE | $2 | override |" | tail -1; }
 

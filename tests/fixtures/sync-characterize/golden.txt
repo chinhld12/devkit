@@ -887,7 +887,7 @@ lagging repo. See `_behind_count` for the never-fetch, fail-open contract and it
                                                               `<repo-name>__<ID>` (globally
                                                               unique even though ID-NNN prefixes
                                                               collide across some repos, see
-                                                              CLAUDE.md's dwarves-kit/ops-<NAME>
+                                                              CLAUDE.md's devkit/ops-<NAME>
                                                               ID- note). `--dry-run` is accepted
                                                               for forward-compat with a future
                                                               write-capable extension; `queue`
@@ -922,7 +922,7 @@ lagging repo. See `_behind_count` for the never-fetch, fail-open contract and it
                                                               but its sub-goals build in a
                                                               DIFFERENT one, e.g. kit-modularity:
                                                               ROADMAP in ops-<NAME>, PRs/
-                                                              branches in dwarves-kit).
+                                                              branches in devkit).
 
   board.sh sweep --registry <path> [--poster <cmd>] [--preflight <cmd>] [--on-clean <cmd>]
                   [--dry-run] ...
@@ -961,7 +961,7 @@ lagging repo. See `_behind_count` for the never-fetch, fail-open contract and it
                                                               the bots did; details follow as a second
                                                               message. Forwards to lib/sync/sweep/board-brief.
                                                               `health run` and `brief run` read their flags
-                                                              from --config FILE, $DWARVES_BOARD_CONFIG, or
+                                                              from --config FILE, $DEVKIT_BOARD_CONFIG, or
                                                               the board.json that `config data path config board.json` prints.
 
 Registry location: `--registry F` > $KIT_BOARDS_REGISTRY > `<repo-root>/_meta/boards.txt`.
@@ -978,7 +978,7 @@ zero-code-change, non-regressing registry format extension.
 CURRENT cwd, else cwd itself. The single-repo subcommands never need --repo-root; the shim that
 calls them always passes an explicit --backlog-file instead.
 
-DWARVES_KIT overrides where lib/board/backlog.sh + lib/board/parse-board.sh are found
+DEVKIT overrides where lib/board/backlog.sh + lib/board/parse-board.sh are found
 relative to this file (they are always siblings in lib/, so this only matters if board.sh is
 copied standalone).
 

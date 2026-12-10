@@ -39,7 +39,7 @@ One function answers that question for both readers: `prose_rag_engine_resolve`
 in `resolve.sh`, sourced by `bin/prose-rag` and by `lib/config/config.sh`'s
 binary seam, so the shim and `bash bin/config seams` can never disagree about
 whether an engine exists. It walks PATH and skips two impostors: a candidate whose
-first 200 bytes carry install.sh's `dwarves-kit CLI shim` marker (that wrapper only
+first 200 bytes carry install.sh's `devkit CLI shim` marker (that wrapper only
 execs this shim, it serves no recall), and a candidate whose real path is this shim
 itself (a copy or symlink of `bin/prose-rag` on PATH). It resolves only; it never
 executes a candidate.

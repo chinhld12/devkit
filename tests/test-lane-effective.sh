@@ -9,13 +9,13 @@ set -uo pipefail
 export KIT_CONFIG_OPERATOR="${TMPDIR:-/tmp}/kit-no-operator.$$"
 KIT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 GL="$KIT_DIR/lib/gate/gate-ledger.sh"
-export DWARVES_KIT_LOG_DIR; DWARVES_KIT_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
+export DEVKIT_LOG_DIR; DEVKIT_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 PASS=0; FAIL=0
 check() {
   if eval "$2"; then echo "  PASS $1"; PASS=$((PASS+1)); else echo "  FAIL $1"; FAIL=$((FAIL+1)); fi
 }
 gl() { bash "$GL" "$@"; }
-RUNS="$DWARVES_KIT_LOG_DIR/runs"; mkdir -p "$RUNS"
+RUNS="$DEVKIT_LOG_DIR/runs"; mkdir -p "$RUNS"
 log() { cat "$RUNS/$1.log" 2>/dev/null; }
 # write a legacy ledger by hand (old data is never produced by the validated writer)
 legacy() { # rid then ledger lines
@@ -47,11 +47,11 @@ echo "an overlay lane in lanes.d is declared"
 LD="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; printf ' 1. study  required\n' > "$LD/study.plan"
 gl start ov-no study study lesson lesson r >/dev/null 2>&1; RC=$?
 check "start lane 'study' without a drop-in: exit 64" '[ "$RC" -eq 64 ]'
-DWARVES_KIT_LANES_D="$LD" gl start ov-yes study study lesson lesson r >/dev/null 2>&1; RC=$?
+DEVKIT_LANES_D="$LD" gl start ov-yes study study lesson lesson r >/dev/null 2>&1; RC=$?
 check "start lane 'study' with a drop-in: accepted" '[ "$RC" -eq 0 ] && log ov-yes | grep -q "| START | lane=study "'
-ERR="$(DWARVES_KIT_LANES_D="$LD" gl start --amend ov-yes study study lesson lesson r 2>&1 >/dev/null)"; RC=$?
+ERR="$(DEVKIT_LANES_D="$LD" gl start --amend ov-yes study study lesson lesson r 2>&1 >/dev/null)"; RC=$?
 check "start --amend to an overlay lane is still refused (exit 64)" '[ "$RC" -eq 64 ]'
-check "the overlay START resolves as the effective lane" '[ "$(DWARVES_KIT_LANES_D="$LD" gl lane ov-yes | cut -f1)" = study ]'
+check "the overlay START resolves as the effective lane" '[ "$(DEVKIT_LANES_D="$LD" gl lane ov-yes | cut -f1)" = study ]'
 check "without the drop-in the same START reads as absent" '! gl lane ov-yes >/dev/null 2>&1'
 
 echo "the resolver order"
@@ -101,8 +101,8 @@ check "header full + a hand-written bare amend normal resolves full" '[ "$(ck c-
 check "a lane-lower line aimed at another lane does not sanction the amend" '[ "$(ck c-forged "$SPECF")" = full ]'
 check "tie in rank, plain START: the header answers (bug over normal)" '[ "$(ck c-hb-sn "$SPECB")" = bug ]'
 check "tie in rank, amend: the ledger lane answers" '[ "$(ck c-tie "$SPECB")" = normal ]'
-check "an overlay ledger lane never lowers a kit-lane header" '[ "$(DWARVES_KIT_LANES_D="$LD" ck c-ov "$SPECF")" = full ]'
-check "an overlay ledger lane with no header stays itself" '[ "$(DWARVES_KIT_LANES_D="$LD" ck c-ov "$SPECN")" = study ]'
+check "an overlay ledger lane never lowers a kit-lane header" '[ "$(DEVKIT_LANES_D="$LD" ck c-ov "$SPECF")" = full ]'
+check "an overlay ledger lane with no header stays itself" '[ "$(DEVKIT_LANES_D="$LD" ck c-ov "$SPECN")" = study ]'
 check "no header: the check lane is the ledger lane" '[ "$(ck c-hf-sn "$SPECN")" = normal ]'
 check "an empty header column prints a dash" '[ "$(gl lane c-hf-sn --spec "$SPECN" | cut -f3)" = - ]'
 
@@ -122,7 +122,7 @@ mkdir -p "$GT/docs/specs" "$GT/docs/verification" "$GT/docs/implementation-notes
 git -C "$GT" add -A; git -C "$GT" commit -qm init
 export KIT_CONFIG_OPERATOR="$KIT_DIR/tests/fixtures/gates-on"
 gate() { ( cd "$GT" && printf '{"tool_input":{"command":"git push -u origin HEAD"}}' \
-    | CLAUDE_PLUGIN_ROOT="$KIT_DIR" DWARVES_KIT_LOG_DIR="$DWARVES_KIT_LOG_DIR" bash "$KIT_DIR/hooks/ship-gate.sh" 2>"$GTERR" >/dev/null; echo $? ); }
+    | CLAUDE_PLUGIN_ROOT="$KIT_DIR" DEVKIT_LOG_DIR="$DEVKIT_LOG_DIR" bash "$KIT_DIR/hooks/ship-gate.sh" 2>"$GTERR" >/dev/null; echo $? ); }
 sg_case() { # slug, header lane, ledger lines (START lanes) -> prints gate exit; gates recorded for $4
   local slug="$1" hdr="$2" start="$3" gates="$4"
   git -C "$GT" switch -qc "feat/$slug"

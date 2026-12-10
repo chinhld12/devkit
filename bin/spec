@@ -2,7 +2,7 @@
 # bin/spec -- STABLE consumer entrypoint for the spec subsystem (every subsystem
 # gets its bin entry).
 #
-# Consumers reference THIS stable path, never a deep `$DWARVES_KIT/lib/spec/<file>.sh`
+# Consumers reference THIS stable path, never a deep `$DEVKIT/lib/spec/<file>.sh`
 # path, so an internal lib reorg never breaks them again. Forwards to the spec
 # subsystem entry, which owns the verb grammar.
 #

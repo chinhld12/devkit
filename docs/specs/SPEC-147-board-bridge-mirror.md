@@ -192,8 +192,8 @@ not buffered), so a caller piping this over `ssh` can persist the snapshot per-l
 arrive, even across the network boundary. `board.sh mirror --remote <user@host> [--remote-kit-
 path <path>]` ships the SAME plan over ONE `ssh` call: `ssh <host> "bash <remote-kit-
 path>/lib/board-mirror.sh apply-plan" < plan.ndjson`. The remote host is expected to already have
-a dwarves-kit checkout reachable at `--remote-kit-path` (default `~/.claude/dwarves-kit`, the
-existing `DWARVES_KIT` convention `ops-toolkit/_meta/board-all`'s shim already uses);
+a devkit checkout reachable at `--remote-kit-path` (default `~/.claude/devkit`, the
+existing `DEVKIT` convention `ops-toolkit/_meta/board-all`'s shim already uses);
 provisioning that checkout is a separate, later step, out of this sub-goal's scope. This
 mechanism is BUILT here but never exercised against a real remote host in this sub-goal (the
 live-Mini mirror is a later convergence-gate demo, per the contract); the local path is what the

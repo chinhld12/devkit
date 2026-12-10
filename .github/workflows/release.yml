@@ -20,6 +20,17 @@ concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
+# The repo uses sha256 object ids; actions/checkout inits a sha1 repo and cannot fetch from it.
+env:
+  CHECKOUT_SHA256: |
+    set -euo pipefail
+    git init -q --object-format=sha256 "$DEST"
+    auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')"
+    f() { git -C "$DEST" -c http.extraheader="$auth" fetch -q --no-tags "$REPO_URL" "$@"; }
+    if [ "$FULL" = 1 ]; then f '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'; f "$REF"; else f --depth=1 "$REF"; fi
+    git -C "$DEST" checkout -q --detach FETCH_HEAD
+    git -C "$DEST" remote add origin "$REPO_URL"
+
 jobs:
   release:
     name: release
@@ -53,13 +64,15 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Resolved release tag=$tag version=$version"
 
-      # Pinned to release SHA to defend against tag-replay supply-chain attack.
       - name: Checkout release tag
-        uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
-        with:
-          ref: refs/tags/${{ steps.tag.outputs.tag }}
-          fetch-depth: 0
-          persist-credentials: false
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REF: refs/tags/${{ steps.tag.outputs.tag }}
+          DEST: .
+          FULL: "1"
+        run: bash -c "$CHECKOUT_SHA256"
 
       - name: Verify VERSION matches tag
         env:

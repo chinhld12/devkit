@@ -68,10 +68,10 @@ if [ -f "$OPS_TOOLKIT_ROOT/MANIFEST.md" ]; then
     bad "MANIFEST.md has no ledger-observatory row"
   fi
 else
-  # No MANIFEST.md at this repo root: this tool now lives in dwarves-kit (05K), which has
+  # No MANIFEST.md at this repo root: this tool now lives in devkit (05K), which has
   # no top-level tools index equivalent to ops-toolkit's SPEC-044-lite MANIFEST.md as of
   # this writing. Per 05K's Quality bar, that gap is reported, not invented here.
-  echo "SKIP  no top-level tools index in this repo (dwarves-kit has no MANIFEST.md-equivalent yet; see 05K report)"
+  echo "SKIP  no top-level tools index in this repo (devkit has no MANIFEST.md-equivalent yet; see 05K report)"
 fi
 
 # ---- (b) no-orphan sweep -------------------------------------------------------------------

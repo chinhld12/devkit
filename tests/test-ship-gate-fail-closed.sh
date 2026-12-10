@@ -20,7 +20,7 @@ mkrepo() { # $1=dir  $2=adopted(yes/no)
 
 gate() { # $1=repo  $2=command  -> echoes exit code
   ( cd "$1" && printf '{"tool_input":{"command":"%s"}}' "$2" \
-      | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1; echo $? )
+      | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1; echo $? )
 }
 
 # 1. spec, NO lane, adopted -> BLOCK (exit 2)
@@ -41,8 +41,8 @@ lane_header_case() { # $1=slug  $2=header line
   printf '# Notes\nNo deviations; matches the spec verbatim\n' > "$d/docs/implementation-notes/$1.md"
   git -C "$d" add -A; git -C "$d" commit -qm spec
   while read -r g; do
-    DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/lib/gate/gate-ledger.sh" record "$1" "$g" ran "test" >/dev/null 2>&1
-  done < <(DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/lib/gate/gate-ledger.sh" required full)
+    DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/lib/gate/gate-ledger.sh" record "$1" "$g" ran "test" >/dev/null 2>&1
+  done < <(DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/lib/gate/gate-ledger.sh" required full)
   [ "$(gate "$d" 'git push -u origin HEAD')" = 0 ] \
     && ok "header '$2' parsed as lane full -> pass (exit 0)" \
     || no "header '$2' should parse as lane full and pass"
@@ -78,17 +78,17 @@ amend_case() {
   printf '# Notes\nNo deviations; matches the spec verbatim\n' > "$d/docs/implementation-notes/$1.md"
   git -C "$d" add -A; git -C "$d" commit -qm spec
   local GL="$KIT/lib/gate/gate-ledger.sh"
-  DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$GL" start "$1" "$2" "$2" spec-feature spec-feature r >/dev/null 2>&1
+  DEVKIT_LOG_DIR="$LOGDIR" bash "$GL" start "$1" "$2" "$2" spec-feature spec-feature r >/dev/null 2>&1
   case "$4" in
-    amend\ *) DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$GL" start --amend "$1" "${4#amend }" full spec-feature spec-feature r >/dev/null 2>&1 ;;
-    lower\ *) DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$GL" start --amend --lower --reason "test lowering" "$1" "${4#lower }" full spec-feature spec-feature r >/dev/null 2>&1 ;;
-    start\ *) DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$GL" start "$1" "${4#start }" full spec-feature spec-feature r >/dev/null 2>&1 ;;
+    amend\ *) DEVKIT_LOG_DIR="$LOGDIR" bash "$GL" start --amend "$1" "${4#amend }" full spec-feature spec-feature r >/dev/null 2>&1 ;;
+    lower\ *) DEVKIT_LOG_DIR="$LOGDIR" bash "$GL" start --amend --lower --reason "test lowering" "$1" "${4#lower }" full spec-feature spec-feature r >/dev/null 2>&1 ;;
+    start\ *) DEVKIT_LOG_DIR="$LOGDIR" bash "$GL" start "$1" "${4#start }" full spec-feature spec-feature r >/dev/null 2>&1 ;;
   esac
   while read -r g; do
-    DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$GL" record "$1" "$g" ran "test" >/dev/null 2>&1
-  done < <(DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$GL" required "$3")
+    DEVKIT_LOG_DIR="$LOGDIR" bash "$GL" record "$1" "$g" ran "test" >/dev/null 2>&1
+  done < <(DEVKIT_LOG_DIR="$LOGDIR" bash "$GL" required "$3")
   # a task-less spec counts as large on the normal lane, so it owes a validate disposition
-  DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$GL" record "$1" validate ran "test" >/dev/null 2>&1
+  DEVKIT_LOG_DIR="$LOGDIR" bash "$GL" record "$1" validate ran "test" >/dev/null 2>&1
   gate "$d" 'git push -u origin HEAD'
 }
 [ "$(amend_case amdone full normal 'lower normal')" = 0 ] && ok "spec full + amend --lower normal + normal gates -> pass (a sanctioned lowering clears full-only gates)" || no "amend --lower to normal should clear full-only gates"

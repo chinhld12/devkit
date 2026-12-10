@@ -10,13 +10,13 @@ set -uo pipefail
 export KIT_CONFIG_OPERATOR="${TMPDIR:-/tmp}/kit-no-operator.$$"
 KIT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 GL="$KIT_DIR/lib/gate/gate-ledger.sh"
-export DWARVES_KIT_LOG_DIR; DWARVES_KIT_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
+export DEVKIT_LOG_DIR; DEVKIT_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 PASS=0; FAIL=0
 check() {
   if eval "$2"; then echo "  PASS $1"; PASS=$((PASS+1)); else echo "  FAIL $1"; FAIL=$((FAIL+1)); fi
 }
 gl() { bash "$GL" "$@"; }
-log() { cat "$DWARVES_KIT_LOG_DIR/runs/$1.log" 2>/dev/null; }
+log() { cat "$DEVKIT_LOG_DIR/runs/$1.log" 2>/dev/null; }
 eff() { log "$1" | grep -E '\| START(-AMEND)? \|' | tail -1 | sed -nE 's/.*lane=([a-z-]+).*/\1/p'; }
 fresh() { gl start "$1" "$2" "$2" feature feature r >/dev/null 2>&1; }   # rid lane
 

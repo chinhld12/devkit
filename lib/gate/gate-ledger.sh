@@ -93,7 +93,7 @@ source "$GATE_DIR/lane-data.sh" || { echo "FATAL: lib/gate/lane-data.sh missing 
 # --kit-lanes (check only): lane reads use the kit root file only (no project, no operator overlay). Set per call, never exported.
 LANES_KIT_ONLY=""
 # Durable run-telemetry root: resolve + one-time additive migration out of the
-# ~/.claude/dwarves-kit reinstall blast zone. One resolver, no hard-coded default here.
+# ~/.claude/devkit reinstall blast zone. One resolver, no hard-coded default here.
 # shellcheck source=lib/telemetry/kit-log-dir.sh
 source "$LIB_ROOT/telemetry/kit-log-dir.sh" || { echo "FATAL: lib/telemetry/kit-log-dir.sh missing or unreadable" >&2; exit 1; }
 # The ONE append substrate: row-append + root-location live here, not re-implemented
@@ -367,7 +367,7 @@ actions() {
 #
 # `phase=` (rung-4 redteam cost checkpoint) is an OPTIONAL, purely additive key: when given, the
 # TOKENS line is scoped to one gate phase (e.g. `phase=redteam`) instead of the whole rid. The
-# `kit_gates` reader (lib/stats read_kit_gates, dwarves-kit lib/stats) pairs a phase-scoped TOKENS
+# `kit_gates` reader (lib/stats read_kit_gates, devkit lib/stats) pairs a phase-scoped TOKENS
 # line to its GATE row the SAME way it already pairs an `| OUTCOME |` bracket: FIFO per (rid,
 # phase), so a `cost=` value lands on the matching gate row instead of only the rid-wide total
 # lane-telemetry's `_token_agg` already reads. Omitting `phase=` reproduces the exact pre-existing
@@ -811,12 +811,11 @@ check() {
 plan() {
   local lane="${1:-}"; [ -n "$lane" ] || { echo "usage: plan <lane>" >&2; return 64; }
   # Overlay lanes: a vertical kit (learning-kit etc.) drops <lane>.plan into
-  # ~/.config/devkit/lanes.d/ (or the old ~/.config/dwarves-kit/lanes.d/) ("N. phase level" lines, same shape as this
+  # ~/.config/devkit/lanes.d/ ("N. phase level" lines, same shape as this
   # verb's output). Drop-in wins over "unknown lane", never over a kit.toml lane.
   local rows known=1; rows="$(lane_cells "$lane")" || known=0
   if [ "$known" = 0 ]; then
-    local dropin="${DWARVES_KIT_LANES_D:-$HOME/.config/devkit/lanes.d}/$lane.plan"
-    [ -f "$dropin" ] || [ -n "${DWARVES_KIT_LANES_D:-}" ] || dropin="$HOME/.config/dwarves-kit/lanes.d/$lane.plan"
+    local dropin="${DEVKIT_LANES_D:-$HOME/.config/devkit/lanes.d}/$lane.plan"
     if [ -f "$dropin" ]; then
       grep -E '^[[:space:]]*[0-9]+\.[[:space:]]' "$dropin"
       return 0

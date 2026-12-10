@@ -81,11 +81,11 @@ Mutation: git checkout HEAD~1 -- install.sh lib/adopt.sh
 Changed: install.sh, lib/adopt.sh
 Exit: 1 (under mutation, RED expected)
 Output:
-  NOT ok - out-of-place install.sh did not copy settings.json into <tmp>/.claude/dwarves-kit/settings.json
+  NOT ok - out-of-place install.sh did not copy settings.json into <tmp>/.claude/devkit/settings.json
   NOT ok - installed adopt.sh after out-of-place install.sh did not wire .claude/settings.json (exists=no, hooks=[])
   NOT ok - installed adopt.sh --with cosmetic did not wire cosmetic hooks (hooks=[])
   NOT ok - missing kit settings.json: adopt.sh stayed silent or failed (rc=0, out=[adopt: <tmp> (updated)])
-  NOT ok - install.sh --uninstall left settings.json behind in <tmp>/.claude/dwarves-kit/
+  NOT ok - install.sh --uninstall left settings.json behind in <tmp>/.claude/devkit/
   NOT ok - in-place symlink checkout install failed (hooks=[])
   NOT ok - plugin compat install misbehaved (link=no, out=[adopt: <tmp> (updated)])
   ok - in-place plugin cache install leaves project settings.json alone without warning
@@ -102,7 +102,7 @@ Verdict: PASS
 
 ## Rollback
 
-Revert the fix commit (`git revert c4868698`). No external state, schema, or live user config is migrated; any already-installed `$CLAUDE_DIR/dwarves-kit/settings.json` copy or symlink can be removed directly or left inert, and `install.sh --uninstall` removes it cleanly.
+Revert the fix commit (`git revert c4868698`). No external state, schema, or live user config is migrated; any already-installed `$CLAUDE_DIR/devkit/settings.json` copy or symlink can be removed directly or left inert, and `install.sh --uninstall` removes it cleanly.
 
 ## Not proven
 

@@ -4,7 +4,7 @@
 # (session-intel, session-observe, session-recall, session-report,
 # session-semantic) into one `session <verb>` grammar (plus `audit`, which has no prefixed CLI); deep lib paths unchanged.
 #
-# Consumers reference THIS stable path, never a deep `$DWARVES_KIT/lib/session/<x>`
+# Consumers reference THIS stable path, never a deep `$DEVKIT/lib/session/<x>`
 # path, so an internal lib reorg never breaks them again.
 #
 # Usage: session <intel|observe|recall|report|semantic|audit> <args...>

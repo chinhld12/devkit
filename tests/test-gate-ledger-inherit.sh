@@ -4,7 +4,7 @@
 # validated spec's spec-level gates onto a task branch rid, and refuses, writing nothing, when
 # the parent's ledger does not hold `ran` as the last state for every one of them.
 #
-# Isolation: every case runs under a fresh DWARVES_KIT_LOG_DIR with KIT_LEDGER_DIR unset, so
+# Isolation: every case runs under a fresh DEVKIT_LOG_DIR with KIT_LEDGER_DIR unset, so
 # reads and writes land in one temp root and the real machine corpus is never touched.
 #
 # Run: bash tests/test-gate-ledger-inherit.sh   (exit 0 = all AC green)
@@ -31,7 +31,7 @@ new_log() { LOGD="$(_mk)/logs"; mkdir -p "$LOGD/runs"; GLX="$GL"; }
 # Run the verb; stdout -> OUT, stderr -> ERR, exit -> RC.
 run() {
   local e; e="$(_mk)/err"
-  OUT="$(env -u KIT_LEDGER_DIR DWARVES_KIT_LOG_DIR="$LOGD" bash "$GLX" "$@" 2>"$e")"; RC=$?
+  OUT="$(env -u KIT_LEDGER_DIR DEVKIT_LOG_DIR="$LOGD" bash "$GLX" "$@" 2>"$e")"; RC=$?
   ERR="$(cat "$e")"
 }
 ledger_of() { cat "$LOGD/runs/$1.log" 2>/dev/null; }
@@ -56,14 +56,14 @@ ok "AC-1 reason is exact for think" 'ledger_of c | grep -qxE "[0-9T:Z-]+ \| GATE
 ok "AC-1 reason is exact for test-plan" 'ledger_of c | grep -qxE "[0-9T:Z-]+ \| GATE \| test-plan \| override \| inherited from p: test-plan ran there at 2026-10-01T00:00:07Z \| via=inherit"'
 ok "AC-1 one stdout line per phase" '[ "$(printf "%s\n" "$OUT" | grep -c " inherited from p$")" -eq 7 ]'
 
-# Ledger root: the verb's write and `show` read one file under DWARVES_KIT_LOG_DIR.
-SHOW="$(env -u KIT_LEDGER_DIR DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" show c 2>/dev/null)"
+# Ledger root: the verb's write and `show` read one file under DEVKIT_LOG_DIR.
+SHOW="$(env -u KIT_LEDGER_DIR DEVKIT_LOG_DIR="$LOGD" bash "$GL" show c 2>/dev/null)"
 ok "ROOT write and show read the same file" '[ -n "$SHOW" ] && [ "$SHOW" = "$(ledger_of c)" ]'
 
 # AC-2: the per-branch gates stay open and are never written.
 new_log; full_parent p; gate_line p "2026-10-01T00:00:09Z" build ran "parent build"
 run inherit c full --from p
-CHK="$(env -u KIT_LEDGER_DIR DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" check full c --kit-lanes 2>&1)"; CRC=$?
+CHK="$(env -u KIT_LEDGER_DIR DEVKIT_LOG_DIR="$LOGD" bash "$GL" check full c --kit-lanes 2>&1)"; CRC=$?
 ok "AC-2 check full --kit-lanes exits 1" '[ "$CRC" -eq 1 ]'
 for ph in build review docs ship reflect; do
   ok "AC-2 check lists $ph" 'printf "%s\n" "$CHK" | grep -q "^MISSING-GATE: $ph "'
@@ -170,7 +170,7 @@ git -C "$PROJ" add .kit.toml && git -C "$PROJ" -c user.email=t@t -c user.name=t 
 REQ="$(cd "$PROJ" && KIT_PROJECT_ROOT="$PROJ" bash "$GL" required full 2>/dev/null)"
 ok "AC-9 overlay is live (required full drops design-critique)" '! printf "%s\n" "$REQ" | grep -qx design-critique && printf "%s\n" "$REQ" | grep -qx design'
 new_log; full_parent p
-OUT="$(cd "$PROJ" && env -u KIT_LEDGER_DIR KIT_PROJECT_ROOT="$PROJ" DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" inherit c full --from p 2>&1)"; RC=$?
+OUT="$(cd "$PROJ" && env -u KIT_LEDGER_DIR KIT_PROJECT_ROOT="$PROJ" DEVKIT_LOG_DIR="$LOGD" bash "$GL" inherit c full --from p 2>&1)"; RC=$?
 ok "AC-9 overlay still gets seven lines" '[ "$RC" -eq 0 ] && [ "$(n_gate c)" -eq 7 ] && ledger_of c | grep -q "| GATE | design-critique | override |"'
 
 # AC-10: usage and self-parent.
@@ -194,7 +194,7 @@ run inherit c full --from p
 for ph in build review docs; do run record c "$ph" ran "per-branch $ph"; done
 run override c ship "reviewed task branch, pushed by the lead"
 run override c reflect "reflect runs once at session close"
-env -u KIT_LEDGER_DIR DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" check full c --kit-lanes >/dev/null 2>&1; CRC=$?
+env -u KIT_LEDGER_DIR DEVKIT_LOG_DIR="$LOGD" bash "$GL" check full c --kit-lanes >/dev/null 2>&1; CRC=$?
 ok "AC-11 check full --kit-lanes exits 0" '[ "$CRC" -eq 0 ]'
 
 # FAILCLOSED: a broken or spec-gate-free kit-root lane table refuses with exit 1.

@@ -20,18 +20,18 @@ Split every loop by one axis, who changes when the loop runs.
 
 | Loop | Who changes | Input | Output | Kit |
 |---|---|---|---|---|
-| Reflect | the system | gate telemetry, run ledgers, retros | backlog rows, skill patches, config | dwarves-kit (`reflect`, ex `learn`) |
-| Understand, the gate | a human, about work the system did | diff, tests, the significance verdict | the DEBT row: that understanding is owed, on what, by when | dwarves-kit (`significance-classify`, Step 7a, `reflect debt`) |
+| Reflect | the system | gate telemetry, run ledgers, retros | backlog rows, skill patches, config | devkit (`reflect`, ex `learn`) |
+| Understand, the gate | a human, about work the system did | diff, tests, the significance verdict | the DEBT row: that understanding is owed, on what, by when | devkit (`significance-classify`, Step 7a, `reflect debt`) |
 | Understand, the teacher | the same human, paying that debt | the DEBT row, the diff | an explainer, a quiz, a paid row | learning-kit `understand`, through `understand.teach` |
 | Study | a human, expanding | lectures, books, topics | notes, cards, glossary rows | learning-kit `study` |
 
-### Reflect: dwarves-kit
+### Reflect: devkit
 
 The engine keeps every surface that changes the system from its own telemetry. `bin/learn propose` and `bin/learn drain` become `bin/reflect propose` and `bin/reflect drain`, because they read gate telemetry and stage backlog rows while nobody learns. `lib/learn/weekend-batch.sh` keeps the DEBT ledger and answers to `reflect debt`.
 
 The `absorb` call is the hard case, so this ADR decides it out loud. `/kit:absorb` reads an external idea and changes the workflow, the skills, or the config. The system changes, the human does not sit an exam, so `absorb` is Reflect. It stays whole in the engine, body included, and no part of it moves to learning-kit.
 
-### Understand, the gate: dwarves-kit
+### Understand, the gate: devkit
 
 The engine keeps the whole gate. `lib/classify/significance-classify.sh record`, the DEBT ledger, `reflect debt list`, `reflect debt collect`, `reflect debt mark-paid`, and the merge-time nudge all stay. The gate produces process data about the engine's own runs, so an adopter who installs no overlay still gets a complete record of what understanding is owed.
 
@@ -73,6 +73,6 @@ With no teacher installed, the gate still records. `significance-classify record
 
 ## Relation to ADR-0031
 
-ADR-0031 stands. Its substance is untouched: the design record before build, the significance and worthiness signals, the conscious-debt budget, the three-response nudge, the debt ledger, and implementation notes as the agent-side feed. Its placement call stands too: the understanding gate belongs inside dwarves-kit, and this ADR keeps it there.
+ADR-0031 stands. Its substance is untouched: the design record before build, the significance and worthiness signals, the conscious-debt budget, the three-response nudge, the debt ledger, and implementation notes as the agent-side feed. Its placement call stands too: the understanding gate belongs inside devkit, and this ADR keeps it there.
 
 What ADR-0031 never separated was the gate from the teacher. It named the gate and the explainer as one thing, and its own alternatives section already pointed the other way when it rejected a brand-new learning engine in the kit and said `/kit:explain` composes the operator's existing learning skills. That composition had no named seam, so the composition became a reach into the operator's tree. This ADR gives it the seam.

@@ -13,7 +13,7 @@
 #
 # Env:   KIT_TEST_HOST_SLOTS=<n>     slots for the whole host. Default: cores / 2, minimum 2.
 #                                    0 disables the gate (acquire returns at once, nothing is created).
-#        KIT_TEST_SLOT_DIR=<dir>     where the slots live (default: dwarves-kit-test-slots under the
+#        KIT_TEST_SLOT_DIR=<dir>     where the slots live (default: devkit-test-slots under the
 #                                    per-user temp dir, getconf DARWIN_USER_TEMP_DIR, else ${TMPDIR:-/tmp}).
 #                                    Runs share a gate only when they share this dir.
 #        KIT_TEST_HOST_SLOT_HELD     set (exported) by acquire. A suite that starts a nested runner
@@ -122,7 +122,7 @@ _hs_dir() {
   fi
   for base in "$(getconf DARWIN_USER_TEMP_DIR 2>/dev/null)" "${TMPDIR:-/tmp}"; do
     [ -n "$base" ] || continue
-    d="${base%/}/dwarves-kit-test-slots"
+    d="${base%/}/devkit-test-slots"
     if [ -d "$d" ] || mkdir -p "$d" 2>/dev/null || [ -d "$d" ]; then
       printf '%s\n' "$d"
       return 0

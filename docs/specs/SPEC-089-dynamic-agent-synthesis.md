@@ -136,7 +136,7 @@ not intent:
 | # | Gap | Severity | Correct today? |
 |---|---|---|---|
 | G1 | The subgoal-TEMPLATE does not REQUIRE `lib/gate/gate-ledger.sh record` calls, so ledger population is ad-hoc. If an agent skips it, the ship-gate blocks at push (recover via retro-fit/override). | HIGH | this session recorded gates by hand for SG-05/06/07; the template doesn't mandate it |
-| G2 | The pointer says "drive `lib/` directly" (implies don't use `/kit:*` cross-repo) but never EXPLICITLY forbids it, and is silent on the same-repo case (a dwarves-kit sub-goal run from the dwarves-kit cwd COULD run `/kit:*`, should it?). Ambiguous. | MED | mostly covered by the "binds to cwd" line; sharper wording would remove the ambiguity |
+| G2 | The pointer says "drive `lib/` directly" (implies don't use `/kit:*` cross-repo) but never EXPLICITLY forbids it, and is silent on the same-repo case (a devkit sub-goal run from the devkit cwd COULD run `/kit:*`, should it?). Ambiguous. | MED | mostly covered by the "binds to cwd" line; sharper wording would remove the ambiguity |
 | G3 | Two orchestrators (`/goal` used, `lib/queue/orchestrate.sh` dormant) with no reconciliation , which is canonical? | MED (strategic) | unreconciled; this is the kit-hardening charter |
 
 ### Fixes + routing

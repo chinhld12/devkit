@@ -105,7 +105,7 @@ def _detect_waived_gates(th: dict) -> Anomaly | None:
         approach=("Review the kit runs carrying gate overrides (kit_runs.gates_ovr) and decide per "
                   "override whether the waiver still stands. Detected via `stats anomalies`."),
         tags="#u-mid #f-mid",
-        home="dwarves-kit",
+        home="devkit",
         metric=f"waived_gates={n}",
     )
 
@@ -161,7 +161,7 @@ def _detect_misfire(th: dict) -> Anomaly | None:
         approach=("Review kit_runs rows with lane_misroute/type_misroute set; check lane-classify + "
                   "the type registry for the misrouting pattern. Detected via `ledger anomalies`."),
         tags="#u-mid #f-mid",
-        home="dwarves-kit",
+        home="devkit",
         metric=f"misfires={misfires} total={total} rate={rate:.2f}",
     )
 
@@ -311,7 +311,7 @@ def _detect_ceremony(th: dict) -> Anomaly | None:
                           "work; if so, cut it. Detected via `ledger anomalies` (gate-yield's "
                           "caught signal, never a bare skip-rate)."),
                 tags="#u-mid #f-mid",
-                home="dwarves-kit",
+                home="devkit",
                 metric=(f"gate={gate} ran={ran} caught_known={caught_known} caught_true=0 "
                         "action=CUT"),
             )
@@ -327,7 +327,7 @@ def _detect_ceremony(th: dict) -> Anomaly | None:
                           "outright; revisit once `caught` data lands for this gate. Detected "
                           "via `ledger anomalies`."),
                 tags="#u-mid #f-lo",
-                home="dwarves-kit",
+                home="devkit",
                 metric=(f"gate={gate} ran={ran} bridged={bridged} fix_followed=0 "
                         "action=CONDITION"),
             )
@@ -469,7 +469,7 @@ def _detect_serial_when_parallel(th: dict) -> Anomaly | None:
                       "dispatch them in the same wave next time. Detected via `ledger "
                       "anomalies` (the git-bridge window + file-overlap proxy)."),
             tags="#u-lo #f-mid",
-            home="dwarves-kit",
+            home="devkit",
             metric=f"rid_a={rid_a} rid_b={rid_b} minutes_saved={saved_min:.1f}",
         )
     return None
@@ -602,7 +602,7 @@ def _detect_ceremony_share(th: dict) -> Anomaly | None:
                   "run `stats ceremony` for the per-run view. Detected via `ledger anomalies`; "
                   "the share counts gate records, never tokens or time."),
         tags="#u-mid #f-mid",
-        home="dwarves-kit",
+        home="devkit",
         metric=(f"ceremony_records={rec['ceremony']} gate_records={rec['active']} "
                 f"share={rec['share']:.2f} known_caught={cat['known']} caught={caught_true} "
                 f"lines={lines} dispatches={dsp['count']} tokens_net={tokens}"),
@@ -671,7 +671,7 @@ _STAGING_HEADER = (
 
 def _ops_toolkit_root() -> str | None:
     """ops-toolkit-specific (05K move): cc-backlog's staging buffer + board both live in
-    ops-toolkit's `_meta/`, a foreign repo now that this tool lives in dwarves-kit. No
+    ops-toolkit's `_meta/`, a foreign repo now that this tool lives in devkit. No
     hardcoded personal-path default post-move -- an unset `OPS_TOOLKIT` means "not
     configured", not "guess the fallback and maybe write to the wrong place"."""
     return os.environ.get("OPS_TOOLKIT")

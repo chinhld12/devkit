@@ -6,7 +6,7 @@ Lane: normal
 
 ## Problem
 
-Sessions repeatedly hand-run "create a worktree off `origin/<default>` with a fresh branch, edit, commit, push, `gh pr create`" when the main checkout is dirty or foreign; one wrap report counted four hand-runs in a single session across ops-toolkit, forge, dwarves-kit and dfoundation. `wrap land <worktree>` already owns the finish side (push -> PR -> merge -> tidy). The start side had no verb, so every session re-derived the fetch, the `.claude/worktrees` path convention, and the branch-at-remote-tip incantation by hand.
+Sessions repeatedly hand-run "create a worktree off `origin/<default>` with a fresh branch, edit, commit, push, `gh pr create`" when the main checkout is dirty or foreign; one wrap report counted four hand-runs in a single session across ops-toolkit, forge, devkit and dfoundation. `wrap land <worktree>` already owns the finish side (push -> PR -> merge -> tidy). The start side had no verb, so every session re-derived the fetch, the `.claude/worktrees` path convention, and the branch-at-remote-tip incantation by hand.
 
 ## Contract
 
@@ -42,7 +42,7 @@ Sessions repeatedly hand-run "create a worktree off `origin/<default>` with a fr
 
 ## Verification
 
-`bash tests/test-wrap.sh` runs the `=== start:` block with the rest of the suite. `docs/verification/wrap-start.md` holds the run-table, the live run on the real dwarves-kit checkout, and the negative control (master's `bin/wrap` -> `unknown verb`, exit 64).
+`bash tests/test-wrap.sh` runs the `=== start:` block with the rest of the suite. `docs/verification/wrap-start.md` holds the run-table, the live run on the real devkit checkout, and the negative control (master's `bin/wrap` -> `unknown verb`, exit 64).
 
 ## Out of scope
 

@@ -99,7 +99,7 @@ project... follow the design guide." Changes:
    secondary encoding, which every surface carries (glyphs + gaps + labels); the
    skip-gray chroma FAIL is intentional, skip is a non-event and the check scopes
    to categorical identity hues. Recorded here as the conscious exception.
-4. **Ownership (forge boundary)**: generator + collectors stay in dwarves-kit
+4. **Ownership (forge boundary)**: generator + collectors stay in devkit
    (product code); the rendered page ships to `forge/site/dashboard/observability/`
    (forge owns the website), cross-linked with the Crew dashboard sidebar; the
    provenance banner carries the reproduce command.
@@ -275,7 +275,7 @@ on purpose" is literally the Rev 5 honesty rules doing their job on a small samp
 The worker rejects non-export payloads (422), caps at 5MB (413), and both verbs
 require the admin bearer because the payload embeds run ids, repo names and
 project paths. Cloudflare's bot filter 403s Python-urllib's default UA; export
-sends `dwarves-kit-observe/1` (found live, not in review).
+sends `devkit-observe/1` (found live, not in review).
 
 ## Rev 6.1 (2026-07-25): rich transcripts, the lane stepper, inferred stages
 

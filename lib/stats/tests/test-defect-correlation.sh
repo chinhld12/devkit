@@ -104,7 +104,7 @@ mkship windowed-out   "2026-03-01T00:00:00Z"
 mkship renamer        "2026-04-01T00:00:00Z"
 mkship mergetest       "2026-06-01T00:00:00Z"
 
-export DWARVES_KIT_LOG_DIR="$KITLOG"
+export DEVKIT_LOG_DIR="$KITLOG"
 export STATS_GIT_REPO_DIR="$GITREPO"
 export STATS_TIDE_DB="$FIX/state.sqlite"          # absent -> skip-safe empty table
 export STATS_TGCLEANUP_DIR="$FIX/tg"              # empty -> skip-safe

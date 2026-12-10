@@ -161,7 +161,7 @@ out="$(_report '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 ac
 chk "a FILED verdict fails, wrap never mints a board row" "$([ "$rc" -eq 1 ] && echo 0 || echo 1)"
 chk_has "the FILED finding names the retired verdict" "$out" "uses a retired verdict"
 
-out="$(_report '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)' | sed 's|^\*\*Built:\*\* .*|**Built:** NOTE remerge ENHANCE dwarves-kit bin/wrap merge: PROSE-ONLY: the verb already re-merges under the union driver, nothing was missing, memory note written|' | bash "$LINT" 2>&1)"; rc=$?
+out="$(_report '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)' | sed 's|^\*\*Built:\*\* .*|**Built:** NOTE remerge ENHANCE devkit bin/wrap merge: PROSE-ONLY: the verb already re-merges under the union driver, nothing was missing, memory note written|' | bash "$LINT" 2>&1)"; rc=$?
 chk "a NOTE verdict on a prose-only candidate passes" "$([ "$rc" -eq 0 ] && echo 0 || echo 1)"
 
 # A precedent hit that already does the whole job. Nothing is missing in the tool; the path
@@ -240,7 +240,7 @@ chk_no "kit.toml dropped the staged-exclusion form" "$(cat "$KIT_DIR/defaults/ki
 # line. Added after a real report crammed three candidates onto one unreadable line. Each
 # bullet owes the same ENHANCE/NEW token as the inline form, checked per bullet, so one bare
 # item among several good ones cannot hide the way it did when the whole line was one string.
-out="$(printf '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)\n\n**Built:**\n- REPORTED untracked-blocks-ff-pull NEW (precedent: nothing matched): @chinhld12/devkit lib/wrap, the pull path in wrap apply (reported: needs a spec)\n- BUILT mini-script-run-loop ENHANCE acme-app tools/mac-mini-substrate/mini-run (no change needed, precedent hit is the helper itself)\n- BUILT sandbox-overlap-probe ENHANCE example-org/ops-board fleet/knowledge-guard (already homed as OPS-16)\n\n**Seam:** NOTHING: no seam configured\n\n**What happened**\n- body\n' | bash "$LINT" 2>&1)"; rc=$?
+out="$(printf '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)\n\n**Built:**\n- REPORTED untracked-blocks-ff-pull NEW (precedent: nothing matched): chinhld12/devkit lib/wrap, the pull path in wrap apply (reported: needs a spec)\n- BUILT mini-script-run-loop ENHANCE acme-app tools/mac-mini-substrate/mini-run (no change needed, precedent hit is the helper itself)\n- BUILT sandbox-overlap-probe ENHANCE example-org/ops-board fleet/knowledge-guard (already homed as OPS-16)\n\n**Seam:** NOTHING: no seam configured\n\n**What happened**\n- body\n' | bash "$LINT" 2>&1)"; rc=$?
 chk "a three-bullet Built list passes" "$([ "$rc" -eq 0 ] && echo 0 || echo 1)"
 
 out="$(printf '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)\n\n**Built:**\n- BUILT alpha ENHANCE tools/x: file.sh (abc1234)\n- lib/wrap/report-lint.sh @ def5678\n- REPORTED gamma NEW (precedent: nothing matched): tools/gamma (reported: needs a spec)\n\n**Seam:** NOTHING: no seam configured\n\n**What happened**\n- body\n' | bash "$LINT" 2>&1)"; rc=$?
@@ -277,7 +277,7 @@ out="$(printf '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 act
 chk "a too-short PROSE-ONLY reason cannot silence the rule" "$([ "$rc" -eq 1 ] && echo 0 || echo 1)"
 chk_has "the finding still names the prose rule" "$out" "a precedent hit on a note is not a build"
 
-out="$(printf '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)\n\n**Built:**\n- BUILT pull-guard ENHANCE @chinhld12/devkit lib/wrap/wrap.sh (abc1234)\n- BUILT pull-lesson ENHANCE acme-app .claude/memory/ff-pull-trap.md (def5678)\n\n**Seam:** NOTHING: no seam configured\n\n**What happened**\n- body\n' | bash "$LINT" 2>&1)"; rc=$?
+out="$(printf '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)\n\n**Built:**\n- BUILT pull-guard ENHANCE chinhld12/devkit lib/wrap/wrap.sh (abc1234)\n- BUILT pull-lesson ENHANCE acme-app .claude/memory/ff-pull-trap.md (def5678)\n\n**Seam:** NOTHING: no seam configured\n\n**What happened**\n- body\n' | bash "$LINT" 2>&1)"; rc=$?
 chk "a mixed Built passes, because something was built" "$([ "$rc" -eq 0 ] && echo 0 || echo 1)"
 
 out="$(_report '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)' | sed 's|^\*\*Built:\*\* .*|**Built:** BUILT pull-lesson ENHANCE acme-app .claude/memory/ff-pull-trap.md (abc1234)|' | bash "$LINT" 2>&1)"; rc=$?
@@ -287,7 +287,7 @@ chk_has "the inline finding names the prose rule" "$out" "a precedent hit on a n
 out="$(_report '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)' | sed 's|^\*\*Built:\*\* .*|**Built:** BUILT pull-lesson ENHANCE acme-app .claude/memory/ff-pull-trap.md (abc1234) PROSE-ONLY: the pull path already guards itself, only the trap was new|' | bash "$LINT" 2>&1)"; rc=$?
 chk "an inline PROSE-ONLY token with a real reason passes" "$([ "$rc" -eq 0 ] && echo 0 || echo 1)"
 
-out="$(_report '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)' | sed 's|^\*\*Built:\*\* .*|**Built:** BUILT pull-guard ENHANCE @chinhld12/devkit lib/wrap/wrap.sh (abc1234)|' | bash "$LINT" 2>&1)"; rc=$?
+out="$(_report '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)' | sed 's|^\*\*Built:\*\* .*|**Built:** BUILT pull-guard ENHANCE chinhld12/devkit lib/wrap/wrap.sh (abc1234)|' | bash "$LINT" 2>&1)"; rc=$?
 chk "an inline Built naming a code path still passes" "$([ "$rc" -eq 0 ] && echo 0 || echo 1)"
 
 # The harness-shape check: a `NEW (precedent: nothing matched)` candidate that turns out to

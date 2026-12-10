@@ -42,7 +42,7 @@ run_hook() {
   : > "$ERR_FILE"
   (
     cd "$cwd" || exit 1
-    unset KIT_LEDGER_DIR DWARVES_KIT_LOG_DIR KIT_CONFIG_OPERATOR KIT_CONFIG_ROOT KIT_PROJECT_ROOT DWARVES_KIT
+    unset KIT_LEDGER_DIR DEVKIT_LOG_DIR KIT_CONFIG_OPERATOR KIT_CONFIG_ROOT KIT_PROJECT_ROOT DEVKIT
     if [ -n "$extra_path" ]; then
       PATH="$extra_path:$PATH"
       export PATH
@@ -186,7 +186,7 @@ exec "$REAL_JQ" "\$@"
 EOF
 chmod +x "$STUB_BIN/jq"
 
-DRIFT_LOG="$XDG_STATE_HOME/dwarves-kit/logs/hooks/spec-drift-guard.log"
+DRIFT_LOG="$XDG_STATE_HOME/devkit/logs/hooks/spec-drift-guard.log"
 
 printf '=== spec-drift-guard.sh ===\n'
 

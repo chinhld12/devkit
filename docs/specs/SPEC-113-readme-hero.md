@@ -33,7 +33,7 @@ lifecycle + corrected, TEST-PINNED counts.
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 # mermaid hero present, ASCII hero gone
 grep -qF '```mermaid' README.md
 ! grep -qF 'goal --> think --> spec --> execute' README.md   # old ASCII hero removed

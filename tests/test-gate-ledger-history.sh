@@ -3,7 +3,7 @@
 # One row per run over all gate ledgers: rid, lane, repo, first/last ts, and the
 # GATE ran/skipped counts, optionally lane-filtered.
 #
-# Isolation: every case runs under a fresh DWARVES_KIT_LOG_DIR so the real machine
+# Isolation: every case runs under a fresh DEVKIT_LOG_DIR so the real machine
 # corpus is never touched. Ported from learning-kit/bin/study-history.
 #
 # Run: bash tests/test-gate-ledger-history.sh   (exit 0 = all AC green)
@@ -26,7 +26,7 @@ trap cleanup EXIT
 LOGD=""
 # `study` is a vertical kit's overlay lane: a plain START may use it once its plan sits in lanes.d.
 LANES_D="$(_mk)"; printf ' 1. study  required\n' > "$LANES_D/study.plan"
-gl() { env DWARVES_KIT_LOG_DIR="$LOGD" DWARVES_KIT_LANES_D="$LANES_D" bash "$GL" "$@"; }
+gl() { env DEVKIT_LOG_DIR="$LOGD" DEVKIT_LANES_D="$LANES_D" bash "$GL" "$@"; }
 new_log() { LOGD="$(_mk)/logs"; mkdir -p "$LOGD/runs"; }
 
 echo "=== gate-ledger history (ID-444) ==="
@@ -35,7 +35,7 @@ echo "=== gate-ledger history (ID-444) ==="
 # C1: one row per run with lane + repo + ran/skipped counts.
 # ---------------------------------------------------------------------------
 new_log
-gl start r1 full full spec spec dwarves-kit >/dev/null 2>&1
+gl start r1 full full spec spec devkit >/dev/null 2>&1
 gl record r1 spec ran >/dev/null 2>&1
 gl record r1 build ran >/dev/null 2>&1
 gl record r1 review skipped >/dev/null 2>&1
@@ -45,7 +45,7 @@ gl record r2 study ran >/dev/null 2>&1
 OUT="$(gl history)"
 { trap '' PIPE; echo "$OUT" 2>/dev/null || :; } | grep -q '^rid,lane,repo,first_ts,last_ts,gates_ran,gates_skipped$' \
   && assert "C1 CSV header" 0 || assert "C1 CSV header (got: $(echo "$OUT" | head -1))" 1
-{ trap '' PIPE; echo "$OUT" 2>/dev/null || :; } | grep -q '^r1,full,dwarves-kit,.*,2,1$' \
+{ trap '' PIPE; echo "$OUT" 2>/dev/null || :; } | grep -q '^r1,full,devkit,.*,2,1$' \
   && assert "C1 r1 row: lane=full, 2 ran 1 skipped" 0 || assert "C1 r1 row (got: $(echo "$OUT" | grep '^r1,'))" 1
 { trap '' PIPE; echo "$OUT" 2>/dev/null || :; } | grep -q '^r2,study,learning-kit,.*,1,0$' \
   && assert "C1 r2 row: lane=study, 1 ran 0 skipped" 0 || assert "C1 r2 row (got: $(echo "$OUT" | grep '^r2,'))" 1
@@ -65,7 +65,7 @@ STUDY="$(gl history --lane study)"
 # ---------------------------------------------------------------------------
 J="$(gl history --json)"
 { trap '' PIPE; echo "$J" 2>/dev/null || :; } | grep -q '"rid":"r1"' && { trap '' PIPE; echo "$J" 2>/dev/null || :; } | grep -q '"lane":"full"' \
-  && { trap '' PIPE; echo "$J" 2>/dev/null || :; } | grep -q '"repo":"dwarves-kit"' && { trap '' PIPE; echo "$J" 2>/dev/null || :; } | grep -q '"gates_ran":2' \
+  && { trap '' PIPE; echo "$J" 2>/dev/null || :; } | grep -q '"repo":"devkit"' && { trap '' PIPE; echo "$J" 2>/dev/null || :; } | grep -q '"gates_ran":2' \
   && { trap '' PIPE; echo "$J" 2>/dev/null || :; } | grep -q '"gates_skipped":1' \
   && assert "C3 JSON carries rid/lane/repo/counts" 0 || assert "C3 JSON fields (got: $J)" 1
 

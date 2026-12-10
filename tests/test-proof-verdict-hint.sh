@@ -7,7 +7,7 @@
 # fails: every case also asserts check()'s exit code is unchanged from before this fix.
 set -uo pipefail
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LIB="$KIT/lib/gate/proof-ledger.sh"   # this worktree's own copy, never ~/.claude/dwarves-kit
+LIB="$KIT/lib/gate/proof-ledger.sh"   # this worktree's own copy, never ~/.claude/devkit
 # Pin the operator overlay: a developer's own [gate] negative_control = "full" waives the control these
 # fixtures assert is required (the suite then reads green-only as passing). gates-on is the shared fixture.
 export KIT_CONFIG_OPERATOR="$KIT/tests/fixtures/gates-on"

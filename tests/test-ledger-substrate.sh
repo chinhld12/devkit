@@ -4,7 +4,7 @@
 # planes. Pure bash, no uv/duckdb -- CI-safe.
 #
 # Covers: append+read+root round-trip; honest-empty read; a set-but-empty KIT_LEDGER_DIR is
-# a clean fatal error (NOT a silent relative-path write); DWARVES_KIT_LOG_DIR back-compat;
+# a clean fatal error (NOT a silent relative-path write); DEVKIT_LOG_DIR back-compat;
 # and the SHARED-ROOT NC (gate-ledger writes under KIT_LEDGER_DIR, the substrate reads the
 # same root -- the two planes meet on one root).
 set -uo pipefail
@@ -51,16 +51,16 @@ fi
 # and it must NOT have written a stray relative runs/ dir in cwd
 if [ -e "runs/boom.log" ]; then bad "empty KIT_LEDGER_DIR wrote a stray relative runs/boom.log"; rm -rf runs 2>/dev/null; else ok "no stray relative path written on the empty-root error"; fi
 
-echo "== NC back-compat: DWARVES_KIT_LOG_DIR still resolves when KIT_LEDGER_DIR is unset =="
+echo "== NC back-compat: DEVKIT_LOG_DIR still resolves when KIT_LEDGER_DIR is unset =="
 TMP2="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-( unset KIT_LEDGER_DIR; DWARVES_KIT_LOG_DIR="$TMP2" bash "$LEDGER" append "runs/bc.log" "compat" )
+( unset KIT_LEDGER_DIR; DEVKIT_LOG_DIR="$TMP2" bash "$LEDGER" append "runs/bc.log" "compat" )
 BC="$(cat "$TMP2/runs/bc.log" 2>/dev/null)"
-assert_eq "DWARVES_KIT_LOG_DIR (legacy alias) writes under its root" "$BC" "compat"
+assert_eq "DEVKIT_LOG_DIR (legacy alias) writes under its root" "$BC" "compat"
 
-echo "== NC precedence: KIT_LEDGER_DIR wins over DWARVES_KIT_LOG_DIR =="
+echo "== NC precedence: KIT_LEDGER_DIR wins over DEVKIT_LOG_DIR =="
 TMP3="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; TMP4="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")"
-KIT_LEDGER_DIR="$TMP3" DWARVES_KIT_LOG_DIR="$TMP4" bash "$LEDGER" append "runs/p.log" "wins"
-if [ -f "$TMP3/runs/p.log" ] && [ ! -f "$TMP4/runs/p.log" ]; then ok "KIT_LEDGER_DIR takes precedence"; else bad "KIT_LEDGER_DIR should win over DWARVES_KIT_LOG_DIR"; fi
+KIT_LEDGER_DIR="$TMP3" DEVKIT_LOG_DIR="$TMP4" bash "$LEDGER" append "runs/p.log" "wins"
+if [ -f "$TMP3/runs/p.log" ] && [ ! -f "$TMP4/runs/p.log" ]; then ok "KIT_LEDGER_DIR takes precedence"; else bad "KIT_LEDGER_DIR should win over DEVKIT_LOG_DIR"; fi
 
 echo "== NC shared-root: gate-ledger writes, the substrate reads the SAME root =="
 TMP5="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1

@@ -9,7 +9,7 @@ Widened: 2026-05-21 (maintainer decision). Absorption interests now span agents,
 
 ## Problem
 
-dwarves-kit is, by its own first principle, a synthesis: every command and hook traces to a mature upstream repo (PHILOSOPHY "Synthesize, don't originate"). That creates a standing maintenance debt the kit has no repeatable mechanism for.
+devkit is, by its own first principle, a synthesis: every command and hook traces to a mature upstream repo (PHILOSOPHY "Synthesize, don't originate"). That creates a standing maintenance debt the kit has no repeatable mechanism for.
 
 **Upstream sources drift; the kit has no recurring re-check (ID-001 / item 1).**
 SPEC-002 audited the source repos against their then-current HEADs on 2026-05-20. That was a **one-shot**. Upstream repos ship new patterns, deprecate old ones, and move HEADs every week. PHILOSOPHY §5 ("Evolution strategy") describes how to *evaluate* a single new component (the 8-step "Adding a new component" checklist + a four-factor rubric), but it names no **cadence**, no **trigger**, and no **proposal artifact**. Without those, re-auditing depends on the maintainer happening to remember. The predictable failure: citations rot (the OMC lineage bug SPEC-002 had to fix), and genuinely better upstream patterns are missed for months.

@@ -1,4 +1,4 @@
-# Spec: one repo-root anchor for every dwarves-kit hook, across both dispatch tables
+# Spec: one repo-root anchor for every devkit hook, across both dispatch tables
 Generated: 2026-09-28
 Status: VALIDATED
 Lane: full
@@ -45,7 +45,7 @@ A new file, `hooks/anchor-root.sh`, mode 100755:
 # session's cwd happened to be a subdirectory.
 #
 # Usage: anchor-root.sh <hook-path> [args...]
-export DWARVES_KIT_INVOCATION_CWD="$PWD"
+export DEVKIT_INVOCATION_CWD="$PWD"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || printf '%s' "$PWD")"
 cd "$ROOT" 2>/dev/null || true
 exec "$@"
@@ -59,7 +59,7 @@ process with the target hook, so stdin (the hook's JSON payload), stdout, stderr
 code all pass through untouched, the same reasoning `citation-guard.sh` already gives for using
 `exec` instead of a wrapped call.
 
-**`DWARVES_KIT_INVOCATION_CWD`**: exported BEFORE the `cd`, so it always carries the hook's true
+**`DEVKIT_INVOCATION_CWD`**: exported BEFORE the `cd`, so it always carries the hook's true
 invocation directory, the same value `$PWD` would have held with no anchor at all. `export`
 means the wrapped hook process inherits it (through the `exec`, environment survives). This
 gives any hook a source of truth for "where was I really invoked" that does not depend on
@@ -78,18 +78,18 @@ language-specific.
 
 ### Two dispatch tables, both rewritten
 
-Per ADR-0009 (`docs/decisions/0009-plugin-packaging-dual-ship.md`), dwarves-kit ships two
+Per ADR-0009 (`docs/decisions/0009-plugin-packaging-dual-ship.md`), devkit ships two
 parallel hook-registration files that the ADR itself already flags as "kept in sync until
 sunset": `hooks/hooks.json` (the Claude Code plugin path, `${CLAUDE_PLUGIN_ROOT}/hooks/<name>.sh`
 command strings) and the root `settings.json` (the legacy `bash install.sh` path,
-`bash $HOME/.claude/dwarves-kit/hooks/<name>.sh` command strings). Both are hand-maintained;
+`bash $HOME/.claude/devkit/hooks/<name>.sh` command strings). Both are hand-maintained;
 there is no render script that keeps one in sync with the other. Every entry in BOTH files is
 rewritten, in each file's own path-prefix convention:
 
 - `hooks/hooks.json`: `${CLAUDE_PLUGIN_ROOT}/hooks/<name>.sh ...` becomes
   `${CLAUDE_PLUGIN_ROOT}/hooks/anchor-root.sh ${CLAUDE_PLUGIN_ROOT}/hooks/<name>.sh ...`.
-- root `settings.json`: `bash $HOME/.claude/dwarves-kit/hooks/<name>.sh ...` becomes
-  `bash $HOME/.claude/dwarves-kit/hooks/anchor-root.sh $HOME/.claude/dwarves-kit/hooks/<name>.sh
+- root `settings.json`: `bash $HOME/.claude/devkit/hooks/<name>.sh ...` becomes
+  `bash $HOME/.claude/devkit/hooks/anchor-root.sh $HOME/.claude/devkit/hooks/<name>.sh
   ...`.
 
 **A real, not cosmetic, difference for the `settings.json` path, stated plainly rather than
@@ -112,7 +112,7 @@ as it already would without this change.
 
 **Scope boundary, stated rather than silently missed:** the rewrite and `tests/test-hook-anchor.sh`
 (below) cover `.hooks.*` entries in both files only. Root `settings.json` also carries a
-top-level `statusLine.command` key (`bash $HOME/.claude/dwarves-kit/hooks/statusline.sh`), a
+top-level `statusLine.command` key (`bash $HOME/.claude/devkit/hooks/statusline.sh`), a
 separate dispatch mechanism outside `.hooks`, not touched here and not checked by the lint.
 `statusline.sh` has no cwd-relative read at all (grepped, none found), so leaving it unanchored
 is harmless; it is named here so its absence from the rewrite reads as a decision, not a gap.
@@ -172,21 +172,21 @@ direct side effect of anchoring every hook uniformly.
 
 **Fix** (mirrors `board-row-gate.sh`'s existing pattern, which already prefers the JSON payload's
 `.cwd` over its own `$PWD` for the identical reason, extended with the anchor's own
-`DWARVES_KIT_INVOCATION_CWD` as a second-tier fallback, see `## Solution`, "The anchor"):
+`DEVKIT_INVOCATION_CWD` as a second-tier fallback, see `## Solution`, "The anchor"):
 
 - Add, right after `INPUT=$(cat)`, a three-tier fallback: the payload's `.cwd` first (Claude
   Code's own authoritative value when present), then the anchor-provided
-  `DWARVES_KIT_INVOCATION_CWD` (guaranteed set whenever the hook runs through the wrapper,
+  `DEVKIT_INVOCATION_CWD` (guaranteed set whenever the hook runs through the wrapper,
   independent of whether this particular event's payload happens to carry `.cwd`), then bare
   `$PWD` last (for the case the hook runs outside both dispatch tables and the wrapper entirely,
   e.g. a direct manual invocation):
   ```sh
   REAL_CWD=$(printf '%s' "$INPUT" | jq -r '.cwd // empty' 2>/dev/null)
-  [ -n "$REAL_CWD" ] || REAL_CWD="${DWARVES_KIT_INVOCATION_CWD:-}"
+  [ -n "$REAL_CWD" ] || REAL_CWD="${DEVKIT_INVOCATION_CWD:-}"
   [ -n "$REAL_CWD" ] || REAL_CWD="$PWD"
   ```
 - Right after the existing `CDDIR="${CDDIR/#\~/$HOME}"` line (before the
-  `DWARVES_KIT_PRINT_CDDIR` test affordance, so that affordance keeps printing the fully-resolved
+  `DEVKIT_PRINT_CDDIR` test affordance, so that affordance keeps printing the fully-resolved
   value): `case "$CDDIR" in ""|/*) ;; *) CDDIR="$REAL_CWD/$CDDIR" ;; esac`
 - Change the fallback branch from `ROOT=$(git rev-parse --show-toplevel 2>/dev/null || true)` to
   `ROOT=$(git -C "$REAL_CWD" rev-parse --show-toplevel 2>/dev/null || true)`.
@@ -281,13 +281,13 @@ break either, verified by reading the actual code:
   from enabled hook BASENAMES (e.g. `session-state-save\.sh`), which still appears, unchanged,
   inside the anchored command string (`bash .../anchor-root.sh .../session-state-save.sh`).
   Verified unaffected; no code change.
-- `install.sh`'s wired-module probe (`grep -q "dwarves-kit/hooks/${_h}"` inside the
+- `install.sh`'s wired-module probe (`grep -q "devkit/hooks/${_h}"` inside the
   `KIT_EXISTING_WIRED_MODULES` loop) is the same kind of substring existence check, against a
   KNOWN hook basename, never an exact match. Verified unaffected; no code change.
-- `lib/adopt.sh`'s diagnostic EXTRACTION (`grep -oE 'dwarves-kit/hooks/[A-Za-z0-9._-]+\.sh'`,
+- `lib/adopt.sh`'s diagnostic EXTRACTION (`grep -oE 'devkit/hooks/[A-Za-z0-9._-]+\.sh'`,
   feeding `before_wired`/`after_wired`, used only for the printed "wired hook-module" message and
   the `did=1` drift flag) is different: it extracts EVERY matching substring, not just a known
-  one, so it will now ALSO extract `dwarves-kit/hooks/anchor-root.sh` from every anchored
+  one, so it will now ALSO extract `devkit/hooks/anchor-root.sh` from every anchored
   command, one line per distinct hook file, `sort -u` collapses the repeats to one. This is a
   constant, always-present line in both the before AND after snapshot once this fix lands, so the
   `did=1` drift-detection boolean stays correct (unaffected on the axis that matters), but the
@@ -368,15 +368,15 @@ Three docs are pinned to the `hooks/*.sh` file count or list by tests that will 
 ```
  Claude Code                                    bash install.sh path
  hooks/hooks.json                                root settings.json
- ${CLAUDE_PLUGIN_ROOT}/hooks/anchor-root.sh       bash $HOME/.claude/dwarves-kit/hooks/anchor-root.sh
- ${CLAUDE_PLUGIN_ROOT}/hooks/<name>.sh [args]     $HOME/.claude/dwarves-kit/hooks/<name>.sh [args]
+ ${CLAUDE_PLUGIN_ROOT}/hooks/anchor-root.sh       bash $HOME/.claude/devkit/hooks/anchor-root.sh
+ ${CLAUDE_PLUGIN_ROOT}/hooks/<name>.sh [args]     $HOME/.claude/devkit/hooks/<name>.sh [args]
         |                                                    |
         +----------------------+-----------------------------+
                                v
                     anchor-root.sh (one file, both tables point at it)
                                |
                                v
-                    export DWARVES_KIT_INVOCATION_CWD="$PWD"   (true cwd, saved BEFORE the cd)
+                    export DEVKIT_INVOCATION_CWD="$PWD"   (true cwd, saved BEFORE the cd)
                                |
               git rev-parse --show-toplevel --fails (no work tree)--> ROOT = $PWD (fail-open)
                                |
@@ -396,7 +396,7 @@ Three docs are pinned to the `hooks/*.sh` file count or list by tests that will 
  and uses it for a relative embedded `cd <path>` and for its no-cd ROOT fallback, instead of
  trusting its own (now possibly anchored) $PWD, the same pattern board-row-gate.sh used:
 
-   payload .cwd --empty--> $DWARVES_KIT_INVOCATION_CWD --empty--> $PWD
+   payload .cwd --empty--> $DEVKIT_INVOCATION_CWD --empty--> $PWD
         |                          |                                 |
         +--------------------------+---------------------------------+
                                    v
@@ -469,7 +469,7 @@ attempts.
 - [x] TASK-C2: Rewrite every `command` entry in the root `settings.json` the same way, same
   exception.
 - [x] TASK-C3: Apply the scoped `ship-gate.sh` fix per `## Solution`, "ship-gate.sh needs its own
-  scoped fix" (the three-tier `.cwd` / `DWARVES_KIT_INVOCATION_CWD` / `$PWD` fallback).
+  scoped fix" (the three-tier `.cwd` / `DEVKIT_INVOCATION_CWD` / `$PWD` fallback).
 - [x] TASK-C4: In `lib/adopt.sh`, add `| grep -v '/anchor-root\.sh$'` to the `before_wired` and
   `after_wired` extraction lines per `## Solution`, "install.sh and lib/adopt.sh".
 - [x] TASK-C5: After TASK-C3 lands, run `bash lib/codex/repin.sh` then `bash lib/codex/repin.sh
@@ -517,7 +517,7 @@ attempts.
   correctly from a subdirectory session, where today it silently never finds a real ledger sitting
   at the root.
 - [ ] `ship-gate.sh` resolves a relative embedded `cd <path>` against the tool's real invocation
-  cwd (the payload's `.cwd`, falling back to the anchor-provided `DWARVES_KIT_INVOCATION_CWD`
+  cwd (the payload's `.cwd`, falling back to the anchor-provided `DEVKIT_INVOCATION_CWD`
   when `.cwd` is absent), not against its own (possibly anchored) `$PWD`, so a cross-repo
   `cd ../other-repo && git push` still gates `other-repo`, not the session repo.
 - [ ] `secrets-guard.sh` is unchanged in both dispatch tables: it keeps resolving relative path
@@ -542,7 +542,7 @@ attempts.
   subdirectory-with-content, session-state worktree, session-state outside-repo confirmation
   (wrapper-routed), pre-compact-backup subdirectory, post-compact-reinject writer/reader pair),
   cases 6a/6b/6c (ship-gate relative-cd cross-repo resolution via the payload `.cwd` and via the
-  `DWARVES_KIT_INVOCATION_CWD` fallback, plus the no-cd `git -C "$REAL_CWD"` ROOT fallback), and
+  `DEVKIT_INVOCATION_CWD` fallback, plus the no-cd `git -C "$REAL_CWD"` ROOT fallback), and
   case 7 (the every-entry smoke test over both dispatch tables).
 - [ ] `tests/test-hook-anchor.sh` passes: every entry in both `hooks.json` and `settings.json` is
   wrapped except the one named exemption, and its embedded bypass fixture is correctly flagged.
@@ -564,7 +564,7 @@ repo under `mktemp -d "${TMPDIR:-/tmp}/dk-....XXXXXX"`, JSON piped on stdin, cle
 1. **`session-state-save.sh`, subdir with content (the reported bug).** A throwaway repo
    `SUBDIR_REPO` (`git init -q`, one commit), a fixture spec
    `SUBDIR_REPO/docs/specs/SPEC-001-x.md` containing `Status: DRAFT`, a nested directory
-   `SUBDIR_REPO/.claude/handoffs/`, and `DWARVES_KIT_SESSION_MARKER` set to a marker file timed
+   `SUBDIR_REPO/.claude/handoffs/`, and `DEVKIT_SESSION_MARKER` set to a marker file timed
    in the past (matching the existing SPEC-086 block's convention). Add a root-level
    `SUBDIR_REPO/touched.py` newer than the marker. Run the wrapper with
    `cd "$SUBDIR_REPO/.claude/handoffs"`. Assert:
@@ -614,7 +614,7 @@ repo under `mktemp -d "${TMPDIR:-/tmp}/dk-....XXXXXX"`, JSON piped on stdin, cle
      `../../other-repo`, from `sub/`, correctly reaches `PARENT/other-repo`). Run
      `cd "$PARENT/session-repo/sub"` first, so the wrapper anchors `ship-gate.sh`'s own `$PWD`
      to `session-repo`'s root (NOT `other-repo`, matching what the anchor does today for a
-     same-repo subdirectory), then pipe the payload with `DWARVES_KIT_PRINT_CDDIR=1` into
+     same-repo subdirectory), then pipe the payload with `DEVKIT_PRINT_CDDIR=1` into
      `bash "$KIT_DIR/hooks/anchor-root.sh" "$KIT_DIR/hooks/ship-gate.sh"`. Assert, in order:
      the printed CDDIR is ABSOLUTE (`case "$RAW_CDDIR" in /*) ;; *) fail ;; esac`, so a
      relative value that happens to resolve from the test's own cwd cannot pass); then
@@ -629,14 +629,14 @@ repo under `mktemp -d "${TMPDIR:-/tmp}/dk-....XXXXXX"`, JSON piped on stdin, cle
      through `cd`+`pwd -P` collapses the `..` segments AND resolves symlinks (macOS `/tmp` →
      `/private/tmp`) identically on both sides, so the comparison is exact and the earlier
      symlink concern (Edge Cases below) cancels out rather than needing to be reasoned about.
-   - **6b, via `DWARVES_KIT_INVOCATION_CWD` (payload `.cwd` absent).** Identical fixture and
+   - **6b, via `DEVKIT_INVOCATION_CWD` (payload `.cwd` absent).** Identical fixture and
      command, but the payload carries NO `.cwd` field at all
      (`{"tool_input":{"command":"cd ../../other-repo && git push origin feat/x"}}`). Same
-     assertion as 6a. Proves the anchor's own exported `DWARVES_KIT_INVOCATION_CWD` (see
+     assertion as 6a. Proves the anchor's own exported `DEVKIT_INVOCATION_CWD` (see
      `## Solution`, "The anchor") correctly substitutes when the event's payload has no `.cwd`,
      not just when it does.
    - **6c, the `git -C "$REAL_CWD"` fallback branch (no embedded `cd`).** 6a and 6b stop at the
-     `DWARVES_KIT_PRINT_CDDIR` early exit, so they never reach the ROOT resolution itself. 6c
+     `DEVKIT_PRINT_CDDIR` early exit, so they never reach the ROOT resolution itself. 6c
      does, with no print affordance set. `PARENT/other-repo` gets a committed
      `_meta/BACKLOG.md` holding one table row that does NOT mention the branch slug, and is
      checked out on branch `feat/anchor-probe`; `session-repo` has no `_meta/BACKLOG.md`.
@@ -652,7 +652,7 @@ repo under `mktemp -d "${TMPDIR:-/tmp}/dk-....XXXXXX"`, JSON piped on stdin, cle
    Broader and shallower than cases 1-6: extract EVERY `.command` string from `hooks/hooks.json`
    via `jq -r '.hooks[][].hooks[].command'` and expand `${CLAUDE_PLUGIN_ROOT}` to `$KIT_DIR`;
    extract every `.hooks` command from root `settings.json` the same way and rewrite the literal
-   `$HOME/.claude/dwarves-kit` prefix to `$KIT_DIR` (the settings.json path assumes an installed
+   `$HOME/.claude/devkit` prefix to `$KIT_DIR` (the settings.json path assumes an installed
    kit; the rewrite points it at this checkout without installing). Run each, one at a time, via
    `sh -c "$EXPANDED"` with a minimal, universal payload (`{"stop_hook_active":true}`, already
    special-cased to a fast exit by most Stop/SubagentStop hooks, and ignored harmlessly by the
@@ -823,7 +823,7 @@ green again.
   install module's file manifest); the audience for a correctly-placed state file is crash
   recovery and a human skimming the repo, not a verified `start` code path.
 - DEC-F: `ship-gate.sh` gets a scoped, three-line fix (resolve `REAL_CWD` from the payload's
-  `.cwd`, then the anchor-exported `DWARVES_KIT_INVOCATION_CWD`, then `$PWD`; join a relative
+  `.cwd`, then the anchor-exported `DEVKIT_INVOCATION_CWD`, then `$PWD`; join a relative
   CDDIR against it; fall back to `git -C "$REAL_CWD"` instead of bare `git rev-parse`) rather
   than being excluded from the anchor like `secrets-guard.sh`. An excluded entry never passes
   through the wrapper at all, so exclusion WOULD also keep today's behavior intact. The real
@@ -834,7 +834,7 @@ green again.
   anchored path, and any future dispatcher that changes `$PWD`), keeps the exemption list at one
   entry, and ports `board-row-gate.sh`'s already-working `.cwd`-preferring pattern rather than
   inventing a mechanism. The operator chose the fix; its costs are the repin (TASK-C5) and NC3.
-- DEC-G: Both dwarves-kit dispatch tables (`hooks/hooks.json`, root `settings.json`) are rewritten
+- DEC-G: Both devkit dispatch tables (`hooks/hooks.json`, root `settings.json`) are rewritten
   and both are checked by the same lint. Rationale: ADR-0009 already commits to keeping them in
   sync manually until sunset; fixing only one would silently un-fix the bash-install path the
   moment a consumer used it, and the lint would give a false green by only ever checking the file

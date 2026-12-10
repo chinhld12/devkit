@@ -23,7 +23,7 @@ W="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 trap 'rm -rf "$W"' EXIT
 export KIT_LOAD_WARN=100000 TA_MARK="$W/mark" TA_BAR="$W/bar"
 unset KIT_LEDGER_DIR KIT_LOAD_STUB TEST_AFFECTED_JOBS TEST_AFFECTED_TIMEOUT_SECS
-export DWARVES_KIT_LOG_DIR="$W/logs" KIT_SUITE_TIMES_FILE="$W/hist.tsv"
+export DEVKIT_LOG_DIR="$W/logs" KIT_SUITE_TIMES_FILE="$W/hist.tsv"
 
 # The binary runs from $W/tabin so its siblings (job count, load check, history, log dir) resolve in the fixture.
 mkdir -p "$W/tabin" "$W/lib/telemetry" "$W/lib/config" "$W/lib/host" "$W/tests/lib"

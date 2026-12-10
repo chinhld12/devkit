@@ -1,7 +1,7 @@
 # Spec: `/kit:wrap`, the landing step after ship
 
 Generated: 2026-09-06
-Status: SHIPPED (dwarves-kit #502, merge 9e360ce7)
+Status: SHIPPED (devkit #502, merge 9e360ce7)
 Lane: full
 Type: spec-feature
 File: `docs/specs/SPEC-246-kit-wrap.md`

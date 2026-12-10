@@ -2,7 +2,7 @@
 # test-board-work.sh -- `board work` (lib/board/work.sh): the join of board rows, mega sub-goals,
 # git, orca terminal state and run-ledger rungs.
 #
-# Every case is hermetic: a temp git repo, a temp DWARVES_KIT_LOG_DIR, the stub orca in
+# Every case is hermetic: a temp git repo, a temp DEVKIT_LOG_DIR, the stub orca in
 # tests/fixtures/board-work/, and a fixed --now. The live orca and the live ledger are never
 # touched. The three named NEGATIVE CONTROLS: an idle terminal past the threshold is PARKED,
 # the same row with a young terminal or a working one is not, and the same row with its
@@ -26,7 +26,7 @@ check() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (expected '$3', got '$2
 truthy() { if eval "$2"; then ok "$1"; else bad "$1 (condition false: $2)"; fi; }
 
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
-unset KIT_LEDGER_DIR DWARVES_KIT_LOG_DIR ORCA_STUB_MODE ORCA_STUB_LOG ORCA_STUB_PAGE GOAL_REGISTRY_SH GOAL_REGISTRY_DIR ORCA_TIMEOUT_S
+unset KIT_LEDGER_DIR DEVKIT_LOG_DIR ORCA_STUB_MODE ORCA_STUB_LOG ORCA_STUB_PAGE GOAL_REGISTRY_SH GOAL_REGISTRY_DIR ORCA_TIMEOUT_S
 
 # GNU-tools pass: the whole suite reruns with coreutils first on PATH (CI runs GNU tr, sed, awk
 # semantics; a BSD-only pass hid a reversed tr range once). Skips visibly when the dir is absent.
@@ -77,7 +77,7 @@ page() {
 }
 ms_ago() { echo $(( (NOW - $1) * 1000 )); }
 run_work() {
-  GOAL_REGISTRY_DIR="$W/goalreg" DWARVES_KIT_LOG_DIR="$LOGS" ORCA_BIN="${ORCA_BIN:-$STUB}" ORCA_STUB_PAGE="$PAGE" ORCA_STUB_LOG="$SLOG" \
+  GOAL_REGISTRY_DIR="$W/goalreg" DEVKIT_LOG_DIR="$LOGS" ORCA_BIN="${ORCA_BIN:-$STUB}" ORCA_STUB_PAGE="$PAGE" ORCA_STUB_LOG="$SLOG" \
     bash "$WORK" --repo-root "$REPO" --now "$NOW" "$@"
 }
 J() { run_work --json "$@"; }
@@ -379,7 +379,7 @@ check "INDETERMINATE exactly when a reason other than the advisory files-idle is
 check "generated_at echoes --now, repo_root is canonical" "$(field "$out" '[.generated_at, .repo_root]')" "[$NOW,\"$(cd "$REPO" && pwd -P)\"]"
 check "the fixture holds an idle, a working, an unknown, a null-branch and a null-worktree row" "$(field "$out" '[([.items[].agent.state] | unique | join(",")), any(.items[]; .branch == null), any(.items[]; .worktree == null)]')" '["idle,unknown,working",true,true]'
 # through the stable entrypoints
-via_bin="$(DWARVES_KIT_LOG_DIR="$LOGS" ORCA_BIN="$STUB" ORCA_STUB_PAGE="$PAGE" bash "$KIT_DIR/bin/board" work --json --repo-root "$REPO" --now "$NOW" --backlog-file "$REPO/_meta/BACKLOG.md")"
+via_bin="$(DEVKIT_LOG_DIR="$LOGS" ORCA_BIN="$STUB" ORCA_STUB_PAGE="$PAGE" bash "$KIT_DIR/bin/board" work --json --repo-root "$REPO" --now "$NOW" --backlog-file "$REPO/_meta/BACKLOG.md")"
 check "bin/board work --json reaches the script and matches" "$via_bin" "$out"
 truthy "bin/board work --help shows the verb" "bash '$KIT_DIR/bin/board' work --help | grep -q 'board work'"
 # Captured first: grep -q exits at its first match, and board.sh then dies of SIGPIPE, which pipefail reports as a failed pipeline.

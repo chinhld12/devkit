@@ -63,7 +63,7 @@ Filters are per (profile, app), applied at plan time, both directions.
 **Down (hub → app): which rows may appear on this app at all.**
 Predicates, AND-combined; all optional:
 - `status`: default `active` (today's behavior)
-- `tags_include` / `tags_exclude`: e.g. Notion (Dwarves-visible) gets
+- `tags_include` / `tags_exclude`: e.g. Notion (team-visible) gets
   `tags_exclude = "family,personal-finance"`; a family-bot profile gets
   `tags_include = "family"`
 - `assignee` (RESERVED until the board grows an assignee convention; hermes
@@ -158,7 +158,7 @@ or flatten to `profile_personal_*` keys if we refuse to touch the resolver.)
 
 1. **P1, audience filters on today's profile** (tags/status down-filter +
    intake up-filter + scope-exit rule + cap): small, pure-planner change +
-   config keys; immediately fixes "personal rows visible in the Dwarves
+   config keys; immediately fixes "personal rows visible in the team
    Notion workspace".
 2. **P2, named profiles + multi-source extract + cockpit port**:
    bridge retires to thin aliases; snapshot migration.

@@ -12,7 +12,7 @@ Board: ID-086 (incident: Air ran hot, load 13.6 on a 10-core)
 each enumerate source files modified since session start with:
 
 ```sh
-find . \( -name "*.ts" ... \) -newer /tmp/.dwarves-kit-session-start \
+find . \( -name "*.ts" ... \) -newer /tmp/.devkit-session-start \
   | grep -v node_modules | grep -v vendor | grep -v dist
 ```
 
@@ -54,10 +54,10 @@ Three changes to **each** of `slop-cleaner.sh` and `session-state-save.sh`:
    tree (`git rev-parse --is-inside-work-tree`). `slop-cleaner` exits 0;
    `session-state-save` records `none` and still writes the rest of its state.
    This bounds the `$HOME` / workspace-root case that pruning alone cannot.
-3. **Overridable marker path** via `DWARVES_KIT_SESSION_MARKER`
-   (default `/tmp/.dwarves-kit-session-start`, production behavior unchanged).
+3. **Overridable marker path** via `DEVKIT_SESSION_MARKER`
+   (default `/tmp/.devkit-session-start`, production behavior unchanged).
    Purely to make the scan testable in isolation without touching the shared
-   real marker, mirroring the existing `DWARVES_KIT_LOG_DIR` pattern.
+   real marker, mirroring the existing `DEVKIT_LOG_DIR` pattern.
 
 `context-readiness.sh` already prunes and fires only once per session (SessionStart),
 so it is not the per-turn heat amplifier and is left unchanged; its narrower prune
@@ -72,7 +72,7 @@ list is adequate for its count-only purpose.
 - AC2: a genuinely changed top-level source file IS still reported (the scan works).
 - AC3: outside a git work tree, neither hook scans (slop-cleaner emits no nudge;
   session-state records `none`). NC: a bloated file in a non-repo dir is not reported.
-- AC4: marker path honors `DWARVES_KIT_SESSION_MARKER`; default unchanged.
+- AC4: marker path honors `DEVKIT_SESSION_MARKER`; default unchanged.
 - AC5: `bash tests/test-hooks.sh` green; the new assertions live in that suite.
 
 ## Test plan
@@ -84,7 +84,7 @@ Each runs the real hook in a throwaway git repo with a temp marker:
 - prune canary: `build/canary.py` newer than marker -> absent from output (AC1).
 - positive: `touched.py` at repo root newer than marker -> present (AC2).
 - guard: same fixture in a non-git temp dir -> no scan (AC3).
-- marker override: `DWARVES_KIT_SESSION_MARKER` points at the temp marker (AC4).
+- marker override: `DEVKIT_SESSION_MARKER` points at the temp marker (AC4).
 
 Whole-tree CPU-descent (the 13s -> 0.9s win) is verified by benchmark in the
 proof-of-done, not the unit suite (timing is flaky in CI); the canary locks the

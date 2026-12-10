@@ -2,7 +2,7 @@
 name: kit-precedent
 description: >
   Look up what already exists before proposing a new tool, script, skill, cron, or memory note,
-  using the dwarves-kit `precedent` command. Triggers: "should we build X", "do we already have
+  using the devkit `precedent` command. Triggers: "should we build X", "do we already have
   something for X", "is there a script that does X", "have we done this before", or any plan that
   would add a new tool. Read-only: it searches and quotes the hit, it builds nothing.
 version: 0.1.0
@@ -29,7 +29,7 @@ Before you propose a NEW tool, script, skill, cron job, or memory note. Also whe
 
 ## How to answer
 
-1. Run `~/.claude/dwarves-kit/bin/precedent find --surface inventory --quiet <two to five words naming the idea>`.
+1. Run `~/.claude/devkit/bin/precedent find --surface inventory --quiet <two to five words naming the idea>`.
 2. If a hit comes back, quote its summary line as printed and say the work belongs in that thing, in its own repo.
 3. If nothing comes back, say so in one line. Do not claim certainty beyond the search you ran.
 4. For past decisions, specs, or retros, use `--surface records` instead of `inventory`.

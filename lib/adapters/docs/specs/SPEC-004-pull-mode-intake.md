@@ -1,6 +1,6 @@
 # SPEC-004, Pull-mode Notion Task Board intake
 
-Status: VALIDATED 2026-08-18. Implements dwarves-kit board row ID-479. Extends
+Status: VALIDATED 2026-08-18. Implements devkit board row ID-479. Extends
 the SPEC-001 engine with a fourth posture beside the two-way mesh,
 the one-way create push, and the cockpit channel. It
 modifies none of them.
@@ -10,7 +10,7 @@ Lane: full. Type: spec-feature.
 ## Problem
 
 dfoundation runs a standalone cron, `infra/hermes-kanban-sync/notion-kanban-sync.py`,
-every 15 minutes on the Mac Mini. It queries the Dwarves Notion **Task Board**
+every 15 minutes on the Mac Mini. It queries the team Notion **Task Board**
 for rows where the `Agent Queue` checkbox is checked and `Status` is not `Done`,
 and creates one Hermes kanban task per row. A local JSON file of already-synced
 page ids plus a kanban idempotency key equal to the Notion page id make it

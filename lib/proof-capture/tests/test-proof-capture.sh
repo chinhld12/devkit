@@ -879,7 +879,7 @@ case_9() {
 # lint_file <file>: succeeds when the non-comment lines hold none of the forbidden tokens (a kit path or kit
 # config, a climb out of the module, a name-based kill, the live desktop, a process-table listing).
 lint_file() {
-  grep -v '^[[:space:]]*#' "$1" | grep -qE 'DWARVES_KIT|kit-config|\.\./\.\./|pkill|killall|pgrep|osascript|screencapture|ps -A' && return 1
+  grep -v '^[[:space:]]*#' "$1" | grep -qE 'DEVKIT|kit-config|\.\./\.\./|pkill|killall|pgrep|osascript|screencapture|ps -A' && return 1
   return 0
 }
 

@@ -29,7 +29,7 @@ fail() { echo "FAIL $*"; fails=$((fails + 1)); }
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 trap 'rm -rf "$TMP"' EXIT
-export DWARVES_KIT_LOG_DIR="$TMP/kitlogs"
+export DEVKIT_LOG_DIR="$TMP/kitlogs"
 
 # ---- fixtures -------------------------------------------------------------------------------------
 
@@ -117,7 +117,7 @@ MERGE="$TMP/merge-recorder"; mk_merge_recorder "$MERGE" "$MREC"
 
 MOCK_RM="$DA/ROADMAP.md" CLOSE_SENTINEL="$SENT_A" CLAUDE_FLAGS="" \
   TIER4_CORPUS="$CORPUS_A" WAVE_MERGE_CMD="$MERGE" \
-  GH_BIN="$STUBGH" DWARVES_KIT_LOG_DIR="$TMP/kitlogs" \
+  GH_BIN="$STUBGH" DEVKIT_LOG_DIR="$TMP/kitlogs" \
   CLAUDE_CMD="$MOCK" bash "$ORCH" run "$DA" > "$TMP/A.out" 2>&1
 rcA=$?
 

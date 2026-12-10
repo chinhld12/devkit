@@ -17,10 +17,8 @@
 #
 # Precedence sources (each overridable for tests, a missing file is skipped silently):
 #   project : $KIT_PROJECT_ROOT/.kit.toml   (default: $PWD/.kit.toml)
-#   operator: $KIT_CONFIG_OPERATOR/kit.toml (default: ${XDG_CONFIG_HOME:-$HOME/.config}/devkit/kit.toml,
-#             or the old .../dwarves-kit/kit.toml while only that one exists)
-#   kit-root: $KIT_CONFIG_ROOT/kit.toml     (default: ${DWARVES_KIT:-$HOME/.claude/devkit}/kit.toml,
-#             or the old ~/.claude/dwarves-kit root until install.sh re-runs)
+#   operator: $KIT_CONFIG_OPERATOR/kit.toml (default: ${XDG_CONFIG_HOME:-$HOME/.config}/devkit/kit.toml)
+#   kit-root: $KIT_CONFIG_ROOT/kit.toml     (default: ${DEVKIT:-$HOME/.claude/devkit}/kit.toml)
 #             A kit checkout keeps its shipped defaults in defaults/kit.toml, which wins there
 #             (its root kit.toml is that repo's own project config).
 #
@@ -43,17 +41,11 @@ kit_config_defaults_file() {
   else printf '%s/kit.toml' "$1"; fi
 }
 kit_config_root() {
-  local r="$HOME/.claude/devkit"
-  [ -d "$r/lib" ] || r="$HOME/.claude/dwarves-kit"
-  kit_config_defaults_file "${KIT_CONFIG_ROOT:-${DWARVES_KIT:-$r}}"
+  kit_config_defaults_file "${KIT_CONFIG_ROOT:-${DEVKIT:-$HOME/.claude/devkit}}"
 }
-# The operator file is ~/.config/devkit/kit.toml. A host whose file still sits in the old
-# ~/.config/dwarves-kit keeps reading it there until a devkit one exists.
 kit_config_operator() {
   if [ -n "${KIT_CONFIG_OPERATOR:-}" ]; then printf '%s/kit.toml' "$KIT_CONFIG_OPERATOR"; return 0; fi
-  local b="${XDG_CONFIG_HOME:-$HOME/.config}"
-  if [ ! -f "$b/devkit/kit.toml" ] && [ -f "$b/dwarves-kit/kit.toml" ]; then printf '%s/dwarves-kit/kit.toml' "$b"
-  else printf '%s/devkit/kit.toml' "$b"; fi
+  printf '%s/devkit/kit.toml' "${XDG_CONFIG_HOME:-$HOME/.config}"
 }
 kit_config_project_dir()    { printf '%s' "${KIT_PROJECT_ROOT:-$PWD}"; }
 kit_config_project_kit()    { printf '%s/kit.toml' "$(kit_config_project_dir)"; }
@@ -443,7 +435,7 @@ runner_host = "operator-host"
 root = "/tmp/op"
 TOML
   # The base cases pin the operator layer at a path that does not exist, so the operator's
-  # REAL ~/.config/devkit (or dwarves-kit) kit.toml can never leak into this suite on a live machine.
+  # REAL ~/.config/devkit/kit.toml can never leak into this suite on a live machine.
   export KIT_CONFIG_ROOT="$d/root" KIT_PROJECT_ROOT="$d/proj" KIT_CONFIG_OPERATOR="$d/none"
   fail=0
   chk() { [ "$2" = "$3" ] && echo "ok   $1" || { echo "FAIL $1: got [$2] want [$3]"; fail=1; }; }

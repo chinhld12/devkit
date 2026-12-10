@@ -49,7 +49,7 @@ export STATS_DB_REMOVED="$FIX/lens.duckdb"
 R() { uv run stats "$@" 2>&1; }
 
 echo "== M-golden: the happy-path fixture (known, hand-verified durations) =="
-export DWARVES_KIT_LOG_DIR="$ROOT/tests/fixtures/mega-durations"
+export DEVKIT_LOG_DIR="$ROOT/tests/fixtures/mega-durations"
 rm -f "$STATS_DB_REMOVED" "$STATS_DB_REMOVED.wal"
 R rebuild >/dev/null
 
@@ -81,7 +81,7 @@ eq "M-remat identical output" "$AFTER" "$BEFORE"
 
 echo "== M-nc-stripped (LOAD-BEARING): fixture with every end_ts stripped -> 0 rids with
            complete timestamps, all 8 rows excluded, exit 0 (never a crash on missing data) =="
-export DWARVES_KIT_LOG_DIR="$ROOT/tests/fixtures/mega-durations-stripped"
+export DEVKIT_LOG_DIR="$ROOT/tests/fixtures/mega-durations-stripped"
 rm -f "$STATS_DB_REMOVED" "$STATS_DB_REMOVED.wal"
 NC_RC=0
 R rebuild >/dev/null 2>&1 || NC_RC=$?
@@ -113,12 +113,12 @@ PY
 eq "M-nc-deliberate-break the real exclusion count on the stripped fixture is 8 (not 0)" "$BROKEN" "8"
 
 echo "== M-nc: read-only negative control (fixture files are never mutated) =="
-export DWARVES_KIT_LOG_DIR="$ROOT/tests/fixtures/mega-durations"
-FIXTURE_BEFORE="$(find "$DWARVES_KIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
+export DEVKIT_LOG_DIR="$ROOT/tests/fixtures/mega-durations"
+FIXTURE_BEFORE="$(find "$DEVKIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
 rm -f "$STATS_DB_REMOVED" "$STATS_DB_REMOVED.wal"
 R rebuild >/dev/null
 R mega-durations --json >/dev/null
-FIXTURE_AFTER="$(find "$DWARVES_KIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
+FIXTURE_AFTER="$(find "$DEVKIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
 eq "M-nc fixture ledger files byte-identical after rebuild+query" "$FIXTURE_AFTER" "$FIXTURE_BEFORE"
 
 echo ""

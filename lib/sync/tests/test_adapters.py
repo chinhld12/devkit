@@ -152,7 +152,7 @@ def test_the_default_directory_ignores_cwd_and_project_variables(tmp_path):
     code = ("import sys; sys.path.insert(0, %r); import adapters; r = adapters.load(); "
             "print(r.dir, sorted(r.apps))" % str(Path(adapters.__file__).parent))
     env = {k: v for k, v in os.environ.items() if k != "KIT_ADAPTERS_DIR"}
-    env.update(KIT_PROJECT_ROOT=str(tmp_path), DWARVES_KIT=str(tmp_path))
+    env.update(KIT_PROJECT_ROOT=str(tmp_path), DEVKIT=str(tmp_path))
     out = subprocess.run([sys.executable, "-c", code], cwd=str(tmp_path), env=env, capture_output=True, text=True)
     assert out.returncode == 0, out.stderr
     assert out.stdout.split()[0] == str(Path(adapters.__file__).resolve().parent.parent / "adapters")

@@ -18,8 +18,8 @@ RED='\033[0;31m'; GREEN='\033[0;32m'; NC='\033[0m'
 ok() { TOTAL=$((TOTAL+1)); if [ "$2" -eq 0 ]; then echo -e "  ${GREEN}PASS${NC} $1"; PASS=$((PASS+1)); else echo -e "  ${RED}FAIL${NC} $1"; FAIL=$((FAIL+1)); fi; }
 has() { { trap '' PIPE; printf '%s' "$2" 2>/dev/null || :; } | grep -qF -- "$1"; }
 
-# seeded corpus: a fixed DWARVES_KIT_LOG_DIR with three runs of distinct lane/type
-DWARVES_KIT_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; DWARVES_KIT_LOG_DIR="$DWARVES_KIT_LOG_DIR/logs"; export DWARVES_KIT_LOG_DIR
+# seeded corpus: a fixed DEVKIT_LOG_DIR with three runs of distinct lane/type
+DEVKIT_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; DEVKIT_LOG_DIR="$DEVKIT_LOG_DIR/logs"; export DEVKIT_LOG_DIR
 seed() {  # rid lane type
   bash "$GL" start "$1" "$2" "$2" "$3" "$3" testrepo >/dev/null 2>&1
   bash "$GL" record "$1" think ran x >/dev/null 2>&1
@@ -59,52 +59,52 @@ if { trap '' PIPE; printf '%s' "$OUTB" 2>/dev/null || :; } | grep -qiE 'awk|char
 
 # --- gate coverage counts DISTINCT runs, not raw lines (a re-recorded phase counts once) ---
 DD="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; DD="$DD/logs"
-DWARVES_KIT_LOG_DIR="$DD" bash "$GL" start rr full full spec-feature spec-feature rp >/dev/null 2>&1
-DWARVES_KIT_LOG_DIR="$DD" bash "$GL" record rr think ran x >/dev/null 2>&1
-DWARVES_KIT_LOG_DIR="$DD" bash "$GL" record rr think ran "retry" >/dev/null 2>&1   # same phase, same run, twice
-OUTC="$(DWARVES_KIT_LOG_DIR="$DD" NO_COLOR=1 bash "$LT" render 2>&1)"
+DEVKIT_LOG_DIR="$DD" bash "$GL" start rr full full spec-feature spec-feature rp >/dev/null 2>&1
+DEVKIT_LOG_DIR="$DD" bash "$GL" record rr think ran x >/dev/null 2>&1
+DEVKIT_LOG_DIR="$DD" bash "$GL" record rr think ran "retry" >/dev/null 2>&1   # same phase, same run, twice
+OUTC="$(DEVKIT_LOG_DIR="$DD" NO_COLOR=1 bash "$LT" render 2>&1)"
 has "1 run," "$OUTC"; ok "single run pluralizes as 'run' not 'runs'" $?
 # coverage line for think must read 1 (distinct runs), not 2 (raw lines)
 if printf '%s' "$OUTC" | grep -E 'think +[2-9]' >/dev/null; then ok "gate coverage dedupes a re-recorded phase (think=1, not 2)" 1; else ok "gate coverage dedupes a re-recorded phase (think=1, not 2)" 0; fi
 
 # --- filter matches lane OR type substring (DEC-002, intentional): a type substring hits too ---
 DT="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; DT="$DT/logs"
-DWARVES_KIT_LOG_DIR="$DT" bash "$GL" start t1 normal normal full-stack full-stack rp >/dev/null 2>&1
-DWARVES_KIT_LOG_DIR="$DT" bash "$GL" record t1 think ran x >/dev/null 2>&1
-OUTT="$(DWARVES_KIT_LOG_DIR="$DT" NO_COLOR=1 bash "$LT" render full 2>&1)"
+DEVKIT_LOG_DIR="$DT" bash "$GL" start t1 normal normal full-stack full-stack rp >/dev/null 2>&1
+DEVKIT_LOG_DIR="$DT" bash "$GL" record t1 think ran x >/dev/null 2>&1
+OUTT="$(DEVKIT_LOG_DIR="$DT" NO_COLOR=1 bash "$LT" render full 2>&1)"
 has "full-stack" "$OUTT"; ok "filter matches a TYPE substring too (DEC-002 lane-OR-type), not only lane" $?
 
 # --- SPEC-110: token efficiency section + usage=? honest null + render --mermaid annotation ---
 TT="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; TT="$TT/logs"
-DWARVES_KIT_LOG_DIR="$TT" bash "$GL" start ta full full spec-feature spec-feature rp >/dev/null 2>&1
-DWARVES_KIT_LOG_DIR="$TT" bash "$GL" tokens ta in=1000 out=200 cache_read=5000 cache_create=0 >/dev/null 2>&1
-DWARVES_KIT_LOG_DIR="$TT" bash "$GL" start tb normal normal spec-feature spec-feature rp >/dev/null 2>&1   # NO tokens -> usage=?
-OUTT="$(DWARVES_KIT_LOG_DIR="$TT" NO_COLOR=1 bash "$LT" report 2>&1)"
+DEVKIT_LOG_DIR="$TT" bash "$GL" start ta full full spec-feature spec-feature rp >/dev/null 2>&1
+DEVKIT_LOG_DIR="$TT" bash "$GL" tokens ta in=1000 out=200 cache_read=5000 cache_create=0 >/dev/null 2>&1
+DEVKIT_LOG_DIR="$TT" bash "$GL" start tb normal normal spec-feature spec-feature rp >/dev/null 2>&1   # NO tokens -> usage=?
+OUTT="$(DEVKIT_LOG_DIR="$TT" NO_COLOR=1 bash "$LT" report 2>&1)"
 has "token efficiency" "$OUTT"; ok "SPEC-110: report has a token efficiency section" $?
 { trap '' PIPE; printf '%s' "$OUTT" 2>/dev/null || :; } | grep -qF "usage=?"; ok "SPEC-110: report shows usage=? for the uncaptured run (honest null, not zero)" $?
 { trap '' PIPE; printf '%s' "$OUTT" 2>/dev/null || :; } | grep -qE 'full[[:space:]]+1200'; ok "SPEC-110: report shows the captured lane's median tokens-to-done" $?
-OUTM="$(DWARVES_KIT_LOG_DIR="$TT" NO_COLOR=1 bash "$LT" render --mermaid 2>&1)"
+OUTM="$(DEVKIT_LOG_DIR="$TT" NO_COLOR=1 bash "$LT" render --mermaid 2>&1)"
 { trap '' PIPE; printf '%s' "$OUTM" 2>/dev/null || :; } | grep -qF '```mermaid'; ok "SPEC-110: render --mermaid emits a mermaid block" $?
 { trap '' PIPE; printf '%s' "$OUTM" 2>/dev/null || :; } | grep -qE 'lane_full.*1200 tok'; ok "SPEC-110: mermaid annotates the lane node with median tokens" $?
 { trap '' PIPE; printf '%s' "$OUTM" 2>/dev/null || :; } | grep -qF 'usage=?'; ok "SPEC-110: mermaid shows usage=? for the uncaptured lane" $?
-OUTA="$(DWARVES_KIT_LOG_DIR="$TT" NO_COLOR=1 bash "$LT" render 2>&1)"
+OUTA="$(DEVKIT_LOG_DIR="$TT" NO_COLOR=1 bash "$LT" render 2>&1)"
 { { trap '' PIPE; printf '%s' "$OUTA" 2>/dev/null || :; } | grep -q "Lane routing" && ! { trap '' PIPE; printf '%s' "$OUTA" 2>/dev/null || :; } | grep -qF '```mermaid'; }; ok "SPEC-110 NC: ASCII render unchanged (no mermaid block without the flag)" $?
 
 # --- graceful-empty NEGATIVE CONTROL: empty/fresh LOG_DIR ---
 _le="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-OUTE="$(DWARVES_KIT_LOG_DIR="$_le/empty" NO_COLOR=1 bash "$LT" render 2>&1)"
+OUTE="$(DEVKIT_LOG_DIR="$_le/empty" NO_COLOR=1 bash "$LT" render 2>&1)"
 has "no runs recorded" "$OUTE"; ok "empty corpus renders an honest 'no runs recorded' [NC]" $?
 if { trap '' PIPE; printf '%s' "$OUTE" 2>/dev/null || :; } | grep -qiE 'error|not found|unbound|syntax'; then ok "empty render does not crash [NC]" 1; else ok "empty render does not crash [NC]" 0; fi
 
 # --- ID-398: failure-policy breakdown in `report` ---
 PD="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; PD="$PD/logs"
-DWARVES_KIT_LOG_DIR="$PD" bash "$GL" start pr1 full full spec-feature spec-feature rp >/dev/null 2>&1
-DWARVES_KIT_LOG_DIR="$PD" bash "$GL" outcome pr1 build start >/dev/null 2>&1
-DWARVES_KIT_LOG_DIR="$PD" bash "$GL" outcome pr1 build end caught=true policy=escalate >/dev/null 2>&1
-DWARVES_KIT_LOG_DIR="$PD" bash "$GL" start pr2 full full spec-feature spec-feature rp >/dev/null 2>&1
-DWARVES_KIT_LOG_DIR="$PD" bash "$GL" outcome pr2 build start >/dev/null 2>&1
-DWARVES_KIT_LOG_DIR="$PD" bash "$GL" outcome pr2 build end caught=false policy=continue >/dev/null 2>&1
-OUTP="$(DWARVES_KIT_LOG_DIR="$PD" NO_COLOR=1 bash "$LT" report 2>&1)"
+DEVKIT_LOG_DIR="$PD" bash "$GL" start pr1 full full spec-feature spec-feature rp >/dev/null 2>&1
+DEVKIT_LOG_DIR="$PD" bash "$GL" outcome pr1 build start >/dev/null 2>&1
+DEVKIT_LOG_DIR="$PD" bash "$GL" outcome pr1 build end caught=true policy=escalate >/dev/null 2>&1
+DEVKIT_LOG_DIR="$PD" bash "$GL" start pr2 full full spec-feature spec-feature rp >/dev/null 2>&1
+DEVKIT_LOG_DIR="$PD" bash "$GL" outcome pr2 build start >/dev/null 2>&1
+DEVKIT_LOG_DIR="$PD" bash "$GL" outcome pr2 build end caught=false policy=continue >/dev/null 2>&1
+OUTP="$(DEVKIT_LOG_DIR="$PD" NO_COLOR=1 bash "$LT" report 2>&1)"
 has "failure policy" "$OUTP"; ok "ID-398: report has a failure-policy section" $?
 { trap '' PIPE; printf '%s' "$OUTP" 2>/dev/null || :; } | grep -qE 'escalate[[:space:]]+1'; ok "ID-398: report counts an escalate outcome" $?
 { trap '' PIPE; printf '%s' "$OUTP" 2>/dev/null || :; } | grep -qE 'continue[[:space:]]+1'; ok "ID-398: report counts a continue outcome" $?
@@ -158,7 +158,7 @@ legacy_rows() {
       }' "$f"
   done
 }
-rows_src() { ( DWARVES_KIT_LOG_DIR="$1" bash -c 'set -euo pipefail; source "$1"; "$2"' _ "$TD/lib/telemetry/lt-src.sh" "$2" ); }
+rows_src() { ( DEVKIT_LOG_DIR="$1" bash -c 'set -euo pipefail; source "$1"; "$2"' _ "$TD/lib/telemetry/lt-src.sh" "$2" ); }
 
 FX="$TD/fx"; mkdir -p "$FX/runs"
 L() { printf '2026-01-01T00:00:%s | %s\n' "$@"; }   # sec, rest-of-line
@@ -192,13 +192,13 @@ new="$(rows_src "$FX" _rows)"
 [ "$new" = "$legacy" ]; ok "single-awk _rows is byte-identical to the per-file loop (fixture, incl. START-AMEND, tab scrub, empty ledger)" $?
 [ "$(printf '%s\n' "$new" | grep -c .)" -eq 10 ]; ok "_rows emits one row per regular ledger, empty ones included, the dangling symlink skipped" $?
 printf '%s\n' "$new" | tail -n 1 | grep -q '^z-empty'; ok "_rows: a trailing empty ledger is still emitted last" $?
-NC=0; NO_COLOR=1 DWARVES_KIT_LOG_DIR="$FX" bash "$LT" misfires >/dev/null 2>&1 || NC=$?
+NC=0; NO_COLOR=1 DEVKIT_LOG_DIR="$FX" bash "$LT" misfires >/dev/null 2>&1 || NC=$?
 [ "$NC" -eq 0 ]; ok "misfires exits 0 with a dangling symlink ledger present (rc=$NC)" $?
 echo "$new" | grep -qF "$(printf 'b-amend\tr\tbug\tnormal\tb\tb\t')"; ok "_rows: last START-AMEND wins, the second plain START is ignored" $?
 echo "$new" | grep -qF "$(printf 'i-rejected\tr\tfull\tfull\tdoc\tdoc\t1\t1\t0\t')"; ok "_rows: a rejected gate counts with skipped (ran=1 skip=1 ovr=0), not as ran" $?
 echo "$new" | grep -qF "$(printf 'good | with a tab')"; ok "_rows: review text joins with ' | ' and the tab is scrubbed" $?
 
-EXP_MIS="$(NO_COLOR=1 DWARVES_KIT_LOG_DIR="$FX" bash "$LT" misfires 2>&1)"
+EXP_MIS="$(NO_COLOR=1 DEVKIT_LOG_DIR="$FX" bash "$LT" misfires 2>&1)"
 for want in "routing misfires" "c-misfire: chosen=full classified=normal (type=doc repo=r2)" "b-amend: chosen=bug classified=normal (type=b repo=r)" "type misfires" "c-misfire: type=doc classified-type=eval (lane=full repo=r2)" "f-shipped (normal)" "h-amended (normal)"; do
   has "$want" "$EXP_MIS"; ok "misfires prints: $want" $?
 done
@@ -221,7 +221,7 @@ CW="$TD/cwd"; mkdir -p "$CW"; OPD="$TD/op"; mkdir -p "$OPD"
 CALLS="$TD/calls"; : > "$CALLS"
 CL="$TD/cl"; cp -R "$FX" "$CL"
 CACHE="$CL/.shipped-incomplete.cache"
-mf() { ( cd "$CW" && NO_COLOR=1 CALLS_FILE="$CALLS" KIT_CONFIG_OPERATOR="$OPD" DWARVES_KIT_LOG_DIR="$CL" bash "$SLT" misfires 2>&1 ); }
+mf() { ( cd "$CW" && NO_COLOR=1 CALLS_FILE="$CALLS" KIT_CONFIG_OPERATOR="$OPD" DEVKIT_LOG_DIR="$CL" bash "$SLT" misfires 2>&1 ); }
 ncalls() { grep -c . "$CALLS" || true; }
 
 O1="$(mf)"; C1="$(ncalls)"
@@ -279,7 +279,7 @@ D="$(delta_run)"; [ "$D" -eq "$N" ]; ok "editing a lib/gate script invalidates e
 
 CP="$TD/proj"; mkdir -p "$CP"; printf '# project config\n' > "$CP/.kit.toml"
 ( unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$CP" && git init -q . )
-mfp() { ( cd "$CP" && NO_COLOR=1 CALLS_FILE="$CALLS" KIT_CONFIG_OPERATOR="$OPD" DWARVES_KIT_LOG_DIR="$CL" bash "$SLT" misfires 2>&1 ); }
+mfp() { ( cd "$CP" && NO_COLOR=1 CALLS_FILE="$CALLS" KIT_CONFIG_OPERATOR="$OPD" DEVKIT_LOG_DIR="$CL" bash "$SLT" misfires 2>&1 ); }
 delta_p() { local b; b="$(ncalls)"; mfp >/dev/null; echo $(( $(ncalls) - b )); }
 delta_p >/dev/null                                  # cold for this cwd: untracked project file
 [ "$(delta_p)" -eq 0 ]; ok "untracked project .kit.toml: warm run makes no calls" $?
@@ -292,7 +292,7 @@ D="$(delta_p)"; [ "$D" -eq "$N" ]; ok "a dirty tracked project .kit.toml invalid
 mkdir -p "$TD/bin"; printf '#!/bin/bash\nsleep 20\n' > "$TD/bin/mv"; chmod +x "$TD/bin/mv"
 touch -t 202601020000 "$CL/runs/g-complete.log"    # force one live re-check so a temp file gets written
 set -m
-( cd "$CW" && PATH="$TD/bin:$PATH" NO_COLOR=1 CALLS_FILE="$CALLS" KIT_CONFIG_OPERATOR="$OPD" DWARVES_KIT_LOG_DIR="$CL" bash "$SLT" misfires >/dev/null 2>&1 ) &
+( cd "$CW" && PATH="$TD/bin:$PATH" NO_COLOR=1 CALLS_FILE="$CALLS" KIT_CONFIG_OPERATOR="$OPD" DEVKIT_LOG_DIR="$CL" bash "$SLT" misfires >/dev/null 2>&1 ) &
 BG=$!
 set +m
 i=0; while [ "$i" -lt 150 ] && ! ls "$CL"/.shipped-incomplete.cache.* >/dev/null 2>&1; do sleep 0.2; i=$((i+1)); done

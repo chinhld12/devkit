@@ -24,8 +24,8 @@ Every hook runs through `hooks/anchor-root.sh`, which skips any hook whose modul
 
 | Path | Contents | Written by |
 |---|---|---|
-| `~/.claude/devkit/` | The installed kit payload (bash scripts, manifests; automatic backward-compatible `~/.claude/dwarves-kit` symlink) | `install.sh` |
-| `~/.local/state/devkit/logs/` | Hook run logs (`BLOCKED`/`ALLOWED`, one line per event; falls back to `~/.local/state/dwarves-kit/logs/` if present) | `lib/ledger/hook-log-dir.sh` |
+| `~/.claude/devkit/` | The installed kit payload (bash scripts, manifests) | `install.sh` |
+| `~/.local/state/devkit/logs/` | Hook run logs (`BLOCKED`/`ALLOWED`, one line per event) | `lib/ledger/hook-log-dir.sh` |
 | `~/.local/state/wrap/locks/<sha1>` | Shared re-entrant per-repo `flock` for `wrap` mutating verbs (`WRAP_LOCK_WAIT_SECS`, default 120) | `lib/wrap/wrap-common.sh` |
 | `~/.local/state/wrap/` | Wrap activity log, husks, review snapshots | `lib/wrap/` |
 | `~/.agents/skills/kit-*` | Generated skill adapter links for `agy`, Codex, Devin | `lib/registry/agent-skills.sh` |
@@ -38,14 +38,14 @@ Nothing writes outside this list except the agent runtime itself.
 
 There is no analytics, no telemetry, no crash reporting, and no phone-home. The kit makes exactly one outbound call of its own:
 
-- `hooks/kit-update-notice.sh` fetches `https://raw.githubusercontent.com/@chinhld12/devkit/master/VERSION`, at most once per 24 hours, purely to print "a newer kit exists". Set `KIT_UPDATE_CHECK=0` to disable it entirely.
+- `hooks/kit-update-notice.sh` fetches `https://raw.githubusercontent.com/chinhld12/devkit/main/VERSION`, at most once per 24 hours, purely to print "a newer kit exists". Set `KIT_UPDATE_CHECK=0` to disable it entirely.
 
 Everything else that hits the network is an explicit user-invoked command: `git push`, `gh pr create`, `gh api`. The kit shells out to those on your behalf only inside commands you ran.
 
 You can verify this in one line:
 
 ```bash
-grep -rn -- 'http' hooks/ lib/ install.sh | grep -v 'raw.githubusercontent.com/@chinhld12/devkit/master/VERSION' | grep -v '^[^:]*:[0-9]*:#'
+grep -rn -- 'http' hooks/ lib/ install.sh | grep -v 'raw.githubusercontent.com/chinhld12/devkit/main/VERSION' | grep -v '^[^:]*:[0-9]*:#'
 ```
 
 The only hits should be comments and the version-check constant.
@@ -71,6 +71,6 @@ Client-side honesty note: ship-gate is a local guard. A determined operator can 
 | Disable one module | Set `false` under `[modules]` in `kit.toml` (`bin/config list` shows names) |
 | Disable the version check only | `export KIT_UPDATE_CHECK=0` |
 | Silence non-Claude runtime hooks | Remove the manifest registration in that runtime's config |
-| Debug what a hook did | `DWARVES_KIT_DEBUG=1` makes hooks verbose on stderr |
+| Debug what a hook did | `DEVKIT_DEBUG=1` makes hooks verbose on stderr |
 
 If you find something this file did not disclose, that is a bug: file it under the `security` label or follow [`SECURITY.md`](../SECURITY.md) for private reporting.

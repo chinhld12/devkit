@@ -32,7 +32,7 @@ present() { if [ -e "$2" ]; then bad "$1 (LEAK: '$2' exists outside docs/verific
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/kit-sec-harden.XXXXXX")" || exit 1
 trap 'rm -rf "$WORK"' EXIT
-export DWARVES_KIT_LOG_DIR="$WORK/logs"; mkdir -p "$DWARVES_KIT_LOG_DIR/runs"
+export DEVKIT_LOG_DIR="$WORK/logs"; mkdir -p "$DEVKIT_LOG_DIR/runs"
 
 # Throwaway confinement anchor (the wrapper honors a pre-set KIT_ROOT); a real docs/verification/generated so the
 # confinement targets it, never the real repo.
@@ -110,7 +110,7 @@ if conf_off:
 open(out, "w").write(s)
 PY
 }
-run_rev() { KIT_ROOT="$KIT_ROOT" KIT_LOG_DIR="$DWARVES_KIT_LOG_DIR" python3 "$@" >/dev/null 2>&1; }
+run_rev() { KIT_ROOT="$KIT_ROOT" KIT_LOG_DIR="$DEVKIT_LOG_DIR" python3 "$@" >/dev/null 2>&1; }
 
 # NEG-1: confinement is the SOLE guard on an explicit out-of-tree path (sanitization never touches an
 # explicit out-path). Disable confinement -> the explicit path MUST leak (RED-on-revert).
@@ -137,7 +137,7 @@ echo "=== MEDIUM: mutation() '=' neutering ==="
 # M1: a free-text value carrying '=' must NOT add extra KEY=value tokens to the | MUTATION | line.
 kv_count() { printf '%s' "$1" | grep -oE '[A-Za-z_]+=' | wc -l | tr -d ' '; }
 bash "$LEDGER" mutation med-rid verdict=flag 'reason=smuggled=second=kv' >/dev/null 2>&1
-LINE_M1="$(grep MUTATION "$DWARVES_KIT_LOG_DIR/runs/med-rid.log")"
+LINE_M1="$(grep MUTATION "$DEVKIT_LOG_DIR/runs/med-rid.log")"
 eq "M1: exactly 2 KEY= tokens (verdict= + reason=), '=' neutered" "$(kv_count "$LINE_M1")" "2"
 case "$LINE_M1" in *"reason=smuggled:second:kv"*) ok "M1: '=' in the value rewritten to ':'";; *) bad "M1: value not neutered: $LINE_M1";; esac
 
@@ -148,7 +148,7 @@ NEG_GL="$KIT_DIR/lib/gate/.neg-gate-ledger.sh"   # inside lib/gate/ (the real fi
 sed "s#tr ' ' '_' | tr '=' ':'#tr ' ' '_'#" "$LEDGER" > "$NEG_GL"
 trap 'rm -rf "$WORK"; rm -f "$NEG_GL"' EXIT
 bash "$NEG_GL" mutation negmed-rid verdict=flag 'reason=smuggled=second=kv' >/dev/null 2>&1
-LINE_MNEG="$(grep MUTATION "$DWARVES_KIT_LOG_DIR/runs/negmed-rid.log")"
+LINE_MNEG="$(grep MUTATION "$DEVKIT_LOG_DIR/runs/negmed-rid.log")"
 if [ "$(kv_count "$LINE_MNEG")" -gt 2 ]; then ok "M-NEG: reverted mutation leaks extra KV ($(kv_count "$LINE_MNEG") tokens: $LINE_MNEG)"; else bad "M-NEG: expected the '=' to leak a second KV, got: $LINE_MNEG"; fi
 
 # ============================================================

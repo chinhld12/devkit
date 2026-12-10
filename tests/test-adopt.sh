@@ -112,7 +112,7 @@ if git -C "$T1" diff --quiet; then ok "--dry-run on an adopted repo writes nothi
 # and the currently-enabled hook-modules (per lib/config/modules.tsv) are wired into
 # <project>/.claude/settings.json at adopt time.
 # ------------------------------------------------------------------------------------------
-wired_hooks() { jq -r '[.hooks // {} | to_entries[]? | .value[]? | .hooks[]? | .command] | .[]' "$1" 2>/dev/null | grep -oE 'dwarves-kit/hooks/[A-Za-z0-9._-]+\.sh' | sed 's#dwarves-kit/hooks/##' | sort -u; }
+wired_hooks() { jq -r '[.hooks // {} | to_entries[]? | .value[]? | .hooks[]? | .command] | .[]' "$1" 2>/dev/null | grep -oE 'devkit/hooks/[A-Za-z0-9._-]+\.sh' | sed 's#devkit/hooks/##' | sort -u; }
 
 if ! command -v jq >/dev/null 2>&1; then
   echo "skip - SPEC-192 module-wiring tests need jq; not found on PATH"
@@ -190,7 +190,7 @@ fi
 # rewrite, so adopt reports "updated", never "already adopted, no-op". A second run is the no-op.
 T10B="$(newrepo)"
 bash lib/adopt.sh "$T10B" >/dev/null
-sed -i.bak 's#\$HOME/\.claude/dwarves-kit/hooks/anchor-root\.sh ##' "$T10B/.claude/settings.json" && rm -f "$T10B/.claude/settings.json.bak"
+sed -i.bak 's#\$HOME/\.claude/devkit/hooks/anchor-root\.sh ##' "$T10B/.claude/settings.json" && rm -f "$T10B/.claude/settings.json.bak"
 grep -q 'anchor-root' "$T10B/.claude/settings.json" && no "test setup: could not strip the anchor prefix in $T10B"
 OUT15B="$(bash lib/adopt.sh "$T10B" 2>&1 | tail -1)"
 if grep -q 'anchor-root' "$T10B/.claude/settings.json" && printf '%s\n' "$OUT15B" | grep -q '(updated)$'; then
@@ -259,7 +259,7 @@ fi
 # no double-fire to avoid, and teammates without the user-level wiring still get the hook).
 T14="$(newrepo)"
 CD20="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-printf '%s' '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"bash $HOME/.claude/dwarves-kit/hooks/anchor-root.sh $HOME/.claude/dwarves-kit/hooks/board-row-gate.sh"}]}]}}' > "$CD20/settings.json"
+printf '%s' '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"bash $HOME/.claude/devkit/hooks/anchor-root.sh $HOME/.claude/devkit/hooks/board-row-gate.sh"}]}]}}' > "$CD20/settings.json"
 CLAUDE_DIR="$CD20" bash lib/adopt.sh "$T14" >/dev/null 2>&1
 T14B="$(newrepo)"
 bash lib/adopt.sh "$T14B" >/dev/null 2>&1
@@ -273,7 +273,7 @@ fi
 # 21. On a machine with the kit plugin, adopt leaves the project's settings.json alone (the plugin registers every hook).
 T15="$(newrepo)"
 CD21="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-mkdir -p "$CD21/plugins/cache/dwarves-marketplace/kit/1.0.0/lib"
+mkdir -p "$CD21/plugins/cache/devkit/kit/1.0.0/lib"
 OUT21="$(CLAUDE_DIR="$CD21" bash lib/adopt.sh --with board,session "$T15" 2>&1)"
 if [ ! -f "$T15/.claude/settings.json" ] && grep -qx 'board = true' "$T15/kit.toml" && grep -qx 'session = true' "$T15/kit.toml" \
   && printf '%s' "$OUT21" | grep -q 'the kit plugin already registers'; then
@@ -495,7 +495,7 @@ seed_old() { local d; d="$(newrepo)"; old_kit_copy > "$d/AGENTS.md"; echo "$d"; 
 # T1 / AC-1 / AC-2: a fresh adopt writes a pointer at or under the cap that names the contract.
 P1="$(newrepo)"; bash lib/adopt.sh "$P1" >/dev/null
 # shellcheck disable=SC2088 # pointer text intentionally carries a literal tilde path
-if [ "$(wc -c < "$P1/AGENTS.md")" -le 1200 ] && grep -qF '~/.claude/dwarves-kit/AGENTS.md' "$P1/AGENTS.md" \
+if [ "$(wc -c < "$P1/AGENTS.md")" -le 1200 ] && grep -qF '~/.claude/devkit/AGENTS.md' "$P1/AGENTS.md" \
   && head -n 1 "$P1/AGENTS.md" | grep -qF 'kit:agents-pointer' && cmp -s "$P1/AGENTS.md" "$POINTER"; then
   ok "fresh adopt writes the pointer: at or under 1200 bytes, names the installed contract, has the marker"
 else
@@ -571,20 +571,8 @@ fi
 # T4e: a repo that holds the previous pointer (unconditional rules) is recognised by hash: a notice
 # plus a swap only on --refresh --swap-agents; the same file with an edit is left alone.
 P4E="$(newrepo)"
-cat > "$P4E/AGENTS.md" <<'OLDPTR'
-<!-- kit:agents-pointer v1 -->
-# AGENTS.md
-
-This repo uses dwarves-kit. Full contract, advisory (nothing forces you to read it, read it before your first task): ~/.claude/dwarves-kit/AGENTS.md or https://github.com/dwarvesf/dwarves-kit/blob/master/AGENTS.md
-
-Rules that hold without it:
-1. Size the work: tiny, normal or full. Full when it touches auth, authz, hooks, data model, data loss, audit or security, an external provider, an API contract, or a migration.
-2. A change to behavior or state needs a recorded proof of done under docs/verification/ before you push.
-3. Work on a branch and open a PR. Never push to main.
-4. Stop and ask a human before: an architecture or interface change, which file is canonical, weakening a test or guardrail, a lighter lane, secrets or access.
-
-No kit on this machine: the rules still apply, nothing enforces them. Ask a human to install it: clone https://github.com/dwarvesf/dwarves-kit, review install.sh, then run it (never pipe it to a shell)
-OLDPTR
+P4PREV="$(git log --format=%H -n2 -- lib/adopt/AGENTS.pointer.md | sed -n 2p)"
+[ -n "$P4PREV" ] && git show "$P4PREV:lib/adopt/AGENTS.pointer.md" > "$P4E/AGENTS.md"
 P4F="$(newrepo)"; cp "$P4E/AGENTS.md" "$P4F/AGENTS.md"; printf 'TEAM-EDIT\n' >> "$P4F/AGENTS.md"; cp "$P4F/AGENTS.md" "$P4F/AGENTS.before"
 O4e1="$(bash lib/adopt.sh --refresh "$P4E" 2>&1)"
 cp "$P4E/AGENTS.md" "$P4E/AGENTS.before"
@@ -683,7 +671,7 @@ fi
 OPD="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; printf '[adopt]\nsingle_source = true\n' > "$OPD/kit.toml"
 P11="$(newrepo)"; KIT_CONFIG_OPERATOR="$OPD" bash lib/adopt.sh "$P11" >/dev/null 2>&1; r12=$?
 # shellcheck disable=SC2088 # pointer text intentionally carries a literal tilde path
-if [ "$r12" -eq 0 ] && [ "$(wc -c < "$P11/AGENTS.md")" -le 1200 ] && grep -qF '~/.claude/dwarves-kit/AGENTS.md' "$P11/AGENTS.md" \
+if [ "$r12" -eq 0 ] && [ "$(wc -c < "$P11/AGENTS.md")" -le 1200 ] && grep -qF '~/.claude/devkit/AGENTS.md' "$P11/AGENTS.md" \
   && head -n 1 "$P11/AGENTS.md" | grep -qF 'kit:agents-pointer' && [ "$(cat "$P11/CLAUDE.md")" = "@AGENTS.md" ] \
   && KIT_CONFIG_OPERATOR="$OPD" bash lib/adopt.sh --check "$P11" >/dev/null; then
   ok "operator single_source=true: fresh adopt succeeds, pointer under the cap, CLAUDE.md one-line import"
@@ -979,15 +967,15 @@ if command -v jq >/dev/null 2>&1; then
   # 1. Out-of-place install.sh into a throwaway HOME, then installed adopt.sh on a throwaway repo.
   H_OOP="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
   ( cd "$H_OOP" && HOME="$H_OOP" CLAUDE_DIR="$H_OOP/.claude" KIT_CONFIG_OPERATOR="$NO_OPERATOR" bash "$KIT_REPO/install.sh" >/dev/null 2>&1 )
-  if [ -f "$H_OOP/.claude/dwarves-kit/settings.json" ] && [ ! -L "$H_OOP/.claude/dwarves-kit/settings.json" ]; then
+  if [ -f "$H_OOP/.claude/devkit/settings.json" ] && [ ! -L "$H_OOP/.claude/devkit/settings.json" ]; then
     ok "out-of-place install.sh copies root settings.json into the install"
   else
-    no "out-of-place install.sh did not copy settings.json into $H_OOP/.claude/dwarves-kit/settings.json"
+    no "out-of-place install.sh did not copy settings.json into $H_OOP/.claude/devkit/settings.json"
   fi
 
   R_OOP="$(newrepo)"
   HOME="$H_OOP" CLAUDE_DIR="$H_OOP/.claude" CLAUDE_PLUGIN_ROOT="" KIT_CONFIG_OPERATOR="$NO_OPERATOR" \
-    bash "$H_OOP/.claude/dwarves-kit/lib/adopt.sh" "$R_OOP" >/dev/null 2>&1
+    bash "$H_OOP/.claude/devkit/lib/adopt.sh" "$R_OOP" >/dev/null 2>&1
   EXPECT_CORE="$(bash -c "source '$KIT_REPO/lib/config/modules.sh'; for m in \$(kit_modules_core); do kit_module_hooks \"\$m\"; done" | tr ' ' '\n' | sed '/^$/d' | sort -u)"
   W_OOP="$(wired_hooks "$R_OOP/.claude/settings.json" | grep -v '^anchor-root\.sh$')"
   if [ -f "$R_OOP/.claude/settings.json" ] && [ -n "$EXPECT_CORE" ] && [ "$W_OOP" = "$EXPECT_CORE" ]; then
@@ -998,7 +986,7 @@ if command -v jq >/dev/null 2>&1; then
 
   R_OOP2="$(newrepo)"
   HOME="$H_OOP" CLAUDE_DIR="$H_OOP/.claude" CLAUDE_PLUGIN_ROOT="" KIT_CONFIG_OPERATOR="$NO_OPERATOR" \
-    bash "$H_OOP/.claude/dwarves-kit/lib/adopt.sh" --with cosmetic "$R_OOP2" >/dev/null 2>&1
+    bash "$H_OOP/.claude/devkit/lib/adopt.sh" --with cosmetic "$R_OOP2" >/dev/null 2>&1
   W_OOP2="$(wired_hooks "$R_OOP2/.claude/settings.json")"
   if [ -f "$R_OOP2/.claude/settings.json" ] \
     && printf '%s\n' "$W_OOP2" | grep -qx auto-format.sh \
@@ -1009,10 +997,10 @@ if command -v jq >/dev/null 2>&1; then
   fi
 
   # 2. Truly missing settings.json: adopt.sh must warn loudly on stderr instead of skipping silently.
-  rm -f "$H_OOP/.claude/dwarves-kit/settings.json"
+  rm -f "$H_OOP/.claude/devkit/settings.json"
   R_MISS="$(newrepo)"
   OUT_MISS="$(HOME="$H_OOP" CLAUDE_DIR="$H_OOP/.claude" CLAUDE_PLUGIN_ROOT="" KIT_CONFIG_OPERATOR="$NO_OPERATOR" \
-    bash "$H_OOP/.claude/dwarves-kit/lib/adopt.sh" "$R_MISS" 2>&1)"; RC_MISS=$?
+    bash "$H_OOP/.claude/devkit/lib/adopt.sh" "$R_MISS" 2>&1)"; RC_MISS=$?
   if [ "$RC_MISS" -eq 0 ] && [ ! -f "$R_MISS/.claude/settings.json" ] \
     && printf '%s\n' "$OUT_MISS" | grep -qi 'warning:.*settings\.json.*not found' \
     && printf '%s\n' "$OUT_MISS" | grep -qi 'skipping'; then
@@ -1022,15 +1010,15 @@ if command -v jq >/dev/null 2>&1; then
   fi
 
   # Uninstall removes the copied settings.json template cleanly.
-  cp "$KIT_REPO/settings.json" "$H_OOP/.claude/dwarves-kit/settings.json"
+  cp "$KIT_REPO/settings.json" "$H_OOP/.claude/devkit/settings.json"
   ( cd "$H_OOP" && HOME="$H_OOP" CLAUDE_DIR="$H_OOP/.claude" bash "$KIT_REPO/install.sh" --uninstall >/dev/null 2>&1 )
-  if [ ! -e "$H_OOP/.claude/dwarves-kit/settings.json" ]; then
+  if [ ! -e "$H_OOP/.claude/devkit/settings.json" ]; then
     ok "install.sh --uninstall removes the copied settings.json template"
   else
-    no "install.sh --uninstall left settings.json behind in $H_OOP/.claude/dwarves-kit/"
+    no "install.sh --uninstall left settings.json behind in $H_OOP/.claude/devkit/"
   fi
 
-  # 3. In-place symlink checkout install (~/.claude/dwarves-kit -> checkout) keeps working.
+  # 3. In-place symlink checkout install (~/.claude/devkit -> checkout) keeps working.
   S_KIT="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
   mkdir -p "$S_KIT/docs" "$S_KIT/.agents"
   cp -R "$KIT_REPO/defaults" "$S_KIT/"; cp "$KIT_REPO/install.sh" "$KIT_REPO/kit.toml" "$KIT_REPO/settings.json" "$KIT_REPO/AGENTS.md" "$KIT_REPO/WORKFLOW.md" "$KIT_REPO/VERSION" "$S_KIT/"
@@ -1041,13 +1029,13 @@ if command -v jq >/dev/null 2>&1; then
   ( cd "$KIT_REPO" && tar -cf - --exclude='.venv' --exclude='__pycache__' --exclude='*.pyc' --exclude='lib/*/rust/target' --exclude='lib/*/bin/*-rs' lib ) | tar -xpf - -C "$S_KIT"
   H_SYM="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
   mkdir -p "$H_SYM/.claude"
-  ln -s "$S_KIT" "$H_SYM/.claude/dwarves-kit"
+  ln -s "$S_KIT" "$H_SYM/.claude/devkit"
   ( cd "$H_SYM" && HOME="$H_SYM" CLAUDE_DIR="$H_SYM/.claude" KIT_CONFIG_OPERATOR="$NO_OPERATOR" bash "$S_KIT/install.sh" --no-mods >/dev/null 2>&1 )
   R_SYM="$(newrepo)"
   HOME="$H_SYM" CLAUDE_DIR="$H_SYM/.claude" CLAUDE_PLUGIN_ROOT="" KIT_CONFIG_OPERATOR="$NO_OPERATOR" \
-    bash "$H_SYM/.claude/dwarves-kit/lib/adopt.sh" "$R_SYM" >/dev/null 2>&1
+    bash "$H_SYM/.claude/devkit/lib/adopt.sh" "$R_SYM" >/dev/null 2>&1
   W_SYM="$(wired_hooks "$R_SYM/.claude/settings.json")"
-  if [ -L "$H_SYM/.claude/dwarves-kit" ] && [ -f "$S_KIT/settings.json" ] && [ ! -L "$S_KIT/settings.json" ] \
+  if [ -L "$H_SYM/.claude/devkit" ] && [ -f "$S_KIT/settings.json" ] && [ ! -L "$S_KIT/settings.json" ] \
     && [ -f "$R_SYM/.claude/settings.json" ] \
     && printf '%s\n' "$W_SYM" | grep -qx backlog-stage.sh \
     && printf '%s\n' "$W_SYM" | grep -qx board-row-gate.sh; then
@@ -1058,27 +1046,27 @@ if command -v jq >/dev/null 2>&1; then
 
   # 4a. Plugin install + compat-only install.sh symlinks settings.json and leaves project settings.json alone without warning.
   H_PLUG="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-  mkdir -p "$H_PLUG/.claude/plugins/cache/dwarves-marketplace/kit/1.0.0/lib"
+  mkdir -p "$H_PLUG/.claude/plugins/cache/devkit/kit/1.0.0/lib"
   ( cd "$H_PLUG" && HOME="$H_PLUG" CLAUDE_DIR="$H_PLUG/.claude" KIT_CONFIG_OPERATOR="$NO_OPERATOR" bash "$KIT_REPO/install.sh" --no-mods >/dev/null 2>&1 )
   R_PLUG="$(newrepo)"
   OUT_PLUG="$(HOME="$H_PLUG" CLAUDE_DIR="$H_PLUG/.claude" CLAUDE_PLUGIN_ROOT="" KIT_CONFIG_OPERATOR="$NO_OPERATOR" \
-    bash "$H_PLUG/.claude/dwarves-kit/lib/adopt.sh" "$R_PLUG" 2>&1)"
-  if [ -L "$H_PLUG/.claude/dwarves-kit/settings.json" ] && [ -f "$H_PLUG/.claude/dwarves-kit/settings.json" ] \
+    bash "$H_PLUG/.claude/devkit/lib/adopt.sh" "$R_PLUG" 2>&1)"
+  if [ -L "$H_PLUG/.claude/devkit/settings.json" ] && [ -f "$H_PLUG/.claude/devkit/settings.json" ] \
     && [ ! -f "$R_PLUG/.claude/settings.json" ] && [ -f "$R_PLUG/kit.toml" ] \
     && printf '%s\n' "$OUT_PLUG" | grep -q 'the kit plugin already registers' \
     && ! printf '%s\n' "$OUT_PLUG" | grep -qi 'settings\.json.*not found'; then
     ok "plugin compat install symlinks settings.json and leaves project settings.json alone without warning"
   else
-    no "plugin compat install misbehaved (link=$([ -L "$H_PLUG/.claude/dwarves-kit/settings.json" ] && echo yes || echo no), out=[$OUT_PLUG])"
+    no "plugin compat install misbehaved (link=$([ -L "$H_PLUG/.claude/devkit/settings.json" ] && echo yes || echo no), out=[$OUT_PLUG])"
   fi
 
   # 4b. In-place plugin cache install (direct CLAUDE_PLUGIN_ROOT) leaves project settings.json alone without warning.
   H_PLUG2="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-  mkdir -p "$H_PLUG2/.claude/plugins/cache/dwarves-marketplace/kit"
-  ln -s "$S_KIT" "$H_PLUG2/.claude/plugins/cache/dwarves-marketplace/kit/1.0.0"
+  mkdir -p "$H_PLUG2/.claude/plugins/cache/devkit/kit"
+  ln -s "$S_KIT" "$H_PLUG2/.claude/plugins/cache/devkit/kit/1.0.0"
   R_PLUG2="$(newrepo)"
-  OUT_PLUG2="$(HOME="$H_PLUG2" CLAUDE_DIR="$H_PLUG2/.claude" CLAUDE_PLUGIN_ROOT="$H_PLUG2/.claude/plugins/cache/dwarves-marketplace/kit/1.0.0" KIT_CONFIG_OPERATOR="$NO_OPERATOR" \
-    bash "$H_PLUG2/.claude/plugins/cache/dwarves-marketplace/kit/1.0.0/lib/adopt.sh" "$R_PLUG2" 2>&1)"
+  OUT_PLUG2="$(HOME="$H_PLUG2" CLAUDE_DIR="$H_PLUG2/.claude" CLAUDE_PLUGIN_ROOT="$H_PLUG2/.claude/plugins/cache/devkit/kit/1.0.0" KIT_CONFIG_OPERATOR="$NO_OPERATOR" \
+    bash "$H_PLUG2/.claude/plugins/cache/devkit/kit/1.0.0/lib/adopt.sh" "$R_PLUG2" 2>&1)"
   if [ ! -f "$R_PLUG2/.claude/settings.json" ] && [ -f "$R_PLUG2/kit.toml" ] \
     && printf '%s\n' "$OUT_PLUG2" | grep -q 'the kit plugin already registers' \
     && ! printf '%s\n' "$OUT_PLUG2" | grep -qi 'settings\.json.*not found'; then

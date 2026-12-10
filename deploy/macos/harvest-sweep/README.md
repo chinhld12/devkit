@@ -10,7 +10,7 @@ bash deploy/macos/harvest-sweep/install                        # dry-run: prints
 bash deploy/macos/harvest-sweep/install --apply                # renders, marks, loads
 bash deploy/macos/harvest-sweep/install --label mini.harvest-sweep --apply   # the Mini
 launchctl kickstart -k gui/$(id -u)/harvest-sweep              # run now
-tail -f ~/Library/Logs/dwarves-kit/harvest-sweep.log           # watch a run
+tail -f ~/Library/Logs/devkit/harvest-sweep.log           # watch a run
 ```
 
 `install` is a dry run by default and refuses unless `harvest.enable` is true
@@ -55,7 +55,7 @@ bridge stay consumer-side, the same precedent `lib/sync/deploy/macos/`
 The launcher re-checks activation on every scheduled run (marker AND
 `harvest.enable`, both read live), so flipping `enable` off makes an already
 loaded job go inert without a re-install. It logs `start <label>` and
-`end rc=<n>` to `~/Library/Logs/dwarves-kit/<label>.log` and exits with the
+`end rc=<n>` to `~/Library/Logs/devkit/<label>.log` and exits with the
 sweep's own rc.
 
 `StartInterval` renders from `harvest.schedule_hours` * 3600 at install time;

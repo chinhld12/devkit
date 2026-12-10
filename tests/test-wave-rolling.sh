@@ -44,7 +44,7 @@ wait_for_file() {  # path secs
 # Everything that could touch shared state points into $TMP: the run ledger, the SPEC reservation
 # ledger (a missing reserve command degrades to "worker self-computes"), the tier-4 close, the merge hook,
 # and the host-load warning (its line would make the (e) stdout comparison depend on host load).
-export KIT_LOAD_STUB=0 DWARVES_KIT_LOG_DIR="$TMP/logs" SPEC_NEXT_CMD="$TMP/no-spec-next" TIER4_CLOSE=0 TURN_CAP=0 \
+export KIT_LOAD_STUB=0 DEVKIT_LOG_DIR="$TMP/logs" SPEC_NEXT_CMD="$TMP/no-spec-next" TIER4_CLOSE=0 TURN_CAP=0 \
   CLAUDE_FLAGS="" MULTIPLEXER=0 PANE_VIEWER=none WAVE_POLL_SECS=0.1 WAVE_MERGE_CMD=true MEGA_MERGE_GH=false
 
 mk_mega() {  # name roadmap-body -> prints the megadir

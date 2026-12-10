@@ -193,7 +193,7 @@ and lower total, the mega-goal success metric).
 ## Verification
 
 ```
-# in the dwarves-kit checkout
+# in the devkit checkout
 bash tests/test-orchestrate.sh            # phase-1 control flow + negative control
 bash lib/queue/orchestrate.sh run <megagoal-dir> --dry-run   # ordered plan, no claude spawned
 ```

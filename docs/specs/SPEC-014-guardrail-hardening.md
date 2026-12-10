@@ -69,7 +69,7 @@ Stop                       --> anti-rationalization.sh --> + phantom-impl check 
 - All three: bash + jq only, <500ms, no new dependency.
 
 ### Data model changes
-None. P1 may write a block log to `~/.claude/dwarves-kit/logs/secrets-guard.log` (same pattern as the other logging hooks).
+None. P1 may write a block log to `~/.claude/devkit/logs/secrets-guard.log` (same pattern as the other logging hooks).
 
 ### API / UI / Infrastructure changes
 - New: `hooks/secrets-guard.sh`, `hooks/commit-format.sh`; registrations in `settings.json` + `hooks/hooks.json` (PreToolUse matchers); a `permissions.deny` block in `settings.json` (bash-install defense-in-depth).

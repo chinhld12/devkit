@@ -46,7 +46,7 @@ the exact shape of the incident: an input moved, the projection did not.
 
 Kit repo only, by file existence: the arm needs `lib/registry/feature-registry.sh` and
 `docs/FEATURES.md` to both be present under the pushed repo's root, which no consumer repo has.
-`DWARVES_KIT_SKIP_REGISTRY_FRESHNESS=1` skips it, matching the doc-projection arm's own hatch.
+`DEVKIT_SKIP_REGISTRY_FRESHNESS=1` skips it, matching the doc-projection arm's own hatch.
 Separate names, because the two arms guard different files and an operator silencing one has no
 reason to silence the other.
 
@@ -70,7 +70,7 @@ scope shrinks to the pre-push arm.
 | A push touching an input with a fresh projection passes (exit 0) | case 6 |
 | A push that also carries `docs/FEATURES.md` skips the regen, even when stale | case 7 |
 | A push touching no input is never gated | case 8 |
-| `DWARVES_KIT_SKIP_REGISTRY_FRESHNESS=1` skips the arm | case 9 |
+| `DEVKIT_SKIP_REGISTRY_FRESHNESS=1` skips the arm | case 9 |
 | A repo with no `feature-registry.sh` is never gated | case 10 |
 | `tests/test-meta.sh` pins freshness through the `check` verb | test-meta: "docs/FEATURES.md is fresh (check verb)" |
 | `run-all --changed` selects test-meta for a `tests/*.sh`-only diff | the `# always:` marker, asserted in the proof |

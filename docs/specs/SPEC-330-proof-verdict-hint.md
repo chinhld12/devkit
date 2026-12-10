@@ -217,7 +217,7 @@ None.
 counters, a final `ALL PASS (N/N)` / `FAILS: N` line and matching exit code). Resolve the
 lib under test the same way `test-proof-override-order.sh` does , relative to the test file's
 own location, so the test always exercises THIS worktree's copy, never an installed kit at
-`~/.claude/dwarves-kit` or `$DWARVES_KIT`:
+`~/.claude/devkit` or `$DEVKIT`:
 ```sh
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LIB="$KIT/lib/gate/proof-ledger.sh"

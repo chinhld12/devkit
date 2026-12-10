@@ -1,16 +1,16 @@
 # Spec: estate seams
 Generated: 2026-09-07
-Status: SHIPPED (dwarves-kit #513)
+Status: SHIPPED (devkit #513)
 Lane: full
 References: `lib/config/module-registry.md` §wrap and §precedent (the existing `[consumer]` key rows; a seam is one of those rows plus a kind and a filler); `lib/config/config.sh` `cmd_list` (the column-report style `config seams` imitates) and `_registry_rows` (the parser window the seam table must stay OUT of); `lib/wrap/wrap.sh` `cmd_log` (the `_realpath_f` + HOME fence + `_worktree_copy` + `_write_guard` chain every wrap writer runs); `lib/classify/significance-classify.sh record` (the one writer of a run's DEBT marker); `lib/learn/staging-format.py` `norm`, `existing_keys`, `render_block` (the one dedupe rule and the one block grammar; the new `stage` verb composes them); `commands/wrap.md` Step -1 (a step that reads a root-only key and prints one "skipped" line when empty).
 
 ## Problem
 
-The estate is three kits that each install alone. dwarves-kit is the process plane (gates, lanes, ledger, review fleets, the landing step). context-kit is the data plane (the context tree and recall over it). learning-kit is a study overlay on the engine. The install dependency points at the engine: both overlays require dwarves-kit >= 2.0. The data flow points the other way: every kit writes knowledge into the context tree. Those two directions must stay separate, and the only thing the engine may know about an overlay is a config key the overlay fills.
+The estate is three kits that each install alone. devkit is the process plane (gates, lanes, ledger, review fleets, the landing step). context-kit is the data plane (the context tree and recall over it). learning-kit is a study overlay on the engine. The install dependency points at the engine: both overlays require devkit >= 2.0. The data flow points the other way: every kit writes knowledge into the context tree. Those two directions must stay separate, and the only thing the engine may know about an overlay is a config key the overlay fills.
 
 Three hand-offs are implicit or backwards today:
 
-1. `/kit:wrap` runs an operator skill through `wrap.before` that writes the run's DEBT marker into this kit's gate ledger and gates new-tool candidates through `precedent`. Both are process-plane work done from outside the kit, so a dwarves-kit-only operator never gets them.
+1. `/kit:wrap` runs an operator skill through `wrap.before` that writes the run's DEBT marker into this kit's gate ledger and gates new-tool candidates through `precedent`. Both are process-plane work done from outside the kit, so a devkit-only operator never gets them.
 2. Nothing tells the engine where the context tree lives. A knowledge writer at wrap time files a memory note wherever the model guesses.
 3. No surface lists the cross-kit seams. `config list` renders every `[consumer]` key as "inert, no live effect", which is false for `wrap.before` (the command runs whatever it names).
 
@@ -20,7 +20,7 @@ Three hand-offs are implicit or backwards today:
 
 1. **Named seams in the existing registry + one report verb.** A `[knowledge] root` key, a three-column join table (`## Seams`) that tags existing registry rows with a kind and a filler, a `config seams` verb that resolves each row and checks its target, and a `stage` verb on the shared staging module the wrap command uses for the process half of distill. Tradeoff: the seam list is a markdown table, so a new seam is a doc edit plus a lint, not a schema.
 2. **Per-kit manifest (`kit-manifest.toml` with `provides`/`wants`) and a resolver.** Tradeoff: a new file format across three repos, version negotiation, and nobody maintains a manifest no command reads daily. ID-396 chose "standalone tool + thin adapter", which needs no manifest.
-3. **Bundle context-kit with dwarves-kit.** Tradeoff: inverts the install dependency (context-kit already needs the engine), drags a Rust binary and a personal tree onto a user who asked for a dev loop.
+3. **Bundle context-kit with devkit.** Tradeoff: inverts the install dependency (context-kit already needs the engine), drags a Rust binary and a personal tree onto a user who asked for a dev loop.
 
 ### Chosen approach + why
 
@@ -190,7 +190,7 @@ bash tests/test-config-registry.sh && bash tests/test-config.sh && bash tests/te
 
 ## Edge Cases
 
-1. Operator with only dwarves-kit: every key row `default`, `PROSE_RAG_BIN` `absent`; Step 7c files under `<repo>/.claude/memory/`; no step asks for an overlay.
+1. Operator with only devkit: every key row `default`, `PROSE_RAG_BIN` `absent`; Step 7c files under `<repo>/.claude/memory/`; no step asks for an overlay.
 2. `knowledge.root` filled, under HOME, exists: `knowledge-root` prints `<root>/projects/<basename>` and creates it; `config seams` says `filled`.
 3. `knowledge.root` filled, directory missing: `config seams` `unresolved`; `knowledge-root` falls back with the stderr line; wrap's report carries an FYI bullet.
 4. `knowledge.root` outside HOME, or a symlink resolving outside HOME: `knowledge-root` falls back; nothing is created there.
@@ -258,7 +258,7 @@ bash tests/test-config-registry.sh && bash tests/test-config.sh && bash tests/te
 
 - DEC-001: seam report lives on `bin/config` as `seams`, not on `plugin-check`; `plugin-check` manages Claude plugins and its `status`/`update` verbs have nothing to do with kit config, while `config.sh` already parses the registry tables. Rejected: `plugin-check --seams` (the brief's first name), a new `bin/seams` shim.
 - DEC-002: the DEBT marker comes from `significance-classify.sh record`, the existing classifier and writer, not from a raw `gate-ledger.sh debt` call with invented values. Rejected: hard-coding `significance=high worthiness=high` for every batch session (turns every wrap into a tap; ADR-0031 forbids that).
-- DEC-003: `knowledge.root` empty means repo-local `.claude/memory`, the layout `stats memory-sweep` and `memory-tidy` already read, so a dwarves-kit-only install changes nothing. Rejected: a kit-owned default tree under XDG.
+- DEC-003: `knowledge.root` empty means repo-local `.claude/memory`, the layout `stats memory-sweep` and `memory-tidy` already read, so a devkit-only install changes nothing. Rejected: a kit-owned default tree under XDG.
 - DEC-004: seam kinds are `skill|file|dir|binary`, resolved by existence only; no version check. Rejected: floor/version negotiation (ID-396: the adapter's own probe is the version check).
 - DEC-005: the `learn` step is one numbered step with three lettered sub-steps that each print one line when idle, mirroring Step -1, so the report never goes silent on a step that did nothing.
 - DEC-006 (validate): the seam table is a three-column JOIN table (`Key | Kind | Filled by`) under a top-level `## Seams` heading after `## Allowlist`, outside `_registry_rows`' window. A sibling `###` table would have injected five fake rows into `config list`; a six-column copy would have duplicated default, module, and description and needed the drift lint only because of that duplication. Rejected: adding two columns to every existing registry row (churns 300 lines for five rows).

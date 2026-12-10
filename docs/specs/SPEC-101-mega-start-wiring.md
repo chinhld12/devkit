@@ -70,7 +70,7 @@ driver's START is the only one. A future session that needs to correct it uses t
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 grep -n 'gate-ledger.sh start\|_emit_start' lib/queue/orchestrate.sh   # AFTER: present
 bash tests/test-orchestrate.sh                                    # START pins + negative control green
 bash tests/test-meta.sh                                           # doc-impact + integrity green

@@ -18,7 +18,7 @@ References: `lib/adopt.sh:203-207` (the copy this spec replaces); `tests/test-ad
 |---|---|---|
 | Copy costs about 4.5k tokens per session | `wc -c AGENTS.md` = 18033 bytes; the `@AGENTS.md` import is at `lib/adopt.sh:197` | Holds (bytes/4). Exact token count is not measured; the measurement plan below does it. |
 | "trading's copy is 322 lines behind" | `/usr/bin/diff` of `tieubao/trading/AGENTS.md` against the kit `AGENTS.md`: 188 lines only in the kit, 134 only in trading, total 322 | Wrong reading. 322 is the sum of changed lines. Trading's file starts `# Trading` and is repo-authored, not a stale kit copy. So the real number of stale kit copies in the wild is unknown, and migration must treat "not a kit copy" as the common case. |
-| Claude can load the full contract through an import | Adopted `CLAUDE.md` already uses `@AGENTS.md` (`lib/adopt.sh:197`, `tests/test-adopt.sh:44`). Every install mode keeps `~/.claude/dwarves-kit` pointing at the install (`lib/adopt.sh:46-49`) | An import of an installed path is possible, but it would load the same 18KB again and save nothing. See Design. |
+| Claude can load the full contract through an import | Adopted `CLAUDE.md` already uses `@AGENTS.md` (`lib/adopt.sh:197`, `tests/test-adopt.sh:44`). Every install mode keeps `~/.claude/devkit` pointing at the install (`lib/adopt.sh:46-49`) | An import of an installed path is possible, but it would load the same 18KB again and save nothing. See Design. |
 | Non-Claude agents follow a `@import` | Not testable here. The repo has no Codex or Devin harness run of an import | Treated as false. The small file must be self-sufficient. |
 | `/kit:start` reads the full contract at session start | `commands/start.md:5` only cites AGENTS.md by name (the Self-intro convention); no line in `commands/start.md` reads the file (`grep -n AGENTS commands/start.md` returns line 5 only) | False. The full-contract read is advisory: nothing makes an agent do it. The measurement below records whether it happened. |
 | Plugin-only machines have the hook path | `commands/onboard.md:207-213`: on plugin-only machines the adopt-wired per-repo hooks do not fire | So a SessionStart hook cannot be the loader. |
@@ -51,7 +51,7 @@ Template: `lib/adopt/AGENTS.pointer.md`. Target 1KB, hard cap 1200 bytes. Draft 
 <!-- kit:agents-pointer v1 -->
 # AGENTS.md
 
-This repo uses dwarves-kit. Full contract, advisory (nothing forces you to read it, read it before your first task): ~/.claude/dwarves-kit/AGENTS.md or https://github.com/dwarvesf/dwarves-kit/blob/master/AGENTS.md
+This repo uses devkit. Full contract, advisory (nothing forces you to read it, read it before your first task): ~/.claude/devkit/AGENTS.md or https://github.com/chinhld12/devkit/blob/master/AGENTS.md
 
 Rules that hold without it:
 1. Size the work: tiny, normal or full. Full when it touches auth, authz, hooks, data model, data loss, audit or security, an external provider, an API contract, or a migration.
@@ -59,11 +59,11 @@ Rules that hold without it:
 3. Work on a branch and open a PR. Never push to main.
 4. Stop and ask a human before: an architecture or interface change, which file is canonical, weakening a test or guardrail, a lighter lane, secrets or access.
 
-No kit on this machine: the rules still apply, nothing enforces them. Ask a human to install it: clone https://github.com/dwarvesf/dwarves-kit, review install.sh, then run it (never pipe it to a shell)
+No kit on this machine: the rules still apply, nothing enforces them. Ask a human to install it: clone https://github.com/chinhld12/devkit, review install.sh, then run it (never pipe it to a shell)
 ```
 
 - Rule 1 carries the full-lane trigger list from `AGENTS.md:180`. Rule 4 carries the Pause-if items (`AGENTS.md:174-182`) in one line.
-- dwarves-kit is public on GitHub with default branch `master`, so the URL works for a Codex or Devin run with no kit installed.
+- devkit is public on GitHub with default branch `master`, so the URL works for a Codex or Devin run with no kit installed.
 - The install line is a clone, a review, then a run of `install.sh`, never pipe-to-shell. There is no SHA or tag pin: the repo has no tag for the current version (`VERSION` is 2.2.0, newest tag is `v1.7.0`), and a rendered SHA would make the pointer's hash differ per install, break the known-hash match, and drift from the URL. The file is a plain copy of the template.
 - Enforcement stays Claude-only (`AGENTS.md:8-13`). The file says "nothing enforces them" and claims no more.
 
@@ -212,7 +212,7 @@ Dry traces for the negative controls (mutation, code path, red test):
 ## Task Breakdown
 
 ### Phase 1: The file and the migration
-- [ ] TASK-A: add `lib/adopt/AGENTS.pointer.md` (size cap 1200 bytes, marker first line, names `~/.claude/dwarves-kit/AGENTS.md`); acceptance: AC-1, AC-2.
+- [ ] TASK-A: add `lib/adopt/AGENTS.pointer.md` (size cap 1200 bytes, marker first line, names `~/.claude/devkit/AGENTS.md`); acceptance: AC-1, AC-2.
 - [ ] TASK-B: add `lib/adopt/agents-known.sha256` and `lib/adopt/known-hashes.sh` (regenerate from git history plus the current template; refuse in a shallow clone); acceptance: AC-5, AC-9.
 - [ ] TASK-C: change `lib/adopt.sh` step 1 (`:203-207`) to write the pointer, add the `--swap-agents` flag (refused without `--refresh`, planned only under `--dry-run`) and the decision and drift tables above, drop the hard exit at `:179`, update the usage line (`:12`, `:59`) and header comment (`:7-8`, `:15-16`); acceptance: AC-1 to AC-4, AC-10, AC-11.
 
@@ -235,7 +235,7 @@ Dry traces for the negative controls (mutation, code path, red test):
 | ID | Criterion | Verification command |
 |---|---|---|
 | AC-1 | Fresh adopt writes a pointer at or under the cap | `t=$(mktemp -d) && bash lib/adopt.sh "$t" >/dev/null && [ "$(wc -c < "$t/AGENTS.md")" -le 1200 ]` |
-| AC-2 | The pointer names the installed contract and carries the marker | `t=$(mktemp -d) && bash lib/adopt.sh "$t" >/dev/null && grep -qF '~/.claude/dwarves-kit/AGENTS.md' "$t/AGENTS.md" && head -1 "$t/AGENTS.md" \| grep -qF 'kit:agents-pointer'` |
+| AC-2 | The pointer names the installed contract and carries the marker | `t=$(mktemp -d) && bash lib/adopt.sh "$t" >/dev/null && grep -qF '~/.claude/devkit/AGENTS.md' "$t/AGENTS.md" && head -1 "$t/AGENTS.md" \| grep -qF 'kit:agents-pointer'` |
 | AC-3 | A locally edited `AGENTS.md` survives `--refresh` and `--refresh --swap-agents` byte for byte | `bash tests/test-adopt.sh` (case "edited AGENTS.md survives refresh and swap") |
 | AC-4 | Drift line uses the matched template and a line count; the file is not touched | `bash tests/test-adopt.sh` (cases "drift vs pointer", "drift vs old contract", "not a kit file") |
 | AC-5 | A known old copy is swapped only by `--refresh --swap-agents`, and every historical hash is in the list | `bash tests/test-adopt.sh` (cases "old copy swap needs flag" and "known list complete against git log") |
@@ -275,7 +275,7 @@ Required controls: T2 (a locally edited copy survives untouched) and T1 with AC-
 ## Edge Cases
 1. Target has no `AGENTS.md` but has a `CLAUDE.md`: pointer is written, the existing block append path is unchanged (`lib/adopt.sh:222-226`).
 2. Known-copy file with CRLF or a trailing newline change: hash differs, so it counts as edited and is left alone. Safe direction.
-3. The installed contract is not at `~/.claude/dwarves-kit/AGENTS.md` (odd install): the pointer names the portable `KIT_REF` form (`lib/adopt.sh:50`), never an expanded home path (`lib/adopt.sh:44-49`).
+3. The installed contract is not at `~/.claude/devkit/AGENTS.md` (odd install): the pointer names the portable `KIT_REF` form (`lib/adopt.sh:50`), never an expanded home path (`lib/adopt.sh:44-49`).
 4. `--check` (`lib/adopt.sh:127-129`) still keys on file presence, not content: a pointer file and an old copy both read as adopted.
 5. A later kit release changes the pointer: the old pointer hash goes into the known list in the same commit, so `--refresh --swap-agents` upgrades it (plain `--refresh` only notices) and a hand-edited pointer stays.
 

@@ -8,7 +8,7 @@
 # that finds a co-located spec must flip under it, and a root-spec positive control in the same
 # mutant kit proves the mutant callers really ran the spec path.
 #
-# Isolation: fresh HOME, no inherited git env, mktemp repos, a fresh DWARVES_KIT_LOG_DIR per
+# Isolation: fresh HOME, no inherited git env, mktemp repos, a fresh DEVKIT_LOG_DIR per
 # case, a per-case reservation file, SPEC_NEXT_NO_PR_SCAN=1.
 #
 # Run: bash tests/test-spec-find.sh     Exit 0 = all pass.
@@ -140,20 +140,20 @@ NCO="$TMP/nc-operator"; mkdir -p "$NCO"
 cp "$KIT_DIR/tests/fixtures/gates-on/kit.toml" "$NCO/kit.toml"; printf '\n[gate]\nnegative_control = "full"\n' >> "$NCO/kit.toml"
 
 # Caller drivers. $K = the kit under test.
-sn()    { ( cd "$1" && env DWARVES_KIT_LOG_DIR="$(fresh)" SPEC_RESERVE_FILE="$(fresh)/res.log" bash "$K/lib/spec/spec-next.sh" "${@:2}" 2>/dev/null ); }
-vr()    { ( cd "$1" && env DWARVES_KIT_LOG_DIR="$(fresh)" bash "$K/lib/gate/gate-ledger.sh" validate-round open "$2" "$3" 2>&1 ); }
+sn()    { ( cd "$1" && env DEVKIT_LOG_DIR="$(fresh)" SPEC_RESERVE_FILE="$(fresh)/res.log" bash "$K/lib/spec/spec-next.sh" "${@:2}" 2>/dev/null ); }
+vr()    { ( cd "$1" && env DEVKIT_LOG_DIR="$(fresh)" bash "$K/lib/gate/gate-ledger.sh" validate-round open "$2" "$3" 2>&1 ); }
 gate()  { ( cd "$1" && printf '{"tool_input":{"command":"git push -u origin HEAD"}}' \
-            | CLAUDE_PLUGIN_ROOT="$K" DWARVES_KIT_LOG_DIR="$(fresh)" bash "$K/hooks/ship-gate.sh" >/dev/null ) 2>&1; }
-negctl(){ ( cd "$1" && env KIT_CONFIG_OPERATOR="$NCO" DWARVES_KIT_LOG_DIR="$(fresh)" bash "$K/lib/gate/proof-ledger.sh" check "$1" "$(git -C "$1" rev-parse HEAD~1)" nc >/dev/null 2>&1 ); }
-pitch() { ( cd "$1" && env DWARVES_KIT_LOG_DIR="$(fresh)" bash "$K/lib/pitch.sh" ask "$2" 2>/dev/null ); }
+            | CLAUDE_PLUGIN_ROOT="$K" DEVKIT_LOG_DIR="$(fresh)" bash "$K/hooks/ship-gate.sh" >/dev/null ) 2>&1; }
+negctl(){ ( cd "$1" && env KIT_CONFIG_OPERATOR="$NCO" DEVKIT_LOG_DIR="$(fresh)" bash "$K/lib/gate/proof-ledger.sh" check "$1" "$(git -C "$1" rev-parse HEAD~1)" nc >/dev/null 2>&1 ); }
+pitch() { ( cd "$1" && env DEVKIT_LOG_DIR="$(fresh)" bash "$K/lib/pitch.sh" ask "$2" 2>/dev/null ); }
 
 K="$KIT_DIR"
 echo "== callers (real kit) =="
 # Row 8: spec-next
 eq "row8 next counts co-located SPEC-147" "$(sn "$CS" next)" 148
 RES="$(fresh)/res.log"; LD="$(fresh)"
-A="$(cd "$CS" && DWARVES_KIT_LOG_DIR="$LD" SPEC_RESERVE_FILE="$RES" bash "$K/lib/spec/spec-next.sh" reserve 2>/dev/null)"
-B="$(cd "$CS" && DWARVES_KIT_LOG_DIR="$LD" SPEC_RESERVE_FILE="$RES" bash "$K/lib/spec/spec-next.sh" reserve 2>/dev/null)"
+A="$(cd "$CS" && DEVKIT_LOG_DIR="$LD" SPEC_RESERVE_FILE="$RES" bash "$K/lib/spec/spec-next.sh" reserve 2>/dev/null)"
+B="$(cd "$CS" && DEVKIT_LOG_DIR="$LD" SPEC_RESERVE_FILE="$RES" bash "$K/lib/spec/spec-next.sh" reserve 2>/dev/null)"
 eq "row8 reserve twice (one state file): 148 then 149" "$A $B" "148 149"
 sn "$CS" check 147 >/dev/null; eq "row8 check 147 reports taken" "$?" 1
 E8="$TMP/ec8"; mkrepo "$E8"; spec "$E8/docs/specs/SPEC-005-x.md"; spec "$E8/tools/a/docs/specs/SPEC-001-a.md"; commit "$E8" init

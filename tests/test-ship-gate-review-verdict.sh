@@ -23,12 +23,12 @@ mkrepo() { # $1=dir $2=slug $3=spec-body-after-header -> repo on feat/<slug> wit
   printf '# Spec: x\nStatus: DRAFT\nLane: tiny\n\n- [ ] TASK-1: x\n%b' "$3" > "$1/docs/specs/SPEC-001-$2.md"
   git -C "$1" add -A; git -C "$1" commit -qm spec
   while read -r g; do   # every tiny-lane gate recorded, so only the verdict rule can stop the push
-    DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" record "$2" "$g" ran "test" >/dev/null 2>&1
-  done < <(DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" required tiny)
+    DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" record "$2" "$g" ran "test" >/dev/null 2>&1
+  done < <(DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" required tiny)
 }
 gate() { # $1=cwd $2=command $3=stderr-capture -> echoes exit code
   ( cd "$1" && printf '{"tool_input":{"command":"%s"}}' "$2" \
-      | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$3"; echo $? )
+      | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$3"; echo $? )
 }
 case_push() { # $1=label $2=slug $3=spec-body $4=expected-rc $5=grep-pattern-or-empty [$6=cmd]
   local R e rc; R="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || return 1; e="$(mktemp "${TMPDIR:-/tmp}/kit.XXXXXX")" || return 1
@@ -128,7 +128,7 @@ case_ledger() { # $1=label $2=slug $3=spec-body $4=expected-rc $5=grep-pattern-o
   local label="$1" slug="$2" body="$3" want="$4" pat="$5" R e rc r; shift 5
   R="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || return 1; e="$(mktemp "${TMPDIR:-/tmp}/kit.XXXXXX")" || return 1
   mkrepo "$R" "$slug" "$body"
-  for r in "$@"; do DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" record "$slug" review ran "$r" >/dev/null 2>&1; done
+  for r in "$@"; do DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" record "$slug" review ran "$r" >/dev/null 2>&1; done
   rc="$(gate "$R" 'git push -u origin HEAD' "$e")"
   if [ "$rc" = "$want" ] && { [ -z "$pat" ] || grep -q -- "$pat" "$e"; }; then ok "$label"
   else no "$label (want rc=$want /$pat/; got rc=$rc, stderr: $(tr '\n' ' ' < "$e"))"; fi
@@ -153,7 +153,7 @@ grep -q 'BLOCKED | ship-gate | l1 (review verdict mismatch' "$LOGDIR/hooks/ship-
 
 # key off (committed on the default branch) also switches the cross-check off
 R="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; mkrepo "$R" l13 '\n## Review\n\n### Verdict: SHIP\n'
-DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" record l13 review ran "DO NOT SHIP findings=3" >/dev/null 2>&1
+DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" record l13 review ran "DO NOT SHIP findings=3" >/dev/null 2>&1
 git -C "$R" checkout -q master; printf '[gate]\nreview_verdict = false\n' > "$R/.kit.toml"; git -C "$R" add -A; git -C "$R" commit -qm "chore: opt out"
 git -C "$R" checkout -q feat/l13; git -C "$R" rebase -q master
 E="$(mktemp "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; RC="$(gate "$R" 'git push -u origin HEAD' "$E")"

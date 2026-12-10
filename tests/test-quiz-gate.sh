@@ -26,7 +26,7 @@ mkrepo() { local d="$1"; mkdir -p "$d"; git init -q -b master "$d"; gitq "$d" co
 
 LOGDIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 trap 'rm -rf "$LOGDIR"' EXIT
-export DWARVES_KIT_LOG_DIR="$LOGDIR"
+export DEVKIT_LOG_DIR="$LOGDIR"
 
 # ---------------------------------------------------------------------------
 # Fixture A: a multi-rank change (background doc + new file + modified file + test) with a recorded
@@ -98,7 +98,7 @@ assert "AC2 a DEBT-only ledger fails gate check (response lines never satisfy a 
 
 echo "=== AC3: engage routes through the understand.teach seam (dispatch, not reimplementation) ==="
 # Fixture operator kit.toml with understand.teach FILLED, isolated from the real machine's own
-# ~/.config/dwarves-kit/kit.toml (KIT_CONFIG_OPERATOR points here instead).
+# ~/.config/devkit/kit.toml (KIT_CONFIG_OPERATOR points here instead).
 OPDIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; trap 'rm -rf "$LOGDIR" "$OPDIR"' EXIT
 mkdir -p "$OPDIR/filled" "$OPDIR/none" "$OPDIR/whitespace"
 printf '[understand]\nteach = "fixture-teacher"\n' > "$OPDIR/filled/kit.toml"

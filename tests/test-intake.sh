@@ -14,7 +14,7 @@
 #   AC7 a project .kit.toml cannot supply any `[intake]` key (the root-only fence)
 #   AC8 no argument exits 64, an unknown verb exits 64, --help exits 0
 #
-# Hermetic: HOME, REPO_ROOT, PRECEDENT_REGISTRY and DWARVES_KIT_LOG_DIR point into the temp
+# Hermetic: HOME, REPO_ROOT, PRECEDENT_REGISTRY and DEVKIT_LOG_DIR point into the temp
 # tree, so the `owned` source (precedent's inventory surface) scans nothing real; the URL
 # ledger, the note store and the pull-request search are PATH stubs, so no case reaches a
 # network or the operator's own stores.
@@ -102,7 +102,7 @@ mkdir -p "$T/op-empty"; printf '[intake]\n' > "$T/op-empty/kit.toml"
 run() {
   local opdir="$1"; shift
   OUT="$(PATH="$T/stub:$PATH" HOME="$T" REPO_ROOT="$T/repo" \
-        DWARVES_KIT_LOG_DIR="$T/log" PRECEDENT_REGISTRY="$T/no-registry.txt" \
+        DEVKIT_LOG_DIR="$T/log" PRECEDENT_REGISTRY="$T/no-registry.txt" \
         KIT_CONFIG_OPERATOR="$opdir" KIT_PROJECT_ROOT="${PROJ:-$T/repo}" \
         bash "$INTAKE_BIN" "$@" 2>"$T/err")"
   RC=$?

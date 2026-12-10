@@ -23,7 +23,7 @@ Approach A. The maintainer at `/user:ship` is exactly who needs the warning at e
 - **Phantom cut (primary, mechanical):** read the version from `VERSION` (and `.claude-plugin/plugin.json`; a meta-test already asserts they match), stripping whitespace (`tr -d '[:space:]' < VERSION`, matching the existing meta-test's read so a trailing newline cannot break the tag pattern). If `git tag -l "v<version>"` is empty, the files name an untagged version: warn. (During a real release this fires between the version-bump commit and the tag; the warn is then a correct "remember to tag" nudge.)
 - **Identical shape across both surfaces (anti-drift):** ship and kit-health implement this exact check shape (the whitespace-strip, the `git tag -l "v<version>"` test, and the graceful degrade below). The meta-test pins each surface's *presence*; this spec pins their *shape*, so the two inlined copies (DEC-003) cannot diverge in edge behavior.
 - **Accumulation context (soft):** when the phantom cut fires AND `CHANGELOG.md` `[Unreleased]` is non-empty, the warn adds "work is accumulating above an untagged cut" so the maintainer sees the compounding, not just the missing tag.
-- **Graceful degrade:** if there is no `.git` (e.g. the installed copy under `~/.claude/dwarves-kit`), no `VERSION`, or `git` is unavailable, the check is a no-op (it is repo-scoped; it must not error in a non-repo context).
+- **Graceful degrade:** if there is no `.git` (e.g. the installed copy under `~/.claude/devkit`), no `VERSION`, or `git` is unavailable, the check is a no-op (it is repo-scoped; it must not error in a non-repo context).
 
 ### Extensibility & boundaries
 - Load-bearing dimension: the number of warn surfaces. Today two (ship, kit-health). The detection is small enough (a `git tag -l` comparison + a CHANGELOG grep) that it is inlined at each surface rather than abstracted (the kit's rule: no shared helper until the same code appears three times). A third surface is the trigger to extract a shared `checks/`-style helper, recorded here so the decision is not re-litigated.
@@ -84,7 +84,7 @@ Plus the After-state greps above (each a real command).
 
 ## Edge Cases
 1. **Legitimate untagged transient (mid-release).** VERSION bumped + committed, tag not yet created: the warn fires, which is correct (it nudges "tag it"). It must NOT be a hard failure (that is why B was rejected).
-2. **Not a git repo / installed copy.** kit-health's bash also runs against `~/.claude/dwarves-kit` (no `.git`): the check degrades to a skip-with-note, never errors.
+2. **Not a git repo / installed copy.** kit-health's bash also runs against `~/.claude/devkit` (no `.git`): the check degrades to a skip-with-note, never errors.
 3. **No `VERSION` file / `git` absent.** Skip silently; the check is best-effort.
 4. **Clean state (VERSION tagged, `[Unreleased]` empty or normal):** no warn; the surface stays quiet.
 5. **VERSION and plugin.json disagree.** Out of scope here: a separate meta-test already asserts `plugin.json` == `VERSION`; this guard reads `VERSION` as the source.

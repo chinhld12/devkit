@@ -17,11 +17,11 @@ The bash installer loads all five mods in every session. `bash install.sh` copie
 On a machine that also has the Claude Code plugin, `bash install.sh` runs in compat mode and registers the checkout's own `integrations/claude-code/<name>` paths instead, so the mods run live from the checkout like the `bin` and `lib` links. The duplicate guard applies there too. A pure marketplace install with no checkout cannot register a second plugin dir, so it does not load the mods. Enable one by hand with either:
 
 ```bash
-claude --plugin-dir /path/to/dwarves-kit/integrations/claude-code/board-pane
+claude --plugin-dir /path/to/devkit/integrations/claude-code/board-pane
 ```
 
 ```json
-{ "env": { "CLAUDE_CODE_PLUGIN_DIRS": "/path/to/dwarves-kit/integrations/claude-code/board-pane" } }
+{ "env": { "CLAUDE_CODE_PLUGIN_DIRS": "/path/to/devkit/integrations/claude-code/board-pane" } }
 ```
 
 ## Use
@@ -54,7 +54,7 @@ A one-line summary band sits above the prompt: `tasks 14q 3act · 9ho · 15wt (1
 | `w` | `wt` | a request to tidy the stale worktrees |
 | `p` | `pr` | a request to review the open PRs |
 
-The CLI resolves as `$DWARVES_KIT/bin/board`, falling back to `~/.claude/devkit/bin/board`. A non-zero exit shows the CLI's stderr, dimmed, in the pane.
+The CLI resolves as `$DEVKIT/bin/board`, falling back to `~/.claude/devkit/bin/board`. A non-zero exit shows the CLI's stderr, dimmed, in the pane.
 
 ## Vendored mods
 

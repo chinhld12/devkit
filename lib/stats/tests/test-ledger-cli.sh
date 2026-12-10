@@ -18,7 +18,7 @@ hasnt(){ case "$3" in *"$2"*) bad "$1 (unexpected: $2)";; *) ok "$1";; esac; }
 
 # ---- fixtures ---------------------------------------------------------------
 FIX="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-export DWARVES_KIT_LOG_DIR="$FIX/kitlogs"
+export DEVKIT_LOG_DIR="$FIX/kitlogs"
 export STATS_TIDE_DB="$FIX/state.sqlite"
 export STATS_TGCLEANUP_DIR="$FIX/tg"
 export STATS_LEARNED_MD="$FIX/learned-ledger.md"
@@ -28,17 +28,17 @@ export STATS_SECRET_GUARD_LOG="$FIX/nonexistent-safety.log"   # absent -> skip-s
 export STATS_MEMORY_REPO_DIR="$FIX/nonexistent-memory-repo"      # absent -> skip-safe empty memories (repo store)
 export STATS_MEMORY_PROJECTS_ROOT="$FIX/nonexistent-memory-projects"  # absent -> skip-safe empty memories (builtin store)
 export STATS_DB_REMOVED="$FIX/lens.duckdb"
-# DWARVES_KIT_LIB defaults to ~/.claude/dwarves-kit/lib (lane-telemetry.sh lives there).
+# DEVKIT_LIB defaults to ~/.claude/devkit/lib (lane-telemetry.sh lives there).
 
-mkdir -p "$DWARVES_KIT_LOG_DIR/runs" "$STATS_TGCLEANUP_DIR"
+mkdir -p "$DEVKIT_LOG_DIR/runs" "$STATS_TGCLEANUP_DIR"
 
 # 1) kit pipe-log corpus (two runs; known lanes) -- read via lane-telemetry _rows reuse
-cat > "$DWARVES_KIT_LOG_DIR/runs/fixrun-full.log" <<'EOF'
+cat > "$DEVKIT_LOG_DIR/runs/fixrun-full.log" <<'EOF'
 2026-07-04T01:00:00Z | START | lane=full classified=full type=data-tool ctype=data-tool repo=fixrepo
 2026-07-04T01:05:00Z | GATE | spec | ran | drafted with a reason | that contains a pipe
 2026-07-04T01:06:00Z | GATE | ship | ran | shipped
 EOF
-cat > "$DWARVES_KIT_LOG_DIR/runs/fixrun-normal.log" <<'EOF'
+cat > "$DEVKIT_LOG_DIR/runs/fixrun-normal.log" <<'EOF'
 2026-07-04T02:00:00Z | START | lane=normal classified=normal type=docs ctype=docs repo=fixrepo
 2026-07-04T02:05:00Z | GATE | build | ran | built
 EOF
@@ -118,7 +118,7 @@ has "R-formats-json array-shape" '"title": "Example Alpha"'    "$TG"   # the fla
 has "R-formats-md (markdown)"    '"home": "til"'        "$(R show learned --json)"
 
 echo "== R-nc: read-only negative control (a query mutates NO source) =="
-sumall() { find "$DWARVES_KIT_LOG_DIR" "$STATS_TGCLEANUP_DIR" -type f -exec shasum -a 256 {} \; | sort; \
+sumall() { find "$DEVKIT_LOG_DIR" "$STATS_TGCLEANUP_DIR" -type f -exec shasum -a 256 {} \; | sort; \
            shasum -a 256 "$STATS_TIDE_DB" "$STATS_LEARNED_MD"; }
 NC_BEFORE="$(sumall)"
 R query "SELECT count(*) FROM kit_runs" >/dev/null

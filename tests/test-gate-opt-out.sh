@@ -12,8 +12,8 @@ set -uo pipefail
 KIT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; trap 'rm -rf "$TMP"' EXIT
 export CLAUDE_PLUGIN_ROOT="$KIT_DIR" KIT_CONFIG_ROOT="$KIT_DIR" KIT_CONFIG_OPERATOR="$KIT_DIR/tests/fixtures/gates-on"
-export DWARVES_KIT_LOG_DIR="$TMP/logs" KIT_LEDGER_DIR="$TMP/ledger"
-mkdir -p "$DWARVES_KIT_LOG_DIR" "$KIT_LEDGER_DIR"
+export DEVKIT_LOG_DIR="$TMP/logs" KIT_LEDGER_DIR="$TMP/ledger"
+mkdir -p "$DEVKIT_LOG_DIR" "$KIT_LEDGER_DIR"
 fails=0
 pass(){ echo "PASS $*"; }
 fail(){ echo "FAIL $*"; fails=$((fails+1)); }
