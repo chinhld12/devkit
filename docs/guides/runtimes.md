@@ -17,14 +17,14 @@ Use this when you run devkit from Claude Code, Antigravity (`agy`), Codex, or De
 1. Install as a plugin (recommended) inside a Claude Code session:
 
 ```text
-/plugin marketplace add consolelabs/devkit
+/plugin marketplace add @chinhld12/devkit
 /plugin install kit@devkit
 ```
 
 2. Or install via bash (`jq` and `git` required), then open a new session:
 
 ```bash
-git clone https://github.com/consolelabs/devkit.git ~/.claude/devkit
+git clone https://github.com/@chinhld12/devkit.git ~/.claude/devkit
 bash ~/.claude/devkit/install.sh
 ```
 
@@ -33,7 +33,7 @@ bash ~/.claude/devkit/install.sh
 1. Add the marketplace and plugin:
 
 ```bash
-codex plugin marketplace add consolelabs/devkit
+codex plugin marketplace add @chinhld12/devkit
 codex plugin add kit@devkit
 ```
 

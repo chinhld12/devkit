@@ -2,7 +2,7 @@
 # Format: <suite_id> <seconds> (whitespace-separated; # comments and blank lines ignored).
 # A suite absent from this file still lands in a shard with a default weight of 10s.
 # A recorded 0s suite uses a weight floor of 1s during packing so fast suites spread evenly.
-# Source: 369 suites from consolelabs/devkit CI run 46485550931 (--time output, rounded mean of
+# Source: 369 suites from @chinhld12/devkit CI run 46485550931 (--time output, rounded mean of
 # ubuntu-latest and macos-latest elapsed seconds) + 1 suite (test-repokit-harness, landed after
 # that run) measured locally. Rebalanced from the pre-CI local estimates so both OS matrices stay
 # within ~1.4-1.9 min spread (~10.5 min max wall) instead of 7-14 min on macOS.

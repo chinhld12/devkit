@@ -266,7 +266,7 @@ GH_PROMPT_DISABLED=1 gh pr view <N> --json state,mergeCommit,baseRefName,headRef
 stdout on success, one line each, in this order:
 
 ```
-AUDIT consolelabs/VimMotion PR #96 MERGED base=develop head=feat/vn-40-drag-by-labels merge=0c471eb999dcbbcb51723e4ea22912d217e73fb8
+AUDIT @chinhld12/VimMotion PR #96 MERGED base=develop head=feat/vn-40-drag-by-labels merge=0c471eb999dcbbcb51723e4ea22912d217e73fb8
 BRANCH ok feat/vn-40-drag-by-labels
 TICKED 40-drag-by-labels: - [x] 40-drag-by-labels, PR #96, merged 0c471eb
 COMMITTED 40-drag-by-labels attempt=a1 ref=PR#96@0c471eb
@@ -510,7 +510,7 @@ $ gh pr view 96 --json state,mergeCommit,baseRefName,number,headRefName
 {"baseRefName":"develop","headRefName":"feat/vn-40-drag-by-labels","mergeCommit":{"oid":"0c471eb999dcbbcb51723e4ea22912d217e73fb8"},"number":96,"state":"MERGED"}
 
 $ gh pr view 96 --json url,headRefName 2>/dev/null
-{"headRefName":"feat/vn-40-drag-by-labels","url":"https://github.com/consolelabs/VimMotion/pull/96"}
+{"headRefName":"feat/vn-40-drag-by-labels","url":"https://github.com/@chinhld12/VimMotion/pull/96"}
 
 $ gh pr view 37 --json state,mergeCommit,baseRefName
 {"baseRefName":"develop","mergeCommit":{"oid":"281992a3530ea05c37709663c04ea2514dec0654"},"state":"MERGED"}
@@ -557,7 +557,7 @@ $ gh pr view 99999 --json state 2>/dev/null | wc -c
 
 ```
 $ gh repo view --json defaultBranchRef,nameWithOwner
-{"defaultBranchRef":{"name":"develop"},"nameWithOwner":"consolelabs/VimMotion"}
+{"defaultBranchRef":{"name":"develop"},"nameWithOwner":"@chinhld12/VimMotion"}
 $ git symbolic-ref refs/remotes/origin/HEAD
 refs/remotes/origin/develop
 $ bash -c 'source "$1/lib/gate/default-branch-warn.sh"; printf "default=%s\n" "$(kit_default_branch_here .)"' _ <kit worktree>   # cwd: the VimMotion checkout

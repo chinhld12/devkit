@@ -46,7 +46,7 @@ The bash installer needs `jq` (for the settings merge) and `git`, and refuses to
 In any Claude Code session:
 
 ```
-/plugin marketplace add consolelabs/devkit
+/plugin marketplace add @chinhld12/devkit
 /plugin install kit@devkit
 ```
 
@@ -61,7 +61,7 @@ All three non-Claude runtimes route the 12 shared PreToolUse and Stop guards (`s
 ### Codex plugin
 
 ```bash
-codex plugin marketplace add consolelabs/devkit
+codex plugin marketplace add @chinhld12/devkit
 codex plugin add kit@devkit
 ```
 
@@ -95,7 +95,7 @@ only in environments without Claude Code's plugin system (CI, project templates,
 versions), or as a kit maintainer:
 
 ```bash
-git clone https://github.com/consolelabs/devkit.git ~/.claude/devkit
+git clone https://github.com/@chinhld12/devkit.git ~/.claude/devkit
 cd ~/.claude/devkit && bash install.sh
 ```
 
@@ -143,7 +143,7 @@ Reader-facing docs refer to the product as **devkit** (one word, lowercase). Can
 
 | Surface | Canonical spelling (with compat fallback) |
 |---|---|
-| GitHub repository | `consolelabs/devkit` |
+| GitHub repository | `@chinhld12/devkit` |
 | Plugin and marketplace | `kit`, `devkit`, `kit@devkit` |
 | Slash commands | `/kit:*` (for example `/kit:start`, `/kit:spec`, `/kit:ship`) |
 | Project and kit config | `kit.toml` (unified), `.kit.toml`, `.kit/` |

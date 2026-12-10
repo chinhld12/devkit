@@ -52,7 +52,7 @@ References: `lib/config/kit-config.sh`, `lib/config/config.sh`, `lib/config/hook
 
 ### Verdict: SHIP
 
-- Checked kit-root vs project `kit.toml` isolation: unprefixed `[<section>]` in project `kit.toml` is never read as a project override, preventing `consolelabs/devkit`'s own shipped-default `kit.toml` from shadowing the operator layer.
+- Checked kit-root vs project `kit.toml` isolation: unprefixed `[<section>]` in project `kit.toml` is never read as a project override, preventing `@chinhld12/devkit`'s own shipped-default `kit.toml` from shadowing the operator layer.
 - Checked tracked-clean and committed-at-rev guards across `gate-policy.sh`, `lane-data.sh`, `proof-ledger.sh`, `merge-command.sh`, `wrap-adopt.sh`, and `ledger-key.sh`: every gate checks tracked-clean on the exact file (`kit.toml` or `.kit.toml`) that supplied the winning value.
 - Checked anti-tamper union for `[repo].door_paths` / `repokit.toml` `door_paths` across working tree, `HEAD`, and `KIT_FLOOR_CONFIG_AT`, plus ERE metacharacter escaping and exact `.md` door preservation (`SECURITY.md`).
 - Checked `adopt.sh --refresh` migration preserves `[repo]` and existing `[dev.*]` sections atomically, removes `.kit.toml` (`git rm` when tracked), and removes only pure 1-line `@AGENTS.md` `CLAUDE.md` shims under `agents_only = true` (never custom `CLAUDE.md` or symlinks).

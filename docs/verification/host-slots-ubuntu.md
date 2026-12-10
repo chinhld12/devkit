@@ -156,7 +156,7 @@ Restored automatically by `scripts/negctl.sh` via `git checkout`; tree clean and
 
 ## Not proven locally
 
-- Native Ubuntu 26.04 (`uutils coreutils 0.10.0`) host: Docker/Colima has no running instance on this Mac Mini and `consolelabs/devkit` has no reachable self-hosted Linux runner pool (`actions/runners` returned `total_count: 0`). The exact uutils `mkdir` `EEXIST -> exit 0` race was reproduced locally via a `PATH` wrapper and verified red before and green after; final confirmation on Ubuntu 26.04 comes from the PR's GitHub Actions `ubuntu-latest` run.
+- Native Ubuntu 26.04 (`uutils coreutils 0.10.0`) host: Docker/Colima has no running instance on this Mac Mini and `@chinhld12/devkit` has no reachable self-hosted Linux runner pool (`actions/runners` returned `total_count: 0`). The exact uutils `mkdir` `EEXIST -> exit 0` race was reproduced locally via a `PATH` wrapper and verified red before and green after; final confirmation on Ubuntu 26.04 comes from the PR's GitHub Actions `ubuntu-latest` run.
 
 ## Rollback
 

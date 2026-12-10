@@ -10,7 +10,7 @@ Three supported entries; all land the same payload. Claude Code enforces the ful
 Entry A: Claude Code plugin          Entry B: standalone bash         Entry C: non-Claude runtimes
 -------------------------------      ----------------------------     --------------------------------
 claude plugin marketplace add   ->   bash install.sh [--with mods] -> bash install.sh, then register
-consolelabs/devkit plugin            writes ~/.claude/devkit            the runtime hook manifest:
+@chinhld12/devkit plugin            writes ~/.claude/devkit            the runtime hook manifest:
   then enable the kit plugin         + merges settings.json             codex-hooks.json / agy-hooks.json
                                      (atomic, timestamped backups)      / devin-hooks.json, plus owner-
                                      ~/.agents/skills/kit-* links       registered DEVKIT_ROOT, plus the

@@ -10,7 +10,7 @@ References: `lib/wrap/wrap-common.sh` (`_gh_merge_retry`); `lib/wrap/wrap-merge.
 
 ## Problem
 
-`/kit:wrap` (`wrap merge`, `wrap land`) and the mega-merge script merge a PR with the plain GitHub squash. A consumer repo (`consolelabs/playdate-agent`) requires its own merge script (`bash scripts/pr-merge.sh <number>`), which refuses a draft, a red or pending check, a conflict, and a one-way door without a second approval. The kit's merge skips that script, so the one-way-door check never runs for a kit user.
+`/kit:wrap` (`wrap merge`, `wrap land`) and the mega-merge script merge a PR with the plain GitHub squash. A consumer repo (`@chinhld12/playdate-agent`) requires its own merge script (`bash scripts/pr-merge.sh <number>`), which refuses a draft, a red or pending check, a conflict, and a one-way door without a second approval. The kit's merge skips that script, so the one-way-door check never runs for a kit user.
 
 ## Rules
 

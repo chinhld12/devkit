@@ -1,4 +1,4 @@
-# One config file for consolelabs/devkit itself.
+# One config file for @chinhld12/devkit itself.
 # [repo] belongs to Repokit (pr-shape, pr-merge, repokit check).
 # [dev.*] belongs to devkit: this repo's own overrides of the shipped defaults.
 # The defaults every install gets live in defaults/kit.toml, not here.

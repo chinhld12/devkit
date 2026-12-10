@@ -1,6 +1,6 @@
 # Direction
 
-What `consolelabs/devkit` is for (IDEA-01). Contributors and agents read this alongside `docs/reference/PHILOSOPHY.md` before changing the kit.
+What `@chinhld12/devkit` is for (IDEA-01). Contributors and agents read this alongside `docs/reference/PHILOSOPHY.md` before changing the kit.
 
 ## Problem
 

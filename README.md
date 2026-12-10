@@ -1,7 +1,7 @@
 # devkit
 
-[![CI](https://github.com/consolelabs/devkit/actions/workflows/test.yml/badge.svg)](https://github.com/consolelabs/devkit/actions/workflows/test.yml)
-[![Version](https://img.shields.io/github/v/tag/consolelabs/devkit?label=version)](https://github.com/consolelabs/devkit/releases)
+[![CI](https://github.com/chinhld12/devkit/actions/workflows/test.yml/badge.svg)](https://github.com/chinhld12/devkit/actions/workflows/test.yml)
+[![Version](https://img.shields.io/github/v/tag/chinhld12/devkit?label=version)](https://github.com/chinhld12/devkit/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Multi-Agent](https://img.shields.io/badge/Agents-Claude_Code_%7C_Antigravity_%7C_Codex_%7C_Devin-blue)](docs/guides/runtimes.md)
 
@@ -25,14 +25,14 @@ _Figure: one change moves through eight phases; two gates block, the rest advise
 ### Claude Code plugin
 
 ```
-/plugin marketplace add consolelabs/devkit
+/plugin marketplace add chinhld12/devkit
 /plugin install kit@devkit
 ```
 
 ### Bash installer (Claude Code, Antigravity, Codex, Devin)
 
 ```bash
-git clone https://github.com/consolelabs/devkit.git
+git clone https://github.com/chinhld12/devkit.git
 cd devkit && bash install.sh
 ```
 
