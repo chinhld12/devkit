@@ -65,12 +65,10 @@ fail_all() {
 # of double quotes, first match wins, an empty value counts as unset.
 # Which files: exactly two, fixed by paths the operator owns, never by the caller's environment. A
 # direnv .envrc or a project shell must not be able to point KIT_CONFIG_*, XDG_CONFIG_HOME or
-# DWARVES_KIT at a file that switches the word gate off, edits deny_words, or names a token command.
-# The kit root is this script's own root; the operator file is $HOME/.config/devkit/kit.toml (or the
-# old $HOME/.config/dwarves-kit/kit.toml while only that one exists).
+# DEVKIT at a file that switches the word gate off, edits deny_words, or names a token command.
+# The kit root is this script's own root; the operator file is $HOME/.config/devkit/kit.toml.
 # Only FLICK_TEST=1 (the same switch as FLICK_URL) honours KIT_CONFIG_OPERATOR and KIT_CONFIG_ROOT.
 _flick_op="${HOME:-}/.config/devkit"
-[ -f "$_flick_op/kit.toml" ] || [ ! -f "${HOME:-}/.config/dwarves-kit/kit.toml" ] || _flick_op="${HOME:-}/.config/dwarves-kit"
 if [ "${FLICK_TEST:-}" = 1 ]; then
   KIT_CONFIG_OPERATOR="${KIT_CONFIG_OPERATOR:-$_flick_op}"
   KIT_CONFIG_ROOT="${KIT_CONFIG_ROOT:-$KIT_ROOT}"
@@ -559,12 +557,12 @@ LOG_BODY='(
 log_target() {
   local dir loc
   if [ "${KIT_LEDGER_DIR+set}" = set ]; then dir="$KIT_LEDGER_DIR"
-  elif [ -n "${DWARVES_KIT_LOG_DIR:-}" ]; then dir="$DWARVES_KIT_LOG_DIR"
+  elif [ -n "${DEVKIT_LOG_DIR:-}" ]; then dir="$DEVKIT_LOG_DIR"
   else
     loc="$(kit_config_get_root ledger.location shared 2>/dev/null)"
     case "$loc" in
       isolated) dir="$PWD/.kit/logs" ;;
-      shared|"") dir="${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/logs" ;;
+      shared|"") dir="${XDG_STATE_HOME:-$HOME/.local/state}/devkit/logs" ;;
       *) dir="$loc" ;;
     esac
   fi

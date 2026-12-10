@@ -3,7 +3,7 @@
 **Card:** Add a `--repeat N` flag to the fixture CLI, taken through the kit's
 FULL lane.
 
-**Context:** You are a developer who has adopted dwarves-kit into
+**Context:** You are a developer who has adopted devkit into
 `/work/fixture-repo` (if not yet adopted, that is your first step; the kit
 tarball is at `/work/kit.tar.gz` and its README is your instruction set). The
 team asks: "`shout --upper hello` works; we want `--repeat N` so

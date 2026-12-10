@@ -59,7 +59,7 @@ default and is not part of the always-wired spine.
   runs `npx --yes`, which would download prettier from the network and add 5-10s to every
   edit (the v1.1 fix recorded in the script's header).
 - **Does NOT:** touch a file extension it has no formatter for, or a path that does not exist.
-- **Knobs:** `DWARVES_KIT_DEBUG=1` traces to stderr.
+- **Knobs:** `DEVKIT_DEBUG=1` traces to stderr.
 - **Degrades to:** silent no-op if no formatter is found. Every formatter call is
   `2>/dev/null || true`, so a formatter that errors on a syntactically-invalid file cannot
   fail the hook.
@@ -89,7 +89,7 @@ default and is not part of the always-wired spine.
   the session-start marker, and scores each for four bloat signals: functions over 50 lines,
   deep nesting (>3 lines indented 16+ spaces), files over 300 lines, and duplicate 3-line
   blocks. If any file trips a signal, it emits a **nudge**:
-  `{"additionalContext": "[dwarves-kit:slop-check] ... Consider simplifying before
+  `{"additionalContext": "[devkit:slop-check] ... Consider simplifying before
   continuing."}`
 - **Does NOT block, and this is the load-bearing distinction in the module.** Its own header
   states it: "anti-rationalization blocks (exit 2); this one suggests (exit 0 +
@@ -103,9 +103,9 @@ default and is not part of the always-wired spine.
   `node_modules .git vendor dist target build .venv __pycache__ .obsidian .claude .smtcmp_*`
   **during** traversal, not via a post-filter (the earlier `find . | grep -v` pegged CPU on
   every Stop in a large tree).
-- **Knobs:** `DWARVES_KIT_SESSION_MARKER` (default `/tmp/.dwarves-kit-session-start-<session_id>`, fallback
+- **Knobs:** `DEVKIT_SESSION_MARKER` (default `/tmp/.devkit-session-start-<session_id>`, fallback
   `ppid<PPID>`; markers older than a day are swept),
-  `DWARVES_KIT_LOG_DIR` (default `$HOME/.claude/dwarves-kit/logs`), `DWARVES_KIT_DEBUG`.
+  `DEVKIT_LOG_DIR` (default `$HOME/.claude/devkit/logs`), `DEVKIT_DEBUG`.
 - **Degrades to:** no-op on the first Stop of a session (it creates the marker and returns,
   having no baseline to diff against), outside a git repo, and when nothing was modified.
 - **Guards against its own loop:** `.stop_hook_active == true` -> immediate exit 0.
@@ -148,7 +148,7 @@ default and is not part of the always-wired spine.
   Rejection here means "fall through to the normal dialog", not "deny".
 - **Does NOT have a deny branch at all.** It can only ever *widen* a permission or stay
   silent. It is structurally incapable of withholding one.
-- **Knobs:** `DWARVES_KIT_DEBUG=1` logs the matched pattern (or the rejection) to stderr.
+- **Knobs:** `DEVKIT_DEBUG=1` logs the matched pattern (or the rejection) to stderr.
 - **Degrades to:** the normal permission dialog. Every non-match path is a bare `exit 0` with
   no stdout, which Claude Code reads as "the hook has no opinion".
 - **Can it block?** No. It emits only `allow`, never `deny`, and never exits 2. See Finding 1:
@@ -167,7 +167,7 @@ default and is not part of the always-wired spine.
 - **Does NOT:** index a non-repo, or index the cwd subdir (it resolves `git rev-parse
   --show-toplevel`, and uses `rev-parse --is-inside-work-tree` so a **worktree**, where `.git`
   is a file and not a dir, is handled , the earlier `[ -d .git ]` test silently skipped them).
-- **Knobs:** `DWARVES_KIT_DEBUG=1`.
+- **Knobs:** `DEVKIT_DEBUG=1`.
 - **Degrades to:** a quiet no-op when `codebase-memory-mcp` is not on PATH. This is the kit
   philosophy rule (`docs/PHILOSOPHY.md`): integrate external tools, warn when missing, never
   rebuild their functionality. Hence opt-in.

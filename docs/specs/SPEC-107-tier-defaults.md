@@ -59,7 +59,7 @@ edit , `normal` lane.
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 # Surface 1 (execute.md): sonnet default + spec Model escape hatch stated
 grep -qiE 'workers dispatch (at )?sonnet by default|default(s)? (to )?sonnet' commands/execute.md
 grep -qiE 'Model:.*(escape hatch|hard[- ]reasoning|override)' commands/execute.md

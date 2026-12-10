@@ -10,7 +10,7 @@ export KIT_CONFIG_OPERATOR="$KIT/tests/fixtures/gates-on"   # quality gates are 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/ship-hardening.XXXXXX")" || exit 1
 trap 'rm -rf "$WORK"' EXIT
 export HOME="$WORK/home" GIT_CONFIG_GLOBAL="$WORK/home/.gitconfig" GIT_CONFIG_NOSYSTEM=1
-export DWARVES_KIT_LOG_DIR="$WORK/logs" CLAUDE_PLUGIN_ROOT="$KIT"
+export DEVKIT_LOG_DIR="$WORK/logs" CLAUDE_PLUGIN_ROOT="$KIT"
 unset KIT_LEDGER_DIR KIT_PROJECT_ROOT KIT_ALLOW_DEFAULT_PUSH
 mkdir -p "$HOME"
 git config --global user.name Test; git config --global user.email dev@acme.dev

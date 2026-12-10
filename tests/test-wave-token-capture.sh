@@ -8,7 +8,7 @@
 # untouched by this fix; this suite is the wave-path twin.
 #
 # All via the CLAUDE_CMD mock seam (no live LLM), a real throwaway `git init` repo (so _wave_run
-# stands up REAL worktrees), and a real ledger dir via DWARVES_KIT_LOG_DIR.
+# stands up REAL worktrees), and a real ledger dir via DEVKIT_LOG_DIR.
 set -uo pipefail
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ORCH="$KIT/lib/queue/orchestrate.sh"
@@ -82,7 +82,7 @@ make_goal "$WM" SG-02 "lib/wtok-b/**"
 LOGDIR_POS="$TMP/logs-pos"; mkdir -p "$LOGDIR_POS"
 wrc=0
 ( export ORCH="$ORCH" MEGADIR="$WM" CLAUDE_FLAGS="" WAVE_CAP=2 CLAUDE_CMD="$TMP/claude-wtok" CAPTURE_TOKENS=1 \
-    DWARVES_KIT_LOG_DIR="$LOGDIR_POS"
+    DEVKIT_LOG_DIR="$LOGDIR_POS"
   _wave_run "$WM" "$WM/ROADMAP.md" ) > "$TMP/pos.out" 2>&1 || wrc=$?
 
 b1=$(_sg_line "$WM/ROADMAP.md" SG-01); b2=$(_sg_line "$WM/ROADMAP.md" SG-02)
@@ -133,7 +133,7 @@ make_goal "$WM2" SG-02 "lib/wtok-b/**"
 LOGDIR_NC="$TMP/logs-nc"; mkdir -p "$LOGDIR_NC"
 ncrc=0
 ( export ORCH="$ORCH" MEGADIR="$WM2" CLAUDE_FLAGS="" WAVE_CAP=2 CLAUDE_CMD="$TMP/claude-wtok" CAPTURE_TOKENS=1 \
-    DWARVES_KIT_LOG_DIR="$LOGDIR_NC" NC_SKIP_WAVE_TOKENS=1
+    DEVKIT_LOG_DIR="$LOGDIR_NC" NC_SKIP_WAVE_TOKENS=1
   _wave_run "$WM2" "$WM2/ROADMAP.md" ) > "$TMP/nc.out" 2>&1 || ncrc=$?
 
 LED1N="$(LEDGER_OF "$LOGDIR_NC" sg-01)"; LED2N="$(LEDGER_OF "$LOGDIR_NC" sg-02)"

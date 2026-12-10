@@ -118,13 +118,13 @@ check "summary names all five sources after the runs above: $S" $r
 echo "== slop-cleaner: the session marker is keyed by session id =="
 SLOP_DIR="$T/slopgit"; mkdir -p "$SLOP_DIR"; git -C "$SLOP_DIR" init -q 2>/dev/null
 SA="egress-test-a-$$"; SB="egress-test-b-$$"
-MA="/tmp/.dwarves-kit-session-start-$SA"; MB="/tmp/.dwarves-kit-session-start-$SB"
-slop() { ( cd "$SLOP_DIR" && printf '{"stop_hook_active":false,"session_id":"%s"}' "$1" | env -u DWARVES_KIT_SESSION_MARKER bash "$KIT_DIR/hooks/slop-cleaner.sh" >/dev/null 2>&1 ); }
+MA="/tmp/.devkit-session-start-$SA"; MB="/tmp/.devkit-session-start-$SB"
+slop() { ( cd "$SLOP_DIR" && printf '{"stop_hook_active":false,"session_id":"%s"}' "$1" | env -u DEVKIT_SESSION_MARKER bash "$KIT_DIR/hooks/slop-cleaner.sh" >/dev/null 2>&1 ); }
 slop "$SA"; [ -f "$MA" ]; check "session A gets its own marker" $?
 [ ! -f "$MB" ]; check "session B has no marker before its first Stop" $?
 slop "$SB"; [ -f "$MB" ]; check "session B gets a separate marker" $?
 [ -f "$MA" ]; check "session B's start left session A's marker alone" $?
-STALE="/tmp/.dwarves-kit-session-start-stale-$$"; touch -t 202001010000 "$STALE"
+STALE="/tmp/.devkit-session-start-stale-$$"; touch -t 202001010000 "$STALE"
 slop "$SB"; [ ! -e "$STALE" ]; check "a marker older than a day is swept" $?
 [ -f "$MB" ]; check "the live session's marker survives the sweep" $?
 rm -f "$MA" "$MB" 2>/dev/null

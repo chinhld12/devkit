@@ -33,5 +33,5 @@ The proof-of-done discipline (execution-backed verify + negative control + risk-
 ## Consequences
 
 - Proof of done stops being advice an agent can skip; for an opted-in repo it is a wall at ship.
-- Out of scope (deliberately, separate concerns): enforcing verifier-implementer **independence** (the gate checks the entry exists and is valid-shaped, not who produced it), and proving the **stateful** path on a real deploy/migration repo (dwarves-kit has none).
+- Out of scope (deliberately, separate concerns): enforcing verifier-implementer **independence** (the gate checks the entry exists and is valid-shaped, not who produced it), and proving the **stateful** path on a real deploy/migration repo (devkit has none).
 - The gate fires at push/PR-create (where the branch diff is in hand); downstream `git merge` / `gh pr merge` is covered transitively (you cannot merge what you could not push).

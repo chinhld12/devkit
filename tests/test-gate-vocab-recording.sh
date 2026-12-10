@@ -114,7 +114,7 @@ assert "every full-lane required name has at least one command recording it (0 m
 echo ""
 echo "--- Section B: dynamic proof -- the real gate mechanism, not just text ---"
 
-gl() { env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
+gl() { env DEVKIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
 new_log() { LOGD="$(_mk)/logs"; mkdir -p "$LOGD/runs"; }
 
 echo "=== AC4: a command-driven full-lane run (all 12 gates recorded by literal name) reaches ship ==="

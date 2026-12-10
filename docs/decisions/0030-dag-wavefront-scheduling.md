@@ -26,7 +26,7 @@ DECISION-BRIEF-dag-wavefront (ID-084) verified this against the code. The releva
 
 ## Motivation (measured, from the kit-telemetry run 2026-07-02)
 
-The kit-telemetry mega-goal (5 sub-goals, dwarves-kit PRs #112/#113/#114/#115/#117) is the concrete serial-cost evidence:
+The kit-telemetry mega-goal (5 sub-goals, devkit PRs #112/#113/#114/#115/#117) is the concrete serial-cost evidence:
 
 - Its auto-bottom-up merge posture "worked cleanly" **precisely because it ran serially** , "since I merged each sub-goal before creating the next, no child-retarget dance was needed (each branched off the updated master)." The serial order is what avoided the retarget-child-before-delete dance the NOTES flagged as the hazard to watch. Wavefront must preserve that safety while relaxing the ordering only where deps allow.
 - That run's TIER-4 advisor (P6 over-suggest) explicitly listed ID-084 (DAG-wavefront) as "now unblocked" and paired it with the stack-base verification item (SPEC-100 pattern).

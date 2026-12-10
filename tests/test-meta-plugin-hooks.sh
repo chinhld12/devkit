@@ -115,14 +115,14 @@ assert_eq "all hooks/*.sh are executable (non-exec: ${NON_EXEC:-none})" "0" "$NO
 echo ""
 echo "=== Installer materializes the hooks settings.json references ==="
 # ============================================================
-# settings.json hard-codes $HOME/.claude/dwarves-kit/hooks/<script>.sh for every
+# settings.json hard-codes $HOME/.claude/devkit/hooks/<script>.sh for every
 # hook (and the statusline). install.sh must place each script at that path, or
 # every hook fails at runtime with "No such file or directory". This regressed
 # once: settings referenced the hooks but install.sh never installed them, so a
 # fresh session greeted the user with a SessionStart hook error.
 
 # (1) Each referenced script exists in the repo's hooks/ dir.
-MISSING_IN_REPO=$(grep -oE 'dwarves-kit/hooks/[A-Za-z0-9._-]+\.sh' "$KIT_DIR/settings.json" \
+MISSING_IN_REPO=$(grep -oE 'devkit/hooks/[A-Za-z0-9._-]+\.sh' "$KIT_DIR/settings.json" \
   | sed 's#.*/##' | sort -u \
   | while read -r s; do [ -f "$KIT_DIR/hooks/$s" ] || echo "$s"; done \
   | tr '\n' ' ' | sed 's/ $//')
@@ -133,51 +133,51 @@ assert_eq "every settings.json hook script exists in hooks/ (missing: ${MISSING_
 # materialized the scripts, and passes once install.sh links them into place.
 TMP_HOME=$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX") || exit 1
 if HOME="$TMP_HOME" bash "$KIT_DIR/install.sh" >/dev/null 2>&1; then
-  UNRESOLVED=$(grep -oE '\$HOME/\.claude/dwarves-kit/hooks/[A-Za-z0-9._-]+\.sh' "$TMP_HOME/.claude/settings.json" \
+  UNRESOLVED=$(grep -oE '\$HOME/\.claude/devkit/hooks/[A-Za-z0-9._-]+\.sh' "$TMP_HOME/.claude/settings.json" \
     | sort -u \
     | while read -r raw; do p=${raw/\$HOME/$TMP_HOME}; [ -f "$p" ] || echo "$p"; done \
     | tr '\n' ' ' | sed 's/ $//')
-  assert_eq "install.sh resolves every dwarves-kit hook path (unresolved: ${UNRESOLVED:-none})" "" "$UNRESOLVED"
+  assert_eq "install.sh resolves every devkit hook path (unresolved: ${UNRESOLVED:-none})" "" "$UNRESOLVED"
   # SPEC-045: install must materialize lib/ so the gates resolve from the stable
   # install path in consumer repos (else the proof-of-done gate fails open everywhere
-  # but dwarves-kit). -e follows the dir symlink to the real file.
-  [ -e "$TMP_HOME/.claude/dwarves-kit/lib/gate/proof-ledger.sh" ]
+  # but devkit). -e follows the dir symlink to the real file.
+  [ -e "$TMP_HOME/.claude/devkit/lib/gate/proof-ledger.sh" ]
   assert_true "install.sh materializes lib/gate/proof-ledger.sh (SPEC-045)" $?
   # SPEC-049: install must materialize the operate-contract too, so adopt (needs a source
   # AGENTS.md) + gate-ledger (reads WORKFLOW.md) work from the install, not only the dev
   # checkout. Asserts the REAL install run, not test-install-contract.sh's simulated layout.
-  [ -e "$TMP_HOME/.claude/dwarves-kit/AGENTS.md" ]
+  [ -e "$TMP_HOME/.claude/devkit/AGENTS.md" ]
   assert_true "install.sh materializes AGENTS.md (SPEC-049)" $?
-  [ -e "$TMP_HOME/.claude/dwarves-kit/WORKFLOW.md" ]
+  [ -e "$TMP_HOME/.claude/devkit/WORKFLOW.md" ]
   assert_true "install.sh materializes WORKFLOW.md (SPEC-049)" $?
   # SPEC-185: WORKFLOW.md's bulk moved to docs/WORKFLOW.md (root is a thin stub); gate-ledger
   # reads $KIT_ROOT/docs/WORKFLOW.md at runtime, so install.sh must ALSO materialize that file
   # or every installed consumer's gate machinery 404s against an uncopied docs/ path.
-  [ -e "$TMP_HOME/.claude/dwarves-kit/docs/WORKFLOW.md" ]
+  [ -e "$TMP_HOME/.claude/devkit/docs/WORKFLOW.md" ]
   assert_true "install.sh materializes docs/WORKFLOW.md bulk (SPEC-185)" $?
-  N_INSTALLED=$(CLAUDE_PLUGIN_ROOT="$TMP_HOME/.claude/dwarves-kit" bash "$TMP_HOME/.claude/dwarves-kit/lib/gate/gate-ledger.sh" required full 2>/dev/null | wc -l | tr -d ' ')
+  N_INSTALLED=$(CLAUDE_PLUGIN_ROOT="$TMP_HOME/.claude/devkit" bash "$TMP_HOME/.claude/devkit/lib/gate/gate-ledger.sh" required full 2>/dev/null | wc -l | tr -d ' ')
   assert_true "installed stub's pointer resolves: gate-ledger reads the lane matrix from the install ($N_INSTALLED gates, SPEC-185)" "$([ "${N_INSTALLED:-0}" -ge 5 ]; echo $?)"
   # SPEC-049: uninstall removes the two contract symlinks (the new uninstall code path).
   HOME="$TMP_HOME" bash "$KIT_DIR/install.sh" --uninstall >/dev/null 2>&1
-  { [ ! -L "$TMP_HOME/.claude/dwarves-kit/AGENTS.md" ] && [ ! -L "$TMP_HOME/.claude/dwarves-kit/WORKFLOW.md" ]; }
+  { [ ! -L "$TMP_HOME/.claude/devkit/AGENTS.md" ] && [ ! -L "$TMP_HOME/.claude/devkit/WORKFLOW.md" ]; }
   assert_true "uninstall removes the AGENTS.md + WORKFLOW.md symlinks (SPEC-049)" $?
-  [ ! -L "$TMP_HOME/.claude/dwarves-kit/docs/WORKFLOW.md" ]
+  [ ! -L "$TMP_HOME/.claude/devkit/docs/WORKFLOW.md" ]
   assert_true "uninstall removes the docs/WORKFLOW.md symlink (SPEC-185)" $?
 else
   assert_eq "install.sh runs cleanly into an isolated HOME" "ok" "failed"
 fi
 rm -rf "$TMP_HOME"
 
-# (3) In-place layout (docs/reference/install.md install options: the kit is cloned to ~/.claude/dwarves-kit)
+# (3) In-place layout (docs/reference/install.md install options: the kit is cloned to ~/.claude/devkit)
 # must NOT clobber the real hook scripts. Regression: when KIT_DIR == the install
 # destination, the per-file link step rm'd each script and replaced it with a
 # self-referential broken symlink. Here the scripts must stay resolvable.
 INPLACE_HOME=$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX") || exit 1
-mkdir -p "$INPLACE_HOME/.claude/dwarves-kit"
+mkdir -p "$INPLACE_HOME/.claude/devkit"
 cp -R "$KIT_DIR/hooks" "$KIT_DIR/commands" "$KIT_DIR/agents" "$KIT_DIR/skills" \
-      "$KIT_DIR/settings.json" "$KIT_DIR/install.sh" "$INPLACE_HOME/.claude/dwarves-kit/" 2>/dev/null
-HOME="$INPLACE_HOME" bash "$INPLACE_HOME/.claude/dwarves-kit/install.sh" >/dev/null 2>&1
-INPLACE_BROKEN=$(for f in "$INPLACE_HOME/.claude/dwarves-kit/hooks/"*.sh; do [ -f "$f" ] || basename "$f"; done \
+      "$KIT_DIR/settings.json" "$KIT_DIR/install.sh" "$INPLACE_HOME/.claude/devkit/" 2>/dev/null
+HOME="$INPLACE_HOME" bash "$INPLACE_HOME/.claude/devkit/install.sh" >/dev/null 2>&1
+INPLACE_BROKEN=$(for f in "$INPLACE_HOME/.claude/devkit/hooks/"*.sh; do [ -f "$f" ] || basename "$f"; done \
   | tr '\n' ' ' | sed 's/ $//')
 assert_eq "in-place install keeps hook scripts resolvable (broken: ${INPLACE_BROKEN:-none})" "" "$INPLACE_BROKEN"
 rm -rf "$INPLACE_HOME"
@@ -285,7 +285,7 @@ else
   PASS=$((PASS + 1))
 fi
 
-CHECK_OUT=$(DWARVES_KIT="$SYMLINK_FIXTURE/kit-root" bash -c "$CHECK_SCRIPT" 2>&1)
+CHECK_OUT=$(DEVKIT="$SYMLINK_FIXTURE/kit-root" bash -c "$CHECK_SCRIPT" 2>&1)
 
 TOTAL=$((TOTAL + 1))
 if echo "$CHECK_OUT" | grep -q "\[BROKEN\].*docs/WORKFLOW.md"; then

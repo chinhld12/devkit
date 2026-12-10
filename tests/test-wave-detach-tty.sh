@@ -109,7 +109,7 @@ cat > "$TMP/inner-pty" <<'INNER'
 #!/usr/bin/env bash
 # Runs INSIDE the pty: this shell has a controlling terminal and is its foreground group.
 source "$ORCH"
-export CLAUDE_CMD="$TMP/claude-stty" CLAUDE_FLAGS="" WAVE_CAP=1 DWARVES_KIT_LOG_DIR="$TMP/logs-$CASE"
+export CLAUDE_CMD="$TMP/claude-stty" CLAUDE_FLAGS="" WAVE_CAP=1 DEVKIT_LOG_DIR="$TMP/logs-$CASE"
 (
   # Start the clock once the mock is running (worktree setup time varies), then give it DEADLINE secs.
   for _ in $(seq 1 900); do [ -s "$MOCK_PID_OUT" ] && break; sleep 0.1; done
@@ -167,7 +167,7 @@ chmod +x "$TMP/claude-hang"
 cat > "$TMP/inner-abort" <<'INNER'
 #!/usr/bin/env bash
 source "$ORCH"
-export CLAUDE_CMD="$TMP/claude-hang" CLAUDE_FLAGS="" WAVE_CAP=1 DWARVES_KIT_LOG_DIR="$TMP/logs-abort"
+export CLAUDE_CMD="$TMP/claude-hang" CLAUDE_FLAGS="" WAVE_CAP=1 DEVKIT_LOG_DIR="$TMP/logs-abort"
 _wave_run "$MEGADIR" "$MEGADIR/ROADMAP.md" >/dev/null 2>&1
 INNER
 

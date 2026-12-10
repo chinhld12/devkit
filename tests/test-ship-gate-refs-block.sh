@@ -24,7 +24,7 @@ mkrepo() { # $1=dir $2=adopted(yes/no) -> repo on feat/work with one extra branc
 }
 gate() { # $1=repo $2=command -> exit code; stderr in $ERR
   jq -n --arg cwd "$1" --arg cmd "$2" '{cwd: $cwd, tool_input: {command: $cmd}}' \
-    | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$ERR"
+    | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$ERR"
   echo $?
 }
 expect_block() { # $1=label $2=repo $3=command $4=reason substring
@@ -180,7 +180,7 @@ STUB="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 cp -R "$KIT/lib" "$KIT/hooks" "$STUB/"
 printf '#!/usr/bin/env bash\necho @@NONE\n' > "$STUB/lib/gate/push-refs.sh"
 rc="$(jq -n --arg cwd "$A" --arg cmd 'git push -u origin feat/work' '{cwd: $cwd, tool_input: {command: $cmd}}' \
-  | CLAUDE_PLUGIN_ROOT="$STUB" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$STUB/hooks/ship-gate.sh" >/dev/null 2>"$ERR"; echo $?)"
+  | CLAUDE_PLUGIN_ROOT="$STUB" DEVKIT_LOG_DIR="$LOGDIR" bash "$STUB/hooks/ship-gate.sh" >/dev/null 2>"$ERR"; echo $?)"
 if [ "$rc" = 2 ] && grep -qF "parser named no branch" "$ERR"; then ok "an unknown parser answer for a real push is refused"
 else no "an unknown parser answer for a real push should refuse (got $rc: $(head -c 300 "$ERR"))"; fi
 

@@ -39,7 +39,7 @@ git -C "$PONYTAIL_CLONE" -c user.email=t@t -c user.name=t commit -q --allow-empt
 PONYTAIL_HEAD="$(git -C "$PONYTAIL_CLONE" rev-parse HEAD)"
 
 # kit = a directory-source marketplace (a real git working tree, deliberately "ahead").
-KIT_DIR="${WORK}/dwarves-kit"
+KIT_DIR="${WORK}/devkit"
 mkdir -p "$KIT_DIR"
 git -C "$KIT_DIR" init -q
 git -C "$KIT_DIR" -c user.email=t@t -c user.name=t commit -q --allow-empty -m "kit head"

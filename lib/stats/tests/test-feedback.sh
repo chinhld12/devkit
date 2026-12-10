@@ -23,7 +23,7 @@ eq()   { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (want '$3', got '$2')"; 
 
 # ---- env: point every source + the staging/board at fixtures --------------------------------
 FIX="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-export DWARVES_KIT_LOG_DIR="$FIX/kitlogs"
+export DEVKIT_LOG_DIR="$FIX/kitlogs"
 export STATS_TIDE_DB="$FIX/state.sqlite"
 export STATS_TGCLEANUP_DIR="$FIX/tg"        # empty (skip-safe)
 export STATS_LEARNED_MD="$FIX/learned.md"   # absent (skip-safe)
@@ -46,7 +46,7 @@ cat > "$CC_BACKLOG_BACKLOG" <<'EOF'
 EOF
 
 # ---- fixture builders -----------------------------------------------------------------------
-reset()         { rm -rf "$DWARVES_KIT_LOG_DIR"; mkdir -p "$DWARVES_KIT_LOG_DIR/runs";
+reset()         { rm -rf "$DEVKIT_LOG_DIR"; mkdir -p "$DEVKIT_LOG_DIR/runs";
                   rm -f "$STATS_TIDE_DB" "$STATS_DB_REMOVED" "$STATS_DB_REMOVED.wal"; }
 reset_staging() { rm -f "$CC_BACKLOG_STAGING"; }
 
@@ -54,7 +54,7 @@ reset_staging() { rm -f "$CC_BACKLOG_STAGING"; }
 #   lane!=classified => lane_misroute=1 ; each override line => +1 gates_ovr (lane-telemetry map)
 kitrun() {
   local name="$1" hdr="$2" novr="$3" f
-  f="$DWARVES_KIT_LOG_DIR/runs/$name.log"
+  f="$DEVKIT_LOG_DIR/runs/$name.log"
   # shellcheck disable=SC2086
   set -- $hdr
   {
@@ -223,7 +223,7 @@ R anomalies --threshold waived_gates_max=abc >/dev/null 2>&1; eq "F-threshold no
 echo "== F-readonly-nc: detect+propose mutates NO source ledger (byte-identical) =="
 reset; kitrun r1 "full full data data" 6; tide_costs 0.10 0.10 0.10 0.10 0.10 0.90; REBUILD
 reset_staging
-sumsrc() { find "$DWARVES_KIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort; shasum -a 256 "$STATS_TIDE_DB"; }
+sumsrc() { find "$DEVKIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort; shasum -a 256 "$STATS_TIDE_DB"; }
 SRC_BEFORE="$(sumsrc)"
 R anomalies --propose >/dev/null 2>&1
 SRC_AFTER="$(sumsrc)"

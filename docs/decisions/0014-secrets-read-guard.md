@@ -23,5 +23,5 @@ Three design rules make the hook honest rather than theater:
 ## Consequences
 - The kit goes from 12 to 14 hooks (secrets-guard + commit-format, both from SPEC-014). `test-hooks.sh` count and `test-meta.sh` parity updated.
 - `install.sh` now unions `permissions.deny` on merge (previously merged only `.hooks`); uninstall leaves deny entries in place (conservative: removing only the kit's entries from a merged list is not reliably possible, and extra deny is safe).
-- A new runtime log `~/.claude/dwarves-kit/logs/secrets-guard.log` (path + tool, never contents).
+- A new runtime log `~/.claude/devkit/logs/secrets-guard.log` (path + tool, never contents).
 - Source: SPEC-014; Trail of Bits `claude-code-config` deny-list (https://github.com/trailofbits/claude-code-config) + claudekit `file-guard` (https://github.com/carlrannaberg/claudekit). Sibling guardrail decisions in the same spec: commit-format gate (GSD), phantom-impl check (claudekit), safety-gate merge-ins (gstack).

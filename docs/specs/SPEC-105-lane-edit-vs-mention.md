@@ -35,7 +35,7 @@ parsed in the dispatch and stripped before the description reaches `classify_cor
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 bash lib/classify/lane-classify.sh classify --files "" "explain mega-merge.sh in the architecture doc"   # normal
 bash lib/classify/lane-classify.sh classify --files "lib/goal/mega-merge.sh" "add a guard clause"              # full
 bash lib/classify/lane-classify.sh classify "explain mega-merge.sh in the architecture doc"              # full (legacy, no --files)

@@ -9,8 +9,8 @@ REPO="${1:?usage: check-submission-user.sh <fixture-repo>}"
 # installed kit, then the source-tree relative path.
 if [ -n "${KIT_ROOT:-}" ]; then
   :
-elif [ -d "${HOME}/.claude/dwarves-kit/lib" ]; then
-  KIT_ROOT="${HOME}/.claude/dwarves-kit"
+elif [ -d "${HOME}/.claude/devkit/lib" ]; then
+  KIT_ROOT="${HOME}/.claude/devkit"
 else
   KIT_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 fi

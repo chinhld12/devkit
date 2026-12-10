@@ -5,7 +5,7 @@ status      = "pilot"
 entry       = "bin/session-observe"
 created     = 2026-06-14
 
-# Moved into dwarves-kit (kit-foldin SG-03, 2026-07-05) from ops-toolkit's
+# Moved into devkit (kit-foldin SG-03, 2026-07-05) from ops-toolkit's
 # tools/session-observe/, renamed session-observe -> session-observe per the kit naming
 # rule (drop the host-agent prefix; the object is the agent SESSION/transcript,
 # not "cc" itself). Keeps all 3 bins verbatim (bin/session-observe, bin/session-semantic,

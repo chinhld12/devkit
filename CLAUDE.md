@@ -1,10 +1,10 @@
 # CLAUDE.md
 
-Project instructions for working on **dwarves-kit itself** (the kit's own repo). If you are onboarding a NEW project onto the kit, run `/kit:adopt` there (see "Template for downstream projects" below).
+Project instructions for working on **devkit itself** (the kit's own repo). If you are onboarding a NEW project onto the kit, run `/kit:adopt` there (see "Template for downstream projects" below).
 
 ## Project
 
-dwarves-kit is a Claude Code workflow toolkit: hooks, slash commands, subagents, and skills. Spec-driven lifecycle (`/kit:think` → `/kit:spec` → `/kit:execute` → `/kit:review` → `/kit:ship` → `/kit:retro`) with a verification pipeline (one builder → end verifiers → fix-agent retry, max 2). Distributed as a Claude Code plugin and as a bash installer. Maintainer: Han at Dwarves Foundation.
+devkit is a Claude Code workflow toolkit: hooks, slash commands, subagents, and skills. Spec-driven lifecycle (`/kit:think` → `/kit:spec` → `/kit:execute` → `/kit:review` → `/kit:ship` → `/kit:retro`) with a verification pipeline (one builder → end verifiers → fix-agent retry, max 2). Distributed as a Claude Code plugin and as a bash installer. Maintainer: Chinh Le.
 
 For component fit and data flow, read `docs/reference/architecture.md`. For operator detail per command, how to drive the kit from natural language, and how to recover from hook misbehavior, read `docs/MANUAL.md`. Design rejection rules live in `docs/reference/PHILOSOPHY.md` and are load-bearing.
 
@@ -27,20 +27,20 @@ bash tests/test-hooks.sh      # hook behavior tests
 bash tests/test-meta.sh       # structural integrity tests
 bash install.sh               # install into ~/.claude/ (idempotent)
 bash install.sh --uninstall   # clean removal
-DWARVES_KIT_DEBUG=1 ...       # verbose hook logging on stderr
+DEVKIT_DEBUG=1 ...       # verbose hook logging on stderr
 ```
 
 The kit ships its own slash commands (`/kit:start` ... `/kit:retro` ... `/kit:kit-health`). Working on the kit means dogfooding: write a spec for your change, dispatch the verification pipeline, ship through `/kit:ship`. Commands live in `docs/MANUAL.md`.
 
 ## Repository structure
 
-The kit's own board, staging buffer and mega-goals live in the private `dwarves-kit-internal` repo; a maintainer links them in as a local `_meta` symlink, and a public clone has none.
+The kit's own board, staging buffer and mega-goals live in the private `devkit-internal` repo; a maintainer links them in as a local `_meta` symlink, and a public clone has none.
 
 See `docs/reference/project-structure.md` (canonical) and `docs/reference/architecture.md` (component fit).
 
 ## Code quality rules
 
-The kit's own dev rules for PRs into dwarves-kit (the same rules ship as the template for downstream projects): no speculative features; no premature abstraction (three sightings before a utility); clarity over cleverness; justify every new dependency; no phantom features; replace, don't deprecate; finish the job (edge cases, cleanup, flag adjacent breakage); verify at every level; bias toward action on reversible choices, ask before interfaces, data models, or architecture.
+The kit's own dev rules for PRs into devkit (the same rules ship as the template for downstream projects): no speculative features; no premature abstraction (three sightings before a utility); clarity over cleverness; justify every new dependency; no phantom features; replace, don't deprecate; finish the job (edge cases, cleanup, flag adjacent breakage); verify at every level; bias toward action on reversible choices, ask before interfaces, data models, or architecture.
 
 ## Spec location
 
@@ -54,7 +54,7 @@ The kit eats its own dog food. The full lifecycle, the risk-tier lanes, and the 
 
 `/kit:kit-health` is the maintainer-only self-assessment against PHILOSOPHY.md. Run it before tagging.
 
-Hooks fire on Claude Code events automatically; do not call them manually. Debug with `DWARVES_KIT_DEBUG=1`.
+Hooks fire on Claude Code events automatically; do not call them manually. Debug with `DEVKIT_DEBUG=1`.
 
 ## Template for downstream projects
 

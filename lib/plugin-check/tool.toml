@@ -5,7 +5,7 @@ status      = "active"
 entry       = "bin/plugin-check"
 created     = 2026-06-20
 
-# Migrated into dwarves-kit (kit-foldin, 2026-07-05): this tool moved here verbatim
+# Migrated into devkit (kit-foldin, 2026-07-05): this tool moved here verbatim
 # from ops-toolkit/tools/cc-plugin-check/ (kit-foldin design note, per-tool disposition
 # table). Renamed cc-plugin-check -> plugin-check per the kit naming rule (drop the
 # host-agent prefix on entry; the object here is CC's own plugin state, not a session).

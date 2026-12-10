@@ -3,8 +3,8 @@
   "version": "2.4.0",
   "description": "Spec-driven workflow with shared Claude Code and Codex guardrails.",
   "author": {
-    "name": "Dwarves Foundation",
-    "url": "https://dwarves.foundation"
+    "name": "Chinh Le",
+    "url": "https://github.com/chinhld12"
   },
   "homepage": "https://github.com/chinhld12/devkit",
   "repository": "https://github.com/chinhld12/devkit",

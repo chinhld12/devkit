@@ -17,7 +17,7 @@
 #     boundaries the over-test asks for (checks 10-17). These functions are NOT shipped code;
 #     they exist only so the boundary claims in SPEC-138 are checkable, not asserted on faith.
 #
-# Isolation: every gate-ledger.sh call runs under a fresh DWARVES_KIT_LOG_DIR so the real
+# Isolation: every gate-ledger.sh call runs under a fresh DEVKIT_LOG_DIR so the real
 # machine corpus is never touched by this suite. (The one REAL ledger line SPEC-138 requires
 # as proof is captured separately, by hand, against the real log dir -- see the spec's
 # Verification section and the PR body, not this file.)
@@ -41,7 +41,7 @@ cleanup() { local d; for d in "${TMPS[@]:-}"; do [ -n "$d" ] && rm -rf "$d" 2>/d
 trap cleanup EXIT
 
 LOGD=""
-gl() { env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
+gl() { env DEVKIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
 new_log() { LOGD="$(_mk)/logs"; mkdir -p "$LOGD/runs"; }
 
 echo "=== grill-conditioning (SPEC-138) ==="

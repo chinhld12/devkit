@@ -114,7 +114,7 @@ HOME="$T" CLAUDE_DIR="$T/.claude" bash "$KIT_DIR/install.sh" > "$T/install3.log"
 # 7. Plugin compat mode: links all 14 under ~/.agents/skills, none under ~/.claude/skills, keeps foreign items
 P="$T/plugin-home"
 mkdir -p "$P/.claude/plugins"
-printf '%s\n' '{"version":2,"plugins":{"kit@dwarves-marketplace":[{"scope":"user"}]}}' > "$P/.claude/plugins/installed_plugins.json"
+printf '%s\n' '{"version":2,"plugins":{"kit@devkit":[{"scope":"user"}]}}' > "$P/.claude/plugins/installed_plugins.json"
 HOME="$P" CLAUDE_DIR="$P/.claude" bash "$KIT_DIR/install.sh" > "$T/compat1.log" 2>&1
 RC_C1=$?
 COMPAT_BAD=""

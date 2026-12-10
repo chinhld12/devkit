@@ -74,7 +74,7 @@ written assuming workers, and is reconciled here: workers -> 2b-0, reviewers -> 
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 # agent-for maps WORKER domains only; reviewers + generic + security -> empty (Mode-C / review-team)
 bash lib/classify/role-classify.sh agent-for db-migration   # db-migration-worker
 bash lib/classify/role-classify.sh agent-for data-etl        # data-etl-worker

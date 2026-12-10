@@ -221,7 +221,7 @@ None.
   - AC-8 (partial write, then re-run completes) passes.
   - No match against a reason uses an interpolated regex (`grep -n` over `inherit()` for `~` or
     `grep -E` on the token finds none).
-- [ ] TASK-2: `tests/test-gate-ledger-inherit.sh`, isolated under a fresh `DWARVES_KIT_LOG_DIR`
+- [ ] TASK-2: `tests/test-gate-ledger-inherit.sh`, isolated under a fresh `DEVKIT_LOG_DIR`
   per case (the `test-gate-ledger-plan-record.sh` harness shape), one case per AC and per
   negative control. Add `test-gate-ledger-inherit 60` to `bin/test-affected.timeouts`. Depends
   on TASK-1a and TASK-1b. Acceptance: the suite exits 0 on the built verb, and each NC mutation
@@ -409,7 +409,7 @@ design-critique spec validate design-record test-plan build review docs ship ref
 backfill` prints `docs`. `check full nonexistent-rid-xyz --kit-lanes` prints
 `MISSING-GATE: think (required for lane 'full'; no ran/override entry in the ledger)` first.
 
-**A real parent ledger.** `~/.local/state/dwarves-kit/logs/runs/watch-hub-spec.log`, GATE lines only:
+**A real parent ledger.** `~/.local/state/devkit/logs/runs/watch-hub-spec.log`, GATE lines only:
 ```
 2026-10-03T08:14:22Z | GATE | validate | skipped | NEEDS REVISION round 1: 13 criticals (...)
 2026-10-03T08:14:22Z | GATE | design-record | ran | design-bearing=yes pass
@@ -431,10 +431,10 @@ No think, design, design-critique or spec GATE line exists; spec has only an
 2026-10-04T12:53:09Z | GATE | build | ran | Sonnet builder in an isolation worktree; ...
 2026-10-04T12:53:09Z | GATE | ship | override | reviewed task branch, pushed by the lead and merged through wrap merge
 ```
-Corpus count: `rg -c 'inherited|spec-level gates live under rid' ~/.local/state/dwarves-kit/logs/runs/*.log | wc -l` printed `37`.
+Corpus count: `rg -c 'inherited|spec-level gates live under rid' ~/.local/state/devkit/logs/runs/*.log | wc -l` printed `37`.
 
 **Negative-control dry traces.** Fixtures are written by the test into a fresh
-`DWARVES_KIT_LOG_DIR/runs/`, in the line shapes above.
+`DEVKIT_LOG_DIR/runs/`, in the line shapes above.
 
 - NC-1: fixture parent `p` holds six phases as `ran`, no `think` line. The mutated judge loop
   finds no line for think and does not collect a failure. All seven lines get written, exit 0.

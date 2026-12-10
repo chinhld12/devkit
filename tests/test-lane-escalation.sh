@@ -19,10 +19,10 @@ FIX="$KIT_DIR/tests/fixtures/lane-escalation"
 # Isolate the completeness.log writer so test fixtures never pollute the operator's real
 # telemetry (SPEC-103 / ID-087). The `lane-classify check` at the AC2 downgrade guard below
 # writes a LANE-CHECK line; without this export it would land in the real
-# ~/.local/state/dwarves-kit/logs/completeness.log (the 12 leaked "jwt sessions" lines the
+# ~/.local/state/devkit/logs/completeness.log (the 12 leaked "jwt sessions" lines the
 # SPEC-073 eval found). Mirrors tests/test-hooks.sh's file-wide export. Per-command
-# `DWARVES_KIT_LOG_DIR="$LOG_DIR"` prefixes below intentionally override this for the ledger AC.
-DWARVES_KIT_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/dwarves-kit-lane-esc.XXXXXX")" || exit 1; export DWARVES_KIT_LOG_DIR
+# `DEVKIT_LOG_DIR="$LOG_DIR"` prefixes below intentionally override this for the ledger AC.
+DEVKIT_LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/devkit-lane-esc.XXXXXX")" || exit 1; export DEVKIT_LOG_DIR
 
 PASS=0; FAIL=0; TOTAL=0
 RED='\033[0;31m'; GREEN='\033[0;32m'; NC='\033[0m'
@@ -69,7 +69,7 @@ assert "AC3: escalate exits 0 on HOLD too" $([ "$EXIT_NEG" -eq 0 ] && echo 0 || 
 
 # same-lane control: normal spec text against a normal current lane also HOLDs (same
 # rank, not just lighter -- "same or lighter" both refuse to escalate)
-SAME_DIR="$(mktemp -d "${TMPDIR:-/tmp}/dwarves-kit-lane-esc.XXXXXX")" || exit 1
+SAME_DIR="$(mktemp -d "${TMPDIR:-/tmp}/devkit-lane-esc.XXXXXX")" || exit 1
 printf '# Spec: bounded fix\n\n## Problem\nA bounded bug fix, nothing more.\n' > "$SAME_DIR/bug-spec.md"
 OUT_SAME="$(bash "$LC" escalate bug "$SAME_DIR/bug-spec.md" 2>&1)"
 assert_contains "AC3: same-rank re-class also HOLDs (bug vs bug-ranked text)" "HOLD bug" "$OUT_SAME"
@@ -82,9 +82,9 @@ assert_contains "AC6: the pre-existing 'check' downgrade guard still fires (unto
 echo ""
 echo "=== GATE-LEDGER RE-PLAN: start --amend re-plans up-only ==="
 # ============================================================
-LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/dwarves-kit-lane-esc-ledger.XXXXXX")" || exit 1
+LOG_DIR="$(mktemp -d "${TMPDIR:-/tmp}/devkit-lane-esc-ledger.XXXXXX")" || exit 1
 RID="lane-esc-test-run"
-DWARVES_KIT_LOG_DIR="$LOG_DIR" bash "$GL" start "$RID" tiny tiny feature feature testrepo >/dev/null 2>&1
+DEVKIT_LOG_DIR="$LOG_DIR" bash "$GL" start "$RID" tiny tiny feature feature testrepo >/dev/null 2>&1
 REQ_TINY="$(bash "$GL" required tiny 2>/dev/null)"
 REQ_FULL="$(bash "$GL" required full 2>/dev/null)"
 N_TINY=$(printf '%s\n' "$REQ_TINY" | grep -c .)
@@ -95,15 +95,15 @@ else
   assert "AC4: required(full) has strictly more gates than required(tiny)" 1
 fi
 
-DWARVES_KIT_LOG_DIR="$LOG_DIR" bash "$GL" start --amend "$RID" full tiny feature feature testrepo >/dev/null 2>&1
-LEDGER_TAIL="$(DWARVES_KIT_LOG_DIR="$LOG_DIR" bash "$GL" show "$RID" 2>/dev/null | grep -E 'START|START-AMEND' | tail -1)"
+DEVKIT_LOG_DIR="$LOG_DIR" bash "$GL" start --amend "$RID" full tiny feature feature testrepo >/dev/null 2>&1
+LEDGER_TAIL="$(DEVKIT_LOG_DIR="$LOG_DIR" bash "$GL" show "$RID" 2>/dev/null | grep -E 'START|START-AMEND' | tail -1)"
 assert_contains "AC4: last START-AMEND wins -- ledger's effective lane is now full" "lane=full" "$LEDGER_TAIL"
 if { trap '' PIPE; printf '%s' "$LEDGER_TAIL" 2>/dev/null || :; } | grep -q 'START-AMEND'; then
   assert "AC4: the amend line is recorded as START-AMEND, not a second plain START" 0
 else
   assert "AC4: the amend line is recorded as START-AMEND, not a second plain START" 1
 fi
-FULL_LOG="$(DWARVES_KIT_LOG_DIR="$LOG_DIR" bash "$GL" show "$RID" 2>/dev/null | grep -c 'START')"
+FULL_LOG="$(DEVKIT_LOG_DIR="$LOG_DIR" bash "$GL" show "$RID" 2>/dev/null | grep -c 'START')"
 if [ "$FULL_LOG" -eq 2 ]; then
   assert "AC4: append-only stands (2 lines: START then START-AMEND, neither overwritten)" 0
 else

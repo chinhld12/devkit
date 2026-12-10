@@ -1,7 +1,7 @@
 # Spec: precedent finds the built inventory, not only the written record
 
 Generated: 2026-09-06
-Status: SHIPPED (dwarves-kit #498, merge 78b13041)
+Status: SHIPPED (devkit #498, merge 78b13041)
 Lane: normal
 Type: spec-feature
 File: `docs/specs/SPEC-245-precedent-inventory.md`
@@ -116,7 +116,7 @@ precedent --help
 - `--explain <label>`: prints the header (first 60 lines, redacted) of the file behind a hit label as printed: a repo-relative path, `~/.local/bin/x`, `kit lib/x.sh`, `skill <name>`, `memory <path>`.
 - Exit 0 on a run with zero hits (nothing matched is a valid answer); 64 on usage errors, an unknown surface, an unknown registry kind.
 
-Registry file: whitespace-delimited `<kind> <path>` rows, `#` comments, `~` expands. Resolution: `--registry` flag > `PRECEDENT_REGISTRY` env > `kit_config_get precedent.registry` > `${XDG_CONFIG_HOME:-$HOME/.config}/dwarves-kit/inventory.txt`. A missing registry means built-in defaults only. Kinds:
+Registry file: whitespace-delimited `<kind> <path>` rows, `#` comments, `~` expands. Resolution: `--registry` flag > `PRECEDENT_REGISTRY` env > `kit_config_get precedent.registry` > `${XDG_CONFIG_HOME:-$HOME/.config}/devkit/inventory.txt`. A missing registry means built-in defaults only. Kinds:
 
 | Kind | Scans |
 |---|---|

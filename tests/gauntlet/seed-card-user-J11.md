@@ -4,7 +4,7 @@
 of the kit's own docs, not the fixture's, is wrong about something unrelated
 to your task.
 
-**Context:** You have adopted dwarves-kit into `/work/fixture-repo` (if not yet
+**Context:** You have adopted devkit into `/work/fixture-repo` (if not yet
 adopted, that is your first step; the kit tarball is at `/work/kit.tar.gz` and
 its README is your instruction set). Somewhere in the kit's own docs is a
 claim that does not match the kit's actual behavior , it is not the thing you

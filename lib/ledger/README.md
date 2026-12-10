@@ -10,7 +10,7 @@ The kit's one append substrate. It holds the root lookup and the single-line app
 
 There is no `bin/` forwarder. Callers source the file or run it by path.
 
-The root comes from `lib/telemetry/kit-log-dir.sh`: `KIT_LEDGER_DIR`, then `DWARVES_KIT_LOG_DIR`, then the XDG state default.
+The root comes from `lib/telemetry/kit-log-dir.sh`: `KIT_LEDGER_DIR`, then `DEVKIT_LOG_DIR`, then the XDG state default.
 
 **Tests**: no module suite dir. Root suites `tests/test-ledger-substrate.sh` and `tests/test-ledger-durability.sh` cover it. Run `bash tests/run-all.sh --only ledger`.
 

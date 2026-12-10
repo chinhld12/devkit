@@ -91,7 +91,7 @@ The `guard` hook refuses a run that names a Notion app when `notion_db` or `noti
 
 ## Live wiring
 
-Notion DB `612f123c-7476-4a78-90e2-e1465c0a0df6` ("ops-toolkit Backlog" under US Operating, Dwarves workspace, the only workspace `ntn` is logged into; move it if a personal workspace gets connected).
+Notion DB `612f123c-7476-4a78-90e2-e1465c0a0df6` ("ops-toolkit Backlog" under US Operating, team workspace, the only workspace `ntn` is logged into; move it if a personal workspace gets connected).
 
 ## Install notes
 

@@ -1,12 +1,12 @@
 {
   "title": "kit-absorptions mega · 2026-07-04 · LANE B rebuilt from real ledgers",
   "runs": {
-    "kit-template-fields": {"lane": "LANE B · dwarves-kit (merged bottom-up)", "model": "sonnet", "pr": "#165 merged", "label": "03 kit-template-fields"},
-    "grill-conditioning": {"lane": "LANE B · dwarves-kit (merged bottom-up)", "model": "sonnet", "pr": "#166 merged", "label": "04 grill-conditioning"},
-    "kit-emit-sweep": {"lane": "LANE B · dwarves-kit (merged bottom-up)", "model": "sonnet", "pr": "#168 merged", "label": "05 emit-sweep"},
-    "kit-pitch": {"lane": "LANE B · dwarves-kit (merged bottom-up)", "model": "sonnet", "pr": "#169 merged", "label": "06 pitch-assembler"},
-    "lane-de-escalation": {"lane": "LANE B · dwarves-kit (merged bottom-up)", "model": "sonnet", "pr": "#170 merged", "label": "07 lane-de-escalation"},
-    "mega-mirror-sync": {"lane": "LANE B · dwarves-kit (merged bottom-up)", "model": "sonnet", "pr": "#171 merged", "label": "09 mega-mirror-sync"}
+    "kit-template-fields": {"lane": "LANE B · devkit (merged bottom-up)", "model": "sonnet", "pr": "#165 merged", "label": "03 kit-template-fields"},
+    "grill-conditioning": {"lane": "LANE B · devkit (merged bottom-up)", "model": "sonnet", "pr": "#166 merged", "label": "04 grill-conditioning"},
+    "kit-emit-sweep": {"lane": "LANE B · devkit (merged bottom-up)", "model": "sonnet", "pr": "#168 merged", "label": "05 emit-sweep"},
+    "kit-pitch": {"lane": "LANE B · devkit (merged bottom-up)", "model": "sonnet", "pr": "#169 merged", "label": "06 pitch-assembler"},
+    "lane-de-escalation": {"lane": "LANE B · devkit (merged bottom-up)", "model": "sonnet", "pr": "#170 merged", "label": "07 lane-de-escalation"},
+    "mega-mirror-sync": {"lane": "LANE B · devkit (merged bottom-up)", "model": "sonnet", "pr": "#171 merged", "label": "09 mega-mirror-sync"}
   },
   "not_in_ledger": "LANE A (dotfiles 01/02/08, incl. the opus remega run and the STOP #1 env-brick gap) is absent here because dotfiles is not kit-adopted: no gate ledger, proof lives in each PR body. The overlay model/PR context comes from the conductor's RUN_REPORT; the trace spine (ID-423) is what makes those dims ledger-native.",
   "waves": {

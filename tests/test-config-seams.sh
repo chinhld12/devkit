@@ -11,7 +11,7 @@
 # test-config-registry.sh AC6/AC7).
 #
 # KIT_CONFIG_OPERATOR is always pinned at a path that does not exist and KIT_CONFIG_ROOT at a
-# fresh temp dir per case, so a real operator ~/.config/dwarves-kit/kit.toml on the host
+# fresh temp dir per case, so a real operator ~/.config/devkit/kit.toml on the host
 # machine can never leak a personal path into this suite's output (mirrors
 # tests/test-wrap.sh's own pin).
 #
@@ -211,7 +211,7 @@ chk_has "prose-rag VALUE is the PATH-resolved binary" "$OUT9" "$TMPD/bin/prose-r
 # install.sh writes ~/.local/bin/prose-rag as a wrapper that only execs the kit shim. It
 # serves no recall, so the seam must read absent (SPEC-251), not filled with its path.
 mkdir -p "$TMPD/wrapbin"
-printf '#!/usr/bin/env bash\n# dwarves-kit CLI shim (installed by install.sh; re-run install.sh to refresh)\nexec "%s" "$@"\n' \
+printf '#!/usr/bin/env bash\n# devkit CLI shim (installed by install.sh; re-run install.sh to refresh)\nexec "%s" "$@"\n' \
   "$KIT_DIR/bin/prose-rag" > "$TMPD/wrapbin/prose-rag"
 chmod +x "$TMPD/wrapbin/prose-rag"
 OUT9B="$(HOME="$HOME_DIR" KIT_CONFIG_ROOT="$ROOT_DIR" KIT_CONFIG_OPERATOR="$NO_OPERATOR" \

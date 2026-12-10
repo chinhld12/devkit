@@ -26,11 +26,11 @@ HOOK_HOME=""
 run_hook() { # run_hook <cwd> <command> [env assignment...]
   local cwd="$1" cmd="$2"; shift 2
   jq -n --arg cwd "$cwd" --arg cmd "$cmd" '{cwd: $cwd, tool_input: {command: $cmd}}' \
-    | env ${HOOK_HOME:+HOME="$HOOK_HOME"} "$@" CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" \
+    | env ${HOOK_HOME:+HOME="$HOOK_HOME"} "$@" CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" \
         bash "$KIT/hooks/ship-gate.sh"
 }
 gate() { run_hook "$1" "$2" >/dev/null 2>"$ERR"; echo $?; }        # -> exit code; stderr in $ERR
-cddir() { run_hook "$1" "$2" DWARVES_KIT_PRINT_CDDIR=1 2>/dev/null; }  # -> the resolved cd target
+cddir() { run_hook "$1" "$2" DEVKIT_PRINT_CDDIR=1 2>/dev/null; }  # -> the resolved cd target
 expect() { # expect <name> <want> <got> [stderr substring]
   if [ "$3" = "$2" ] && { [ -z "${4:-}" ] || grep -qF -- "$4" "$ERR"; }; then ok "$1"
   else no "$1 (want exit $2${4:+ + '$4'}, got $3: $(head -c 300 "$ERR"))"; fi

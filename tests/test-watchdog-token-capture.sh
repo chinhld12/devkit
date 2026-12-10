@@ -59,7 +59,7 @@ LEDGER_OF() { echo "$TMP/logs/runs/$1.log"; }
 D1="$TMP/mg1"; mk_mg "$D1" "feat/kit-wdtok-c1"
 WDTOK_RM="$D1/ROADMAP.md" CLAUDE_CMD="$TMP/claude-wdtok" WAVE_CAP=1 \
   WATCHDOG_STALL_SECS=1 WATCHDOG_POLL_SECS=1 \
-  DWARVES_KIT_LOG_DIR="$TMP/logs" bash "$ORCH" run "$D1" --capture-tokens > "$TMP/c1.out" 2>&1 < /dev/null
+  DEVKIT_LOG_DIR="$TMP/logs" bash "$ORCH" run "$D1" --capture-tokens > "$TMP/c1.out" 2>&1 < /dev/null
 SLOG1="$D1/.orchestrate/SG-01.stream.jsonl"
 LED1="$(LEDGER_OF kit-wdtok-c1)"
 
@@ -97,7 +97,7 @@ echo "  SG-01 rid=kit-wdtok-c1: $(grep '| TOKENS |' "$LED1" 2>/dev/null | head -
 D2="$TMP/mg2"; mk_mg "$D2" "feat/kit-wdtok-nc"
 TURN_CAP=0 WDTOK_RM="$D2/ROADMAP.md" CLAUDE_CMD="$TMP/claude-wdtok" WAVE_CAP=1 \
   WATCHDOG_STALL_SECS=1 WATCHDOG_POLL_SECS=1 \
-  DWARVES_KIT_LOG_DIR="$TMP/logs" bash "$ORCH" run "$D2" > "$TMP/c2.out" 2>&1 < /dev/null
+  DEVKIT_LOG_DIR="$TMP/logs" bash "$ORCH" run "$D2" > "$TMP/c2.out" 2>&1 < /dev/null
 LED2="$(LEDGER_OF kit-wdtok-nc)"
 
 if grep -q '\[watchdog\] WARN: SG-01 stalled' "$TMP/c2.out"; then

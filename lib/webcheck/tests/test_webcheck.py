@@ -328,7 +328,7 @@ def test_server_rendered_page_clears_the_visible_text_floor(monkeypatch):
 ORG_PARTIAL_HTML = """
 <html><head><title>t</title>
 <script type="application/ld+json">
-{"@type": "Organization", "name": "Dwarves", "sameAs": ["https://github.com/example-org"]}
+{"@type": "Organization", "name": "Example Org", "sameAs": ["https://github.com/example-org"]}
 </script>
 </head><body><h1>t</h1></body></html>
 """
@@ -336,7 +336,7 @@ ORG_PARTIAL_HTML = """
 ORG_NESTED_HTML = """
 <html><head><title>t</title>
 <script type="application/ld+json">
-{"@type": "Article", "publisher": {"@type": "Organization", "name": "Dwarves",
+{"@type": "Article", "publisher": {"@type": "Organization", "name": "Example Org",
  "contactPoint": {"email": "x@example.com"}, "address": "Da Nang", "sameAs": ["https://x.example"]}}
 </script>
 </head><body><h1>t</h1></body></html>

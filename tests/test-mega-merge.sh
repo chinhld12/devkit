@@ -143,7 +143,7 @@ has "ship-gate not satisfied" "$O7"; ok "AC7: clear PR + failing gate still bloc
 # real gate-ledger, not a stub) must NOT vacuous-pass. Uses the real gate-ledger deliberately.
 GL_REAL="$KIT_DIR/lib/gate/gate-ledger.sh"
 _l7b="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-O7b="$(DWARVES_KIT_LOG_DIR="$_l7b/l" MEGA_MERGE_GATE_LEDGER="$GL_REAL" MEGA_MERGE_PR_INFO_CMD="$TMP/prinfo" MEGA_MERGE_PR_FILES_CMD="$TMP/prfiles" bash "$MM" merge 1 someridZ mega --execute 2>&1)"
+O7b="$(DEVKIT_LOG_DIR="$_l7b/l" MEGA_MERGE_GATE_LEDGER="$GL_REAL" MEGA_MERGE_PR_INFO_CMD="$TMP/prinfo" MEGA_MERGE_PR_FILES_CMD="$TMP/prfiles" bash "$MM" merge 1 someridZ mega --execute 2>&1)"
 has "BLOCKED" "$O7b"; ok "AC7b: unknown lane 'mega' is refused, not vacuous-passed (real gate-ledger)" $?
 if has "gh pr merge" "$O7b"; then ok "AC7b: unknown lane never reaches gh --execute" 1; else ok "AC7b: unknown lane never reaches gh --execute" 0; fi
 

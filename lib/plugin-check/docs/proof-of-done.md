@@ -50,7 +50,7 @@ Exit: 0
 ## Reproduce
 
 ```bash
-cd <dwarves-kit>
+cd <devkit>
 bash lib/plugin-check/tests/smoke.sh
 bash bin/plugin-check --help
 ```

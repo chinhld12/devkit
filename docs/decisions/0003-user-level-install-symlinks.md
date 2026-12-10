@@ -6,7 +6,7 @@
 Kit can be installed globally (~/.claude/) or per-project (.claude/). Global means available everywhere. Per-project means committed to git, shared with team.
 
 ## Decision
-Default install is user-level (~/.claude/dwarves-kit/) with symlinks to ~/.claude/commands/ and copies to ~/.claude/skills/. The kit itself is a standalone directory, not scattered across ~/.claude/.
+Default install is user-level (~/.claude/devkit/) with symlinks to ~/.claude/commands/ and copies to ~/.claude/skills/. The kit itself is a standalone directory, not scattered across ~/.claude/.
 
 ## Alternatives considered
 - Per-project install: better for team sharing but requires copying to every repo. Can add later.

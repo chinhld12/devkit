@@ -1,12 +1,12 @@
 # Verification: contributor-ready devkit rename wave (1B + 1C)
 
-One wave PR combining the dwarves-kit to devkit rename with its dual-path compat shim (Track 1B) and the contributor-ready docs plus release automation (Track 1C), integrated on master at `4b8de3bb` (post-#1288). Both merges applied with zero conflicts.
+One wave PR combining the devkit to devkit rename with its dual-path compat shim (Track 1B) and the contributor-ready docs plus release automation (Track 1C), integrated on master at `4b8de3bb` (post-#1288). Both merges applied with zero conflicts.
 
 ## What ships
 
-- `install.sh` install root `~/.claude/devkit`; an existing `~/.claude/dwarves-kit` migrates entry by entry (`logs/`, `state/`, `tool-policy.json` merged without overwriting) and ends as a symlink to `devkit`, so settings.json hook commands and every `bash ~/.claude/dwarves-kit/...` doc path keep resolving. The move refuses on an unknown non-symlink file or on data that differs between the roots.
-- Operator config `~/.config/devkit` with `~/.config/dwarves-kit` fallback while only the old dir holds the file. `~/.local/state/dwarves-kit` and `DWARVES_*` env names unchanged.
-- Marketplace `devkit` (`kit@devkit`); old `dwarves-marketplace` installs keep updating by that name.
+- `install.sh` install root `~/.claude/devkit`; an existing `~/.claude/devkit` migrates entry by entry (`logs/`, `state/`, `tool-policy.json` merged without overwriting) and ends as a symlink to `devkit`, so settings.json hook commands and every `bash ~/.claude/devkit/...` doc path keep resolving. The move refuses on an unknown non-symlink file or on data that differs between the roots.
+- Operator config `~/.config/devkit` with `~/.config/devkit` fallback while only the old dir holds the file. `~/.local/state/devkit` and `DEVKIT_*` env names unchanged.
+- Marketplace `devkit` (`kit@devkit`); old `devkit` installs keep updating by that name.
 - `.github/workflows/release.yml`: `v*` tag or manual dispatch verifies tag == VERSION, extracts the CHANGELOG section, builds a checksummed `git archive` tarball, creates or updates the GitHub Release.
 - CONTRIBUTING fast dev loop, v2.4.0 multi-agent README, 20 refreshed public docs; integration-layer doc sync of the renamed defaults (module-registry, hooks.md, consumer-contract, runtime and adopt guides, release runbook, vendored-mod and plugin-check READMEs) and the `[Unreleased]` changelog entries.
 
@@ -35,7 +35,7 @@ Verdict: PASS
 
 ## Negative control
 
-`tests/test-devkit-rename-compat.sh` section 5 plants a file the kit does not own (`notes.txt` holding `my own notes`) plus real `logs/` and `state/` data and a `lib` symlink inside a sandboxed `~/.claude/dwarves-kit`, then runs `install.sh` against it.
+`tests/test-devkit-rename-compat.sh` section 5 plants a file the kit does not own (`notes.txt` holding `my own notes`) plus real `logs/` and `state/` data and a `lib` symlink inside a sandboxed `~/.claude/devkit`, then runs `install.sh` against it.
 
 ```
 Command: run_install "$H5"   # bash install.sh with HOME=<sandbox>
@@ -57,7 +57,7 @@ Companion RED: when both roots hold a differing `logs/keep.log`, the install als
 
 ## Dual-path stays green
 
-Sections 1-4 and 6-7 of the same suite cover the green side of the fence: a fresh install makes `devkit` the real root and `dwarves-kit` the link (a hook file resolves through both names, settings.json hook commands keep their old-root spelling, a re-run changes nothing); a plugin-compat upgrade keeps `logs/` and `state/` byte for byte through both names; a full bash-install upgrade moves copied `lib/` and the stamp; pre-install code reads `~/.config/dwarves-kit` until a devkit file exists; and `--uninstall` keeps the data and the old path to it, dropping the link only once the root is empty, and still works on a never-upgraded old root.
+Sections 1-4 and 6-7 of the same suite cover the green side of the fence: a fresh install makes `devkit` the real root and `devkit` the link (a hook file resolves through both names, settings.json hook commands keep their old-root spelling, a re-run changes nothing); a plugin-compat upgrade keeps `logs/` and `state/` byte for byte through both names; a full bash-install upgrade moves copied `lib/` and the stamp; pre-install code reads `~/.config/devkit` until a devkit file exists; and `--uninstall` keeps the data and the old path to it, dropping the link only once the root is empty, and still works on a never-upgraded old root.
 
 ## Not verified
 
@@ -107,6 +107,6 @@ Output:
 
 Revert path if this wave misbehaves on a live host:
 
-1. Revert the merge and doc commits on master (`git revert` of this wave PR). The 1B compat shim keeps `~/.claude/dwarves-kit` resolving either way, so a revert does not strand a host that already moved to `~/.claude/devkit`.
-2. On a host that already ran the new `install.sh`, `bash install.sh --uninstall` keeps `logs/` and `state/` data and the old-path view to it; reinstalling the previous tag recreates `~/.claude/dwarves-kit` as a real root over the same data.
-3. `~/.config/devkit` falls back to `~/.config/dwarves-kit` whenever only the old dir holds the file, so an operator config written for either name survives the revert.
+1. Revert the merge and doc commits on master (`git revert` of this wave PR). The 1B compat shim keeps `~/.claude/devkit` resolving either way, so a revert does not strand a host that already moved to `~/.claude/devkit`.
+2. On a host that already ran the new `install.sh`, `bash install.sh --uninstall` keeps `logs/` and `state/` data and the old-path view to it; reinstalling the previous tag recreates `~/.claude/devkit` as a real root over the same data.
+3. `~/.config/devkit` falls back to `~/.config/devkit` whenever only the old dir holds the file, so an operator config written for either name survives the revert.

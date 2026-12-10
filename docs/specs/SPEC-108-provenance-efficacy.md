@@ -47,7 +47,7 @@ additive-marker convention sentence is shared verbatim with SPEC-107's ledger-ma
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 # 1. Backfill: each of the 5 generated agents carries a well-formed generated-by (the emit CONTRACT)
 for a in advisor brief-reviewer acceptance-verifier system-verifier recheck-verifier; do
   grep -qE '^generated-by: draft-agent [0-9]{4}-[0-9]{2}-[0-9]{2} .+' "agents/$a.md" || echo "MISSING: $a"

@@ -62,7 +62,7 @@ fi
 
 cat > "$TMP/exempt-wrapped.json" <<'EOF'
 {"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[
-  {"type":"command","command":"bash $HOME/.claude/dwarves-kit/hooks/anchor-root.sh $HOME/.claude/dwarves-kit/hooks/secrets-guard.sh"}
+  {"type":"command","command":"bash $HOME/.claude/devkit/hooks/anchor-root.sh $HOME/.claude/devkit/hooks/secrets-guard.sh"}
 ]}]}}
 EOF
 OUT="$(anchor_violations "$TMP/exempt-wrapped.json")"

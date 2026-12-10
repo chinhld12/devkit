@@ -575,10 +575,7 @@ def kit_script_entry(label: str, fp: str):
 # ---------------------------------------------------------------------------
 def default_registry_path() -> str:
     xdg = os.environ.get("XDG_CONFIG_HOME") or os.path.join(os.path.expanduser("~"), ".config")
-    path = os.path.join(xdg, "devkit", "inventory.txt")
-    old = os.path.join(xdg, "dwarves-kit", "inventory.txt")
-    # A host whose registry still sits in the old dwarves-kit dir keeps reading it there.
-    return old if not os.path.exists(path) and os.path.exists(old) else path
+    return os.path.join(xdg, "devkit", "inventory.txt")
 
 
 def resolve_registry_path(cli_flag):
@@ -1595,11 +1592,11 @@ def log_dir() -> str:
     d = os.environ.get("KIT_LEDGER_DIR")
     if d:
         return d
-    d = os.environ.get("DWARVES_KIT_LOG_DIR")
+    d = os.environ.get("DEVKIT_LOG_DIR")
     if d:
         return d
     xdg = os.environ.get("XDG_STATE_HOME") or os.path.join(os.path.expanduser("~"), ".local", "state")
-    return os.path.join(xdg, "dwarves-kit", "logs")
+    return os.path.join(xdg, "devkit", "logs")
 
 
 def append_log(words_str: str, total_hits: int, top_section: str):

@@ -139,7 +139,7 @@ One append-only corpus, one resolver. Every path below is derived, never hardcod
    (Build + Check)      │   lib/telemetry/kit-log-dir.sh             │      (Watch + Check)
                         │                                            │
   gate-ledger.sh  ────► │   KIT_LEDGER_DIR                    (1)    │ ◄──── lane-telemetry
-   START / GATE /       │   DWARVES_KIT_LOG_DIR   (alias)     (2)    │        report | misfires
+   START / GATE /       │   DEVKIT_LOG_DIR   (alias)     (2)    │        report | misfires
    OUTCOME / TOKENS /   │   kit.toml [ledger].location        (3)    │        | render | trace
    DEBT rows            │   $XDG_STATE_HOME/devkit/logs       (4)    │
                         │                                            │ ◄──── stats  (kit_runs,
@@ -160,7 +160,7 @@ One append-only corpus, one resolver. Every path below is derived, never hardcod
      <root>/hooks/<hook>.log                       hook diagnostics (under the ledger root, not corpus)
 ```
 
-Why one resolver matters: a plugin reinstall wipes `~/.claude/devkit/` (and legacy `~/.claude/dwarves-kit/`). Anything that
+Why one resolver matters: a plugin reinstall wipes `~/.claude/devkit/`. Anything that
 defaults there loses its history. The queue journal IS the queue's idempotency state, so a wipe
 re-runs completed work. That is why SPEC-097 exists and why C6 of the kit contract lints for it.
 The hook logs follow the same root (`lib/telemetry/hook-log-dir.sh`). History:

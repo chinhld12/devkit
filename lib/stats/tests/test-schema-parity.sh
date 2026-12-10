@@ -108,7 +108,7 @@ echo "== R-load: rebuild() actually calls the guard (not just importable) =="
 # site were ever deleted, this goes from FAIL(raised) to a silent pass.
 FIX="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 GUARD_OUT="$(env \
-  DWARVES_KIT_LOG_DIR="$FIX/kitlogs" \
+  DEVKIT_LOG_DIR="$FIX/kitlogs" \
   STATS_TIDE_DB="$FIX/state.sqlite" \
   STATS_TGCLEANUP_DIR="$FIX/tg" \
   STATS_LEARNED_MD="$FIX/learned-ledger.md" \

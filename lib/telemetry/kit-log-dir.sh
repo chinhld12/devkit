@@ -2,7 +2,7 @@
 # kit-log-dir.sh -- the single resolver for the kit's durable run-telemetry root.
 #
 # WHY: the run corpus that feeds /kit:retro and the effectiveness eval used to
-# default to ~/.claude/dwarves-kit/logs -- INSIDE the plugin state dir, which a plugin
+# default to ~/.claude/devkit/logs -- INSIDE the plugin state dir, which a plugin
 # reinstall recreates (the 2026-07-01 reinstall wiped the whole corpus). This resolver
 # moves the default OUT of that blast zone to XDG state. Corpus-bearing libs source this
 # instead of hard-coding the path, so there is one place the default lives.
@@ -12,8 +12,8 @@
 # run once by install.sh and lib/adopt.sh.
 #
 # Contract (all functions, no output on load, safe under set -euo pipefail):
-#   kit_resolve_log_dir   -> the durable log dir ($DWARVES_KIT_LOG_DIR wins if set)
-#   kit_legacy_log_dir    -> the original default (~/.claude/dwarves-kit/logs)
+#   kit_resolve_log_dir   -> the durable log dir ($DEVKIT_LOG_DIR wins if set)
+#   kit_legacy_log_dir    -> the original default (~/.claude/devkit/logs)
 #   kit_note_unmigrated [root] -> one stderr line when a legacy dir still exists and kit-migrate never ran
 #   kit_migrate_log_dir   -> kept for the corpus libs that call it at load; now only kit_note_unmigrated
 #
@@ -33,13 +33,13 @@ source "$_KIT_LOG_DIR_SELF/../config/kit-config.sh" || { echo "kit-log-dir: lib/
 # the ledger root is ONE root shared by both planes (the write-side append substrate and the
 # read-side `stats` projection). Precedence:
 #   1. $KIT_LEDGER_DIR      -- the canonical knob (essential-tier config, per-consumer root).
-#   2. $DWARVES_KIT_LOG_DIR -- back-compat alias (the original name; every existing
+#   2. $DEVKIT_LOG_DIR -- back-compat alias (the original name; every existing
 #      test pin + the live corpus still resolve through it unchanged).
 #   3. [ledger].location in .kit.toml (project) / kit.toml (kit-root), via kit-config.sh:
 #      "isolated" -> $PWD/.kit/logs; "shared" (or unset/empty) -> the XDG default below;
 #      any other value is treated as an explicit path.
-#   4. ${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/logs -- the hardcoded default,
-#      outside ~/.claude entirely, so no ~/.claude/dwarves-kit* reinstall can touch it.
+#   4. ${XDG_STATE_HOME:-$HOME/.local/state}/devkit/logs -- the hardcoded default,
+#      outside ~/.claude entirely, so no ~/.claude/devkit* reinstall can touch it.
 # A set-but-EMPTY $KIT_LEDGER_DIR is a FATAL clean error, never a silent fall-through: an
 # empty root would make every writer append to a relative `runs/...` path in the caller's cwd
 # (the "silent-wrong-path" footgun 's NC guards). Returns 1 so a caller using
@@ -51,19 +51,19 @@ kit_resolve_log_dir() {
       return 1
     fi
     printf '%s' "$KIT_LEDGER_DIR"
-  elif [ -n "${DWARVES_KIT_LOG_DIR:-}" ]; then
-    printf '%s' "$DWARVES_KIT_LOG_DIR"
+  elif [ -n "${DEVKIT_LOG_DIR:-}" ]; then
+    printf '%s' "$DEVKIT_LOG_DIR"
   else
     local loc; loc="$(kit_config_get ledger.location "shared")"
     case "$loc" in
       isolated) printf '%s' "$PWD/.kit/logs" ;;
-      shared|"") printf '%s' "${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/logs" ;;
+      shared|"") printf '%s' "${XDG_STATE_HOME:-$HOME/.local/state}/devkit/logs" ;;
       *) printf '%s' "$loc" ;;
     esac
   fi
 }
 
-kit_legacy_log_dir() { printf '%s' "$HOME/.claude/dwarves-kit/logs"; }
+kit_legacy_log_dir() { printf '%s' "$HOME/.claude/devkit/logs"; }
 
 # kit_note_unmigrated: a missed install stays visible. When the legacy default dir still exists and
 # the shared durable root has no .migrated sentinel (corpus or hooks/), say so once per process and
@@ -72,7 +72,7 @@ kit_legacy_log_dir() { printf '%s' "$HOME/.claude/dwarves-kit/logs"; }
 kit_note_unmigrated() {
   [ -n "${_KIT_UNMIGRATED_NOTED:-}" ] && return 0
   [ "${KIT_LEDGER_DIR+set}" = "set" ] && return 0
-  [ -n "${DWARVES_KIT_LOG_DIR:-}" ] && return 0
+  [ -n "${DEVKIT_LOG_DIR:-}" ] && return 0
   local legacy durable="${1:-}"
   legacy="$(kit_legacy_log_dir)"
   [ -d "$legacy" ] && [ ! -L "$legacy" ] || return 0

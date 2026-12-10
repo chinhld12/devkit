@@ -110,7 +110,7 @@ _seam_rows() {
 
 # _find_row <key> -- first registry row whose env-var column OR kit.toml-key column exactly
 # matches <key>. Registry order is the tie-break when a kit.toml key has more than one env var
-# (ledger.location: KIT_LEDGER_DIR is listed before DWARVES_KIT_LOG_DIR before the toml-only
+# (ledger.location: KIT_LEDGER_DIR is listed before DEVKIT_LOG_DIR before the toml-only
 # default row, so a lookup by the bare key resolves to the canonical env var's row).
 _find_row() {
   local key="$1"

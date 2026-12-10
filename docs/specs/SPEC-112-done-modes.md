@@ -57,7 +57,7 @@ inconsistency.
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 # Done-mode flag consumed + branches per mode (the wiring gate: ui-design reads the flag)
 grep -qiE 'Done-mode' commands/ui-design.md
 grep -qiE 'proof|over-test|quiescence' commands/ui-design.md

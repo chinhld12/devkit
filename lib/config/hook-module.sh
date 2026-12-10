@@ -9,7 +9,7 @@
 # from lib/config/modules.tsv. The setting is [modules].<module> with the same precedence as
 # kit_config_get: project .kit.toml, then the operator kit.toml, then the kit-root kit.toml, then
 # the table's default column (core on, opt-in off). The paths honor the same overrides
-# (KIT_PROJECT_ROOT, KIT_CONFIG_OPERATOR, KIT_CONFIG_ROOT, DWARVES_KIT).
+# (KIT_PROJECT_ROOT, KIT_CONFIG_OPERATOR, KIT_CONFIG_ROOT, DEVKIT).
 #
 # One awk pass over the table and the config files, no python, no sourcing: it runs on every tool
 # call. Every uncertainty answers "not off" so the hook runs: a missing table, a hook the table
@@ -28,11 +28,10 @@ _tsv="${KIT_MODULES_FILE:-${0%/*}/modules.tsv}"
 [ -f "$_tsv" ] || exit 1
 _files=("$_tsv"); _layers="t"
 # The kit-root file: the same pick as kit_config_defaults_file in kit-config.sh.
-_r="$HOME/.claude/devkit"; [ -d "$_r/lib" ] || _r="$HOME/.claude/dwarves-kit"   # the old root until install.sh re-runs
-_r="${KIT_CONFIG_ROOT:-${DWARVES_KIT:-$_r}}"
-# The operator file: KIT_CONFIG_OPERATOR, else ~/.config/devkit, else the old ~/.config/dwarves-kit.
+_r="$HOME/.claude/devkit"
+_r="${KIT_CONFIG_ROOT:-${DEVKIT:-$_r}}"
+# The operator file: KIT_CONFIG_OPERATOR, else ~/.config/devkit.
 _o="${XDG_CONFIG_HOME:-$HOME/.config}/devkit"
-[ -f "$_o/kit.toml" ] || [ ! -f "${_o%/devkit}/dwarves-kit/kit.toml" ] || _o="${_o%/devkit}/dwarves-kit"
 _o="${KIT_CONFIG_OPERATOR:-$_o}"
 if [ -f "$_r/defaults/kit.toml" ]; then _r="$_r/defaults"
 elif [ -L "$_r/kit.toml" ] && [ -f "$_r/lib/../defaults/kit.toml" ]; then _r="$_r/lib/../defaults"; fi

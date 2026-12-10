@@ -77,7 +77,7 @@ fi
 if command -v kit_resolve_log_dir >/dev/null 2>&1; then
   RES_DIR="$(kit_resolve_log_dir)"
 else
-  RES_DIR="${TMPDIR:-/tmp}/dwarves-kit-spec-reserve"
+  RES_DIR="${TMPDIR:-/tmp}/devkit-spec-reserve"
 fi
 RES_FILE="${SPEC_RESERVE_FILE:-$RES_DIR/spec-reservations.log}"
 RES_LOCK="$RES_FILE.lock"

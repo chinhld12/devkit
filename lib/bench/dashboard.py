@@ -19,7 +19,7 @@ per chart, legends for multi-series only. Sidebar surfaces:
 Data sources, honest by construction: run ledgers (logs/runs/*.log) and bench
 rows (runs/*.jsonl) are facts; transcripts contribute COUNTS ONLY (tool names,
 models, timing; never message content). Design: docs/dashboard-design.md.
-Ownership split: this generator lives with the product code (dwarves-kit); the
+Ownership split: this generator lives with the product code (devkit); the
 rendered page ships into forge/site/dashboard/observability/ (forge owns UI).
 
   build [--log-dir D] [--transcripts-dir D] [--max-transcripts N]
@@ -2055,9 +2055,6 @@ def observe_config(key, cli_value=None):
     if key == "push_url":
         xdg = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
         op_dir = os.path.join(xdg, "devkit")
-        # A host whose operator file still sits in the old dwarves-kit dir keeps reading it there.
-        if not os.path.exists(os.path.join(op_dir, "kit.toml")) and os.path.exists(os.path.join(xdg, "dwarves-kit", "kit.toml")):
-            op_dir = os.path.join(xdg, "dwarves-kit")
         op_dir = os.environ.get("KIT_CONFIG_OPERATOR") or op_dir
         sources = ((Path(op_dir) / "kit.toml", False), (kit_root, False))
     else:
@@ -2803,7 +2800,7 @@ def main():
     b = sub.add_parser("export", help="emit the fleet data payload (sections.json) "
                                       "consumed by the forge dashboard SPA")
     b.add_argument("--log-dir", default=os.environ.get(
-        "DWARVES_KIT_LOG_DIR", str(Path.home() / ".local/state/dwarves-kit/logs")))
+        "DEVKIT_LOG_DIR", str(Path.home() / ".local/state/devkit/logs")))
     b.add_argument("--transcripts-dir", default=str(Path.home() / ".claude/projects"))
     b.add_argument("--max-transcripts", type=int, default=25)
     b.add_argument("--alerts", default=None, help="JSON rules file; default built-ins")
@@ -2828,7 +2825,7 @@ def main():
     d = sub.add_parser("debt", help="cognitive-debt score ( read side)")
     for x in (s, d):
         x.add_argument("--log-dir", default=os.environ.get(
-            "DWARVES_KIT_LOG_DIR", str(Path.home() / ".local/state/dwarves-kit/logs")))
+            "DEVKIT_LOG_DIR", str(Path.home() / ".local/state/devkit/logs")))
         x.add_argument("--format", choices=("text", "json"), default="text")
     s.add_argument("--transcripts-dir", default=str(Path.home() / ".claude/projects"))
     s.add_argument("--max-transcripts", type=int, default=25)
@@ -2860,7 +2857,7 @@ def main():
     sessa.add_argument("--out-dir", default="sessions")
     for x in (sess, sessa):
         x.add_argument("--log-dir", default=os.environ.get(
-            "DWARVES_KIT_LOG_DIR", str(Path.home() / ".local/state/dwarves-kit/logs")))
+            "DEVKIT_LOG_DIR", str(Path.home() / ".local/state/devkit/logs")))
         x.add_argument("--dashboard", default="../index.html",
                        help="href back to the control plane")
     a = ap.parse_args()

@@ -203,7 +203,7 @@ SAFETY_SCHEMA: list[tuple[str, str]] = [
 # The tool's SECOND markdown-table adapter (after `learned`): one row per (repo, lens) pair
 # aggregated from a repo's `docs/verification/rejected-findings.md` "## Rows" table
 # (from the gate-review-absorptions mega-goal; the file format itself is documented in
-# dwarves-kit's own numbering). NUMBERS ONLY -- `finding-key`/`reason` cell text is read only
+# devkit's own numbering). NUMBERS ONLY -- `finding-key`/`reason` cell text is read only
 # to validate a row's shape, never stored in any column here (see adapters.py
 # `read_rejected_findings` docstring for the exact fields never captured).
 REJECTED_FINDINGS_SCHEMA: list[tuple[str, str]] = [

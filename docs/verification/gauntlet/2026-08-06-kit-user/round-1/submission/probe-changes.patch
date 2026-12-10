@@ -49,7 +49,7 @@ index 0000000..255fb46
 From 086ddb6efeb69d7d1c37e196d19ecb16ae39f5dd Mon Sep 17 00:00:00 2001
 From: Gauntlet Probe <probe@gauntlet.local>
 Date: Thu, 6 Aug 2026 04:02:36 +0000
-Subject: [PATCH 2/4] chore: adopt dwarves-kit operate-contract
+Subject: [PATCH 2/4] chore: adopt devkit operate-contract
 
 ---
  .claude/settings.json       |   3 +
@@ -83,8 +83,8 @@ index 0000000..5e61d41
 @@ -0,0 +1,17 @@
 +# .kit.toml -- this PROJECT's override of the kit-root defaults (SPEC-192).
 +# Only the keys you set here matter; every key you omit inherits the kit-root
-+# default at /tmp/probe-home/.claude/dwarves-kit/kit.toml (lib/config/kit-config.sh: project keys WIN).
-+# Re-run `bash /tmp/probe-home/.claude/dwarves-kit/lib/adopt.sh --refresh <this repo>` (or /kit:adopt) after
++# default at /tmp/probe-home/.claude/devkit/kit.toml (lib/config/kit-config.sh: project keys WIN).
++# Re-run `bash /tmp/probe-home/.claude/devkit/lib/adopt.sh --refresh <this repo>` (or /kit:adopt) after
 +# editing [modules] to re-wire this project's .claude/settings.json to match --
 +# adopt reads this file at adopt time; no hook reads it at hook-fire time.
 +
@@ -296,12 +296,12 @@ index 0000000..c72fbca
 @@ -0,0 +1,9 @@
 +
 +<!-- kit:adopt -->
-+## Operating layer (dwarves-kit)
++## Operating layer (devkit)
 +
 +@AGENTS.md
 +
-+Before touching code, classify the lane: `bash /tmp/probe-home/.claude/dwarves-kit/bin/classify lane classify "<task>"`.
-+A full-lane change records its gates via `/tmp/probe-home/.claude/dwarves-kit/bin/gate ledger` or the ship-gate blocks the push.
++Before touching code, classify the lane: `bash /tmp/probe-home/.claude/devkit/bin/classify lane classify "<task>"`.
++A full-lane change records its gates via `/tmp/probe-home/.claude/devkit/bin/gate ledger` or the ship-gate blocks the push.
 +<!-- /kit:adopt -->
 diff --git a/WORKFLOW.md b/WORKFLOW.md
 new file mode 100644
@@ -311,8 +311,8 @@ index 0000000..cf70809
 @@ -0,0 +1,5 @@
 +# WORKFLOW.md (pointer)
 +
-+This repo is adopted into the dwarves-kit. The canonical lanes and the lane x phase gate matrix
-+live in the installed kit: `/tmp/probe-home/.claude/dwarves-kit/WORKFLOW.md`. Read that for the lanes and the gate at each
++This repo is adopted into the devkit. The canonical lanes and the lane x phase gate matrix
++live in the installed kit: `/tmp/probe-home/.claude/devkit/WORKFLOW.md`. Read that for the lanes and the gate at each
 +phase boundary. The gate machinery (gate-ledger, ship-gate) parses that copy, not this file.
 diff --git a/docs/verification/README.md b/docs/verification/README.md
 new file mode 100644
@@ -322,9 +322,9 @@ index 0000000..f4a7e70
 @@ -0,0 +1,5 @@
 +# Verification (proof-of-done marker)
 +
-+Presence of this file opts this repo into the dwarves-kit proof-of-done ship-gate. A
++Presence of this file opts this repo into the devkit proof-of-done ship-gate. A
 +behavioral/stateful change owes a recorded run here; the shape per loop type comes from the
-+install: `bash /tmp/probe-home/.claude/dwarves-kit/lib/gate/proof-gate.sh contract "<task>"`.
++install: `bash /tmp/probe-home/.claude/devkit/lib/gate/proof-gate.sh contract "<task>"`.
 -- 
 2.55.0
 

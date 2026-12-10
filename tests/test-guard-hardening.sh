@@ -6,7 +6,7 @@ KIT="${KIT_UNDER_TEST:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/guard-hardening.XXXXXX")" || exit 1
 trap 'rm -rf "$WORK"' EXIT
 export HOME="$WORK/home" GIT_CONFIG_GLOBAL="$WORK/home/.gitconfig" GIT_CONFIG_NOSYSTEM=1
-export XDG_CONFIG_HOME="$WORK/home/.config" DWARVES_KIT_LOG_DIR="$WORK/logs" KIT_CONFIG_OPERATOR="$WORK/none"
+export XDG_CONFIG_HOME="$WORK/home/.config" DEVKIT_LOG_DIR="$WORK/logs" KIT_CONFIG_OPERATOR="$WORK/none"
 unset KIT_LEDGER_DIR KIT_PROJECT_ROOT CLAUDE_PLUGIN_ROOT
 mkdir -p "$XDG_CONFIG_HOME"
 git config --global user.name Test; git config --global user.email dev@acme.dev

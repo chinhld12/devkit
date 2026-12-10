@@ -49,11 +49,6 @@ check "stdout is valid JSON with a systemMessage" "$(printf '%s' "$OUT" | jq -e 
 MSG="$(printf '%s' "$OUT" | jq -r '.systemMessage' 2>/dev/null)"
 check "names latest and installed" "$([ "${MSG%% Run:*}" = "devkit 2.4.0 is available (installed: 2.3.0)." ]; echo $?)"
 check "carries the plugin update command" "$(printf '%s' "$MSG" | grep -qF 'claude plugin marketplace update devkit && claude plugin update kit@devkit'; echo $?)"
-# A host that added the marketplace under its old name is told to update it by that name.
-OLDMKT="$T/plugins/cache/dwarves-marketplace/kit/2.3.0"; mkdir -p "$OLDMKT"; printf '2.3.0\n' > "$OLDMKT/VERSION"
-rm -rf "$STATE"; printf '2.4.0\n' > "$REMOTE"
-OLDMSG="$(CLAUDE_PLUGIN_ROOT="$OLDMKT" bash "$HOOK" < /dev/null 2>/dev/null | jq -r '.systemMessage' 2>/dev/null)"
-check "old marketplace cache: names the old marketplace" "$(printf '%s' "$OLDMSG" | grep -qF 'update dwarves-marketplace && claude plugin update kit@dwarves-marketplace'; echo $?)"
 check "one JSON object, one line" "$([ "$(printf '%s\n' "$OUT" | wc -l | tr -d ' ')" = 1 ]; echo $?)"
 check "the cache was written with the latest" "$([ "$(jq -r .latest "$STATE/cache.json" 2>/dev/null)" = 2.4.0 ]; echo $?)"
 

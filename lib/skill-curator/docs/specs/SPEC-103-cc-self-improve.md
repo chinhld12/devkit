@@ -259,7 +259,7 @@ a ledger line, and `cc-improve curate` producing a report.
   + `git` orchestration; no daemon/perf path). *Flagged for override at review.*
 - DEC-002: **Reviewer model = haiku** (configurable).
 - DEC-003: **Staging-by-path is the gate** (drafts outside `~/.claude/skills/`).
-- DEC-004: **Repo-wide spec numbering** via dwarves-kit `spec-next.sh`.
+- DEC-004: **Repo-wide spec numbering** via devkit `spec-next.sh`.
 - DEC-005: **Single-flight lock** bounds cost + rate-limit exposure.
 - DEC-006: **Reframed 2026-06-19 after discovering cc-harvest.** Dropped the per-turn memory
   reviewer (duplicate of shipped cc-harvest); skill-curator is now the SKILL half + curator.

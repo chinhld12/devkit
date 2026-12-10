@@ -18,7 +18,7 @@ The per-lane depth is already designed: WORKFLOW.md's **lane×phase depth matrix
 
 1. **The lane×phase matrix is the single source, made machine-readable.** A new `lib/gate/gate-ledger.sh` parses the matrix at runtime, exactly as `lib/gate/dispatch-gate.sh` extracts the hands-off list from WORKFLOW.md (no second copy of the mapping). A cell of `measure-twice` means the gate is **required** for that lane; `run-lite` means recommended; `skip` means not applicable. A meta-test asserts every cell is one of the three tokens so the parser cannot silently misread.
 
-2. **Every run writes a gate ledger and an action log**, extending the existing log infra (`$DWARVES_KIT_LOG_DIR`, the append-only `ts | STATUS | detail | pwd` format that already redacts command bodies). The **gate ledger** is per-run (keyed by spec/branch) and records each phase as `ran` / `skipped` with a reason. The **action log** is append-only and records the lead's and agents' actions. Reusing `$DWARVES_KIT_LOG_DIR` keeps one logging convention (no premature new in-repo store); the dir is configurable, so a project may point it in-repo if it wants the trail versioned.
+2. **Every run writes a gate ledger and an action log**, extending the existing log infra (`$DEVKIT_LOG_DIR`, the append-only `ts | STATUS | detail | pwd` format that already redacts command bodies). The **gate ledger** is per-run (keyed by spec/branch) and records each phase as `ran` / `skipped` with a reason. The **action log** is append-only and records the lead's and agents' actions. Reusing `$DEVKIT_LOG_DIR` keeps one logging convention (no premature new in-repo store); the dir is configurable, so a project may point it in-repo if it wants the trail versioned.
 
 3. **Enforcement is a hook at the ship/push boundary, not command prose.** A check that lives only in `commands/ship.md` is itself LLM-skippable, the exact failure this ADR exists to prevent. So the hard refuse rides on the push/PR boundary (the push-to-main hook family): it reads the lane's `measure-twice` gates from the matrix and the run's ledger, and **blocks** if a required gate has no `ran` entry. An **override** is an explicit logged reason in the ledger (operator-authored); with it, the push proceeds and the override is part of the audit trail.
 
@@ -28,7 +28,7 @@ The per-lane depth is already designed: WORKFLOW.md's **lane×phase depth matrix
 
 - **Hard-block at every phase.** Rejected: friction at reversible mid-flight steps, and it pushes hard enforcement into every command. The maintainer chose ship-only blocking.
 - **Announce-only, never block.** Rejected: a determined hands-off run still skips everything, only visibly. The operator wants a wall at ship, not just a receipt.
-- **A new in-repo `.kit/runs/` ledger store.** Deferred (no premature convention): reuse `$DWARVES_KIT_LOG_DIR`, which already has the dir + redaction logic; revisit if a project needs the trail git-tracked.
+- **A new in-repo `.kit/runs/` ledger store.** Deferred (no premature convention): reuse `$DEVKIT_LOG_DIR`, which already has the dir + redaction logic; revisit if a project needs the trail git-tracked.
 - **A separate config file for the lane→gate map.** Rejected: duplicates the matrix. Parse the matrix; it stays the one source.
 
 ## Consequences

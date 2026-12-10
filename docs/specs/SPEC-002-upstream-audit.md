@@ -8,7 +8,7 @@ Validation: 4 reviewers run 2026-05-20 (security, failure-mode, assumption-destr
 
 ## Problem
 
-The 2026-05-20 upstream audit checked the 10 repos dwarves-kit pattern-matched from (GSD, gstack, Trail of Bits, ClaudeKit, Context Hub, oh-my-claudecode, CCGS, OMC, Smart Ralph, obra/superpowers) against their current HEADs. Five concrete gaps surfaced:
+The 2026-05-20 upstream audit checked the 10 repos devkit pattern-matched from (GSD, gstack, Trail of Bits, ClaudeKit, Context Hub, oh-my-claudecode, CCGS, OMC, Smart Ralph, obra/superpowers) against their current HEADs. Five concrete gaps surfaced:
 
 1. **No behavioral test for `/review-team`.** superpowers v5.1.0 ships a test that plants known-bad fixtures (SQL injection, plaintext password) and asserts the security lens flags every one. We have 42 hook tests + 104 meta tests but zero behavioral assertions on what the review pipeline actually catches. The v1.5.1 retro lesson "verify before proceeding" has no hard-test equivalent for the review side of the pipeline.
 2. **No structural check on agent/command frontmatter.** CCGS v1.0 fixed missing `model:` and `description:` frontmatter across 17 skills in a recent audit. Our `tests/test-meta.sh` checks `name:` and `description:` on agents but does NOT assert `model:` is present or `description:` is on commands. Same class of bug we caught in v1.5.1 (plugin.json version drift): grep-only checks pass while structural parity silently rots.
@@ -36,7 +36,7 @@ Tasks are independent. No inter-task dependencies; can run in any order.
 
 - [ ] **TASK-1: Behavioral test for `/review-team` security lens**
   - Files: `tests/test-review-team-plants.sh` (new)
-  - Approach: the test creates a fixture dir via `mktemp -d "$TMPDIR/dwarves-kit-test.XXXXXX"` with planted-bad files (Python file with a string-interpolated SQL query; config file with a hardcoded credential; shell script using `os.system($user_input)` shape). Trap-based cleanup removes the fixture on exit. The test then runs a static check: greps the kit's security review prompts for the required detection vocabulary. The grep terms below are pre-verified as already present in current prompts (see DEC-006). No prompt edits required.
+  - Approach: the test creates a fixture dir via `mktemp -d "$TMPDIR/devkit-test.XXXXXX"` with planted-bad files (Python file with a string-interpolated SQL query; config file with a hardcoded credential; shell script using `os.system($user_input)` shape). Trap-based cleanup removes the fixture on exit. The test then runs a static check: greps the kit's security review prompts for the required detection vocabulary. The grep terms below are pre-verified as already present in current prompts (see DEC-006). No prompt edits required.
   - Required grep terms (must appear in EITHER `agents/security-auditor.md` OR `agents/reviewer.md`):
     - "SQL injection"
     - "Command injection"
@@ -47,7 +47,7 @@ Tasks are independent. No inter-task dependencies; can run in any order.
     - "CORS"
   - Acceptance criteria:
     - [ ] `tests/test-review-team-plants.sh` exists, executable (`chmod +x`), runs in under 5 seconds
-    - [ ] Uses `mktemp -d "$TMPDIR/dwarves-kit-test.XXXXXX"` for the fixture dir; trap-based cleanup runs on EXIT
+    - [ ] Uses `mktemp -d "$TMPDIR/devkit-test.XXXXXX"` for the fixture dir; trap-based cleanup runs on EXIT
     - [ ] Fixture dir contains at least 3 planted vulnerability files covering 3 distinct classes from the required-terms list above
     - [ ] Test greps each required term in BOTH `agents/security-auditor.md` and `agents/reviewer.md`; FAIL if any term is missing from BOTH files (a term in either file is OK; the reviewer's security lens inherits security-auditor's checklist per the prompt's own statement)
     - [ ] Test exits 0 on current kit (verified at spec time via pre-check)
@@ -157,7 +157,7 @@ Tasks are independent. No inter-task dependencies; can run in any order.
   - **Rejected alternative**: shell out to Claude Code via headless. Too brittle, requires API keys in CI, adds external dep.
 
 - **DEC-002**: TASK-3 supports `--brief` and `--full` only, no `<topic>` mode.
-  - **Rationale**: GSD has dozens of commands and a richer state model that justifies topic-level help. dwarves-kit has 12 commands and a flat state model. `--brief` + default + `--full` covers the 3 user shapes (returning, default, new). A `<topic>` mode would be carrying superpowers we don't need.
+  - **Rationale**: GSD has dozens of commands and a richer state model that justifies topic-level help. devkit has 12 commands and a flat state model. `--brief` + default + `--full` covers the 3 user shapes (returning, default, new). A `<topic>` mode would be carrying superpowers we don't need.
   - **Rejected alternative**: also add `--commands` to dump just the command list. Same content available via `--full`. YAGNI.
 
 - **DEC-003**: TASK-4 takes Option B (own as synthesized) UNLESS a verifiable source can be cited in 10 minutes.

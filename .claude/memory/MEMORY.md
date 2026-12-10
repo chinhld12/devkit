@@ -1,4 +1,4 @@
-# dwarves-kit memory index
+# devkit memory index
 
 - [An id inside a test is the test's input: stripping it from the doc the test reads breaks the test, and only the full suite catches it](id-strip-breaks-anchored-tests.md)
 - [North-star direction: check every proposal against PHILOSOPHY section 6 (N1-N7); every board row gets a module tag at intake](north-star-direction.md)

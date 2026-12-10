@@ -5,11 +5,11 @@ Date: 2026-07-02
 Lane: full (touches lib/ enforcement-adjacent storage + audit-trail integrity; data-loss class)
 Type: feature
 Relates-to: ADR-0024 (gate-ledger + ship-enforcement), SPEC-061 (lane-telemetry START facts), SPEC-070 (rid), SPEC-073 (effectiveness eval consumes this corpus)
-Board: dwarves-kit ID-082; kit-telemetry mega-goal SG-01 (ops-toolkit `_meta/megagoals/kit-telemetry`); process-audit R1
+Board: devkit ID-082; kit-telemetry mega-goal SG-01 (ops-toolkit `_meta/megagoals/kit-telemetry`); process-audit R1
 
 ## Problem
 The kit's run telemetry (the corpus that feeds `/kit:retro` and the SPEC-073
-effectiveness eval) lives at `~/.claude/dwarves-kit/logs`, INSIDE the plugin's
+effectiveness eval) lives at `~/.claude/devkit/logs`, INSIDE the plugin's
 own state dir. That dir holds the real `logs/` beside symlinks (`lib`,
 `AGENTS.md`, `WORKFLOW.md`) that a plugin reinstall regenerates; the 2026-07-01
 reinstall recreated the dir and wiped the entire run corpus. Telemetry that
@@ -26,12 +26,12 @@ Two changes, both additive and fail-safe.
 
 1. **Durable storage + additive migration.** New shared resolver
    `lib/telemetry/kit-log-dir.sh` exposing:
-   - `kit_resolve_log_dir` -> `$DWARVES_KIT_LOG_DIR` if set, else
-     `${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/logs` (outside the
-     `~/.claude/dwarves-kit` reinstall blast zone).
-   - `kit_legacy_log_dir` -> `$HOME/.claude/dwarves-kit/logs`.
+   - `kit_resolve_log_dir` -> `$DEVKIT_LOG_DIR` if set, else
+     `${XDG_STATE_HOME:-$HOME/.local/state}/devkit/logs` (outside the
+     `~/.claude/devkit` reinstall blast zone).
+   - `kit_legacy_log_dir` -> `$HOME/.claude/devkit/logs`.
    - `kit_migrate_log_dir` -> one-time, sentinel-guarded, additive: no-op when
-     `DWARVES_KIT_LOG_DIR` is set OR the `.migrated` sentinel exists; else
+     `DEVKIT_LOG_DIR` is set OR the `.migrated` sentinel exists; else
      `cp -Rn legacy/. new/` (never clobbers, never deletes legacy) and drops the
      sentinel. Cheap and idempotent.
    The corpus-bearing libs (`gate-ledger.sh`, `proof-ledger.sh`,
@@ -52,9 +52,9 @@ Two changes, both additive and fail-safe.
    guards the `source` of `kit-log-dir.sh` with a clear fatal message.
 
 ## Acceptance criteria
-- AC1 [durable default]: with `DWARVES_KIT_LOG_DIR` unset and `XDG_STATE_HOME`
+- AC1 [durable default]: with `DEVKIT_LOG_DIR` unset and `XDG_STATE_HOME`
   set to a temp dir, a `gate-ledger.sh record` writes under
-  `$XDG_STATE_HOME/dwarves-kit/logs/runs/`, NOT under `~/.claude/dwarves-kit`.
+  `$XDG_STATE_HOME/devkit/logs/runs/`, NOT under `~/.claude/devkit`.
 - AC2 [migration]: given a seeded legacy `logs/runs/*.log`, first access migrates
   those files to the new dir; the legacy dir is left intact (additive).
 - AC3 [survive-reinstall negative control]: after migration, removing the legacy
@@ -62,7 +62,7 @@ Two changes, both additive and fail-safe.
   `lane-telemetry.sh report`/`misfires` still return them.
 - AC4 [migration idempotent + non-clobber]: a second access does not re-copy
   (sentinel present) and never overwrites a file already at the new path.
-- AC5 [env override honored]: with `DWARVES_KIT_LOG_DIR` set, both resolver and
+- AC5 [env override honored]: with `DEVKIT_LOG_DIR` set, both resolver and
   migration honor it and migration does NOT pull in the real machine corpus.
 - AC6 [blanket override rejected]: overriding phase A with reason R succeeds;
   overriding phase B with the SAME reason R in the same run is rejected (exit 65,
@@ -106,7 +106,7 @@ bash tests/test-mega-reconcile.sh      # stays green (mega-merge LOG_DIR)
 ```
 
 ## After state
-Run telemetry defaults to `${XDG_STATE_HOME:-$HOME/.local/state}/dwarves-kit/logs`,
+Run telemetry defaults to `${XDG_STATE_HOME:-$HOME/.local/state}/devkit/logs`,
 outside the reinstall blast zone; the existing kit-harden corpus is migrated in
 additively (legacy dir untouched); a reinstall wipe of the legacy dir no longer
 loses records. `override` refuses a reason reused across gates in one run.
@@ -119,11 +119,11 @@ loses records. `override` refuses a reason reused across gates in one run.
 
 ## Decision Log
 - DEC-001: XDG_STATE_HOME, not a `~/.claude` sibling -- canonical persistent-state
-  home, fully outside any `~/.claude/dwarves-kit*` reinstall.
+  home, fully outside any `~/.claude/devkit*` reinstall.
 - DEC-002: migration is on-access + sentinel-guarded, not a separate install step
   -- covers a real reinstall lazily with one cheap `stat`; `cp -Rn` keeps it
   additive and non-clobbering.
-- DEC-003: migration no-ops when `DWARVES_KIT_LOG_DIR` is set -- prevents a test
+- DEC-003: migration no-ops when `DEVKIT_LOG_DIR` is set -- prevents a test
   pointing at a temp dir from ingesting the real machine corpus.
 - DEC-004: override rejection keys on reason-reused-across-phases in the ledger,
   not a batch call form -- catches the observed multi-call defect and any future

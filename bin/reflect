@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # bin/reflect -- STABLE consumer entrypoint for the reflect subsystem.
 #
-# Consumers reference THIS stable path, never a deep `$DWARVES_KIT/lib/reflect/<file>.sh`
+# Consumers reference THIS stable path, never a deep `$DEVKIT/lib/reflect/<file>.sh`
 # path. Forwards to the reflect subsystem entry, which owns the verb grammar.
 #
 # `learn` -> `reflect`: the system changes from its own telemetry (gate ledgers, run

@@ -28,9 +28,9 @@ expect() {  # <name> <needle> <haystack>  (grep -q = BRE: parens in needles are 
 echo "=== golden run: one task end to end (SPEC-067) ==="
 
 # --- a temp world: repo + logs ---
-WORLD=$(mktemp -d "${TMPDIR:-/tmp}/dwarves-kit-e2e.XXXXXX") || exit 1
+WORLD=$(mktemp -d "${TMPDIR:-/tmp}/devkit-e2e.XXXXXX") || exit 1
 trap 'rm -rf "$WORLD"' EXIT   # always under $TMPDIR, never the repo
-export DWARVES_KIT_LOG_DIR="$WORLD/logs"
+export DEVKIT_LOG_DIR="$WORLD/logs"
 REPO="$WORLD/repo"
 mkdir -p "$REPO/_meta" "$REPO/docs/verification"
 git -C "$WORLD" init -q "$REPO"; git -C "$REPO" config user.email t@t.t; git -C "$REPO" config user.name t

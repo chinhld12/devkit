@@ -3,7 +3,7 @@
 # research/2026-07-18-rung4-cost-checkpoint.md). Validates lib/gate/redteam-gate.sh: every
 # round appends a `redteam` kit_gates row carrying its token cost, bracketed by an OUTCOME
 # start/end pair so `lib/stats` mega-durations picks the round up. Isolation: every case runs
-# under a fresh DWARVES_KIT_LOG_DIR so the real machine corpus is never touched.
+# under a fresh DEVKIT_LOG_DIR so the real machine corpus is never touched.
 #
 # Run: bash tests/test-redteam-gate.sh   (exit 0 = all AC green)
 
@@ -25,9 +25,9 @@ cleanup() { local d; for d in "${TMPS[@]:-}"; do [ -n "$d" ] && rm -rf "$d" 2>/d
 trap cleanup EXIT
 
 LOGD=""
-gl()  { env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
-rtg()  { env DWARVES_KIT_LOG_DIR="$LOGD" bash "$RG" "$@"; }
-gate(){ env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GATE" "$@"; }
+gl()  { env DEVKIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
+rtg()  { env DEVKIT_LOG_DIR="$LOGD" bash "$RG" "$@"; }
+gate(){ env DEVKIT_LOG_DIR="$LOGD" bash "$GATE" "$@"; }
 new_log() { LOGD="$(_mk)/logs"; mkdir -p "$LOGD/runs"; }
 ledger_file() { printf '%s/runs/%s.log' "$LOGD" "$1"; }
 

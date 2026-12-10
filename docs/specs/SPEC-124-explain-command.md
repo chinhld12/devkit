@@ -109,7 +109,7 @@ flowchart TD
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 bash tests/test-explain.sh    # AC1-AC4 all green, incl. the grounded-in-diff negative control
 bash tests/test-meta.sh       # green: new command frontmatter + architecture inventory row parity
 # command + lib present and shaped

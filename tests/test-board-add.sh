@@ -154,7 +154,7 @@ cat > "$ST" <<EOF
 - Intent: a real reason to do this
 - Approach: do it
 - Tags: #u-mid #f-hi
-- Home: dwarves-kit
+- Home: devkit
 - Source: session $TODAY
 EOF
 pout="$(BACKLOG_STAGE_BACKLOG="$BC" BACKLOG_STAGE_STAGING="$ST" python3 "$ADD_BACKLOG" 1 2>&1)"
@@ -162,7 +162,7 @@ chk_has "promote: reports the id past capture's" "$pout" "promoted ID-008"
 grep -q '^### Conversation intake' "$BC"; chk "promote: intake section created on the 6-col board" "$?"
 intake="$(sed -n '/^### Conversation intake/,$p' "$BC")"
 chk_has "promote: the section table copies the board's 6-col header" "$intake" "| ID | Title | Source | Target artifact | Lane | Status |"
-chk_has "promote: its row has 6 cells" "$intake" "| ID-008 | Promote me | Intent: a real reason to do this . Approach: do it #u-mid #f-hi -> dwarves-kit (session $TODAY) |  |  | queued |"
+chk_has "promote: its row has 6 cells" "$intake" "| ID-008 | Promote me | Intent: a real reason to do this . Approach: do it #u-mid #f-hi -> devkit (session $TODAY) |  |  | queued |"
 chk "promote: lint clean on the board after both writers" "$([ "$(bl "$BC" lint)" = "(no lint findings)" ]; echo $?)"
 
 # ============================================================

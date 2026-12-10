@@ -111,7 +111,7 @@ if [ "$n" = 1 ] && ! printf '%s' "$OUT" | grep -q 'leak\|matches no path'; then 
 run_hook() {
   local d="$1" cmd="$2"; shift 2
   ( cd "$d" && printf '{"tool_input":{"command":"%s"}}' "$cmd" \
-      | env SKILL_MANIFEST_BIN="$STUBDIR/skill-manifest" CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" "$@" bash "$KIT/hooks/ship-gate.sh" >"$WORK/h.out" 2>"$WORK/h.err"; echo $? >"$WORK/h.rc" )
+      | env SKILL_MANIFEST_BIN="$STUBDIR/skill-manifest" CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" "$@" bash "$KIT/hooks/ship-gate.sh" >"$WORK/h.out" 2>"$WORK/h.err"; echo $? >"$WORK/h.rc" )
   HRC="$(cat "$WORK/h.rc")"; HOUT="$(cat "$WORK/h.out")"; HERR="$(cat "$WORK/h.err")"
 }
 

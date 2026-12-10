@@ -128,7 +128,7 @@ const setup = async ($: Params[0], on: Params[1], options: Options = {}) => {
   const closed: string[] = []
   const panes = [OPEN_PANE]
   const clock = mock.clock(on, { now: Date.UTC(2026, 0, 1, 10, 30) })
-  mock.env(on, { DWARVES_KIT: '/opt/kit', HOME: '/home/dev', ...env })
+  mock.env(on, { DEVKIT: '/opt/kit', HOME: '/home/dev', ...env })
   on('command.register', (_$, e) => ({ value: { command: e.name } }))
   on('session.start', (_$, e) => ({ cwd: e.cwd }))
   on('session.cwd', () => ({ value: '/work/app-two' }))

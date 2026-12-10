@@ -22,7 +22,7 @@ The principle: lighten the middle, keep the edges. The fresh-context spec valida
 Premise corrections found while checking the brief:
 
 1. The ship-gate has no auth, migration, secret, or data-loss diff paths today. It checks only the lane the spec declares (`hooks/ship-gate.sh:250,282`). The diff-keyed check that exists is the proof gate's `stateful` class (`lib/gate/proof-ledger.sh:112`), and it asks for a proof record, not full-lane gates. Today the only thing that puts a migration on the full lane is the keyword classifier at intake. This spec therefore builds a diff-keyed hard-path floor in the same change that turns keyword escalation into a suggestion.
-2. The lane gate is opt-in: `lane_gates = false` at the kit root (`kit.toml:113`). It is on for this operator through the overlay (`~/.config/dwarves-kit/kit.toml [gate] lane_gates = true`). The floor follows the same switch.
+2. The lane gate is opt-in: `lane_gates = false` at the kit root (`kit.toml:113`). It is on for this operator through the overlay (`~/.config/devkit/kit.toml [gate] lane_gates = true`). The floor follows the same switch.
 3. `kit_config_get` splits a key at the FIRST dot (`lib/config/kit-config.sh:65,84`), so `lane.normal.phases` resolves as section `lane`, key `normal.phases`, and misses. No caller passes a three-part key today (checked by grep), so a last-dot split is safe.
 
 ### What the diff floor catches, and what it does not
@@ -87,7 +87,7 @@ Rejected: A keeps the markdown parse as the source of truth. C adds a build step
                         (normal: validate + review required)
 
  $KIT_ROOT/kit.toml [lane.*]        kit root (pinned to the install)
- ~/.config/dwarves-kit/kit.toml     operator overlay
+ ~/.config/devkit/kit.toml     operator overlay
  <repo>/.kit.toml [lane.*]          project; applies only when committed and clean
           \          |          /
            v         v         v
@@ -188,7 +188,7 @@ Paths are listed with `--no-renames`, so both sides of a rename count (same rule
 
 Config layers:
 
-- Kit root is pinned to `$KIT_ROOT/kit.toml`, where `$KIT_ROOT` is the install the running script lives in (`lib/gate/gate-ledger.sh:52`). The reader sets `KIT_CONFIG_ROOT="$KIT_ROOT"` for its own calls, so a stray `DWARVES_KIT` or `KIT_CONFIG_ROOT` in the environment cannot point it at another file.
+- Kit root is pinned to `$KIT_ROOT/kit.toml`, where `$KIT_ROOT` is the install the running script lives in (`lib/gate/gate-ledger.sh:52`). The reader sets `KIT_CONFIG_ROOT="$KIT_ROOT"` for its own calls, so a stray `DEVKIT` or `KIT_CONFIG_ROOT` in the environment cannot point it at another file.
 - Kit root and operator overlay go through `kit_config_get_root` (last-dot fixed). The project layer is read with per-file `_kit_toml_get` only because it needs the committed-and-clean test.
 - `[lanes] default` and every `[lane.<name>]` value from the project layer apply only when `.kit.toml` is tracked and has no diff against HEAD (`lib/gate/gate-policy.sh:44-51`). Otherwise the reader ignores the project layer and prints one stderr line.
 - `[lanes] extra_hard_paths` only adds, so the floor takes the union of every layer, including both the working-tree and the HEAD copy of the project file. A dirty edit that deletes an entry cannot drop it.
@@ -225,7 +225,7 @@ None. `install.sh` copies every `kit.toml` section except `[modules]` into the i
 
 ### Phase 1: Foundation
 
-- [ ] TASK-1: Capture the baseline before any edit. `tests/test-lanes-data.sh baseline` writes `docs/verification/lanes-as-data/baseline.txt`: `plan` and `required` for all five lanes, plus `progress` and `descent` for each lane against a canned fixture ledger (fixed rid, a fixed set of `ran`, `skipped`, and one out-of-order record, under a temp `DWARVES_KIT_LOG_DIR`). Commit it. AC: the file exists in a commit older than any reader change.
+- [ ] TASK-1: Capture the baseline before any edit. `tests/test-lanes-data.sh baseline` writes `docs/verification/lanes-as-data/baseline.txt`: `plan` and `required` for all five lanes, plus `progress` and `descent` for each lane against a canned fixture ledger (fixed rid, a fixed set of `ran`, `skipped`, and one out-of-order record, under a temp `DEVKIT_LOG_DIR`). Commit it. AC: the file exists in a commit older than any reader change.
 - [ ] TASK-2: Fix `kit_config_get` and `kit_config_get_root` to split at the last dot (`lib/config/kit-config.sh:65,84`), add one selftest case (`lane.normal.phases`). Add the `[lane.*]` and `[lanes]` blocks to `kit.toml` with normal `validate` and `review` still light, plus the registry rows. Replace `matrix_for_lane` (`lib/gate/gate-ledger.sh:126-145`) with the lane-data reader (layers, pinned kit root, committed-and-clean, unknown-phase rejection, one-line-array check, `--kit-lanes`). `start` writes the skipped lines. Update the header comment (`:4-8`) and the unknown-lane messages. AC: `tests/test-lanes-data.sh parity` diffs empty against the baseline; `grep -c matrix_for_lane lib/gate/gate-ledger.sh` is 0; `bash lib/config/kit-config.sh selftest` passes.
 - [ ] TASK-3: Flip normal `validate` and `review` to required in `kit.toml` and in the WORKFLOW.md matrix view; rewrite the non-obvious-call note (`docs/WORKFLOW.md:451-457`) and add a Review / normal note, both citing the coverage table in this spec. AC: `bash lib/gate/gate-ledger.sh required normal | tr '\n' ' '` prints `spec validate build review ship `; the parity diff shows exactly the two normal lines changed.
 
@@ -269,7 +269,7 @@ Fixture helpers live in `tests/test-lanes-data.sh` (new). Each case prints `PASS
 | AC6 | Uncommitted override and uncommitted `[lanes] default` are ignored | `bash tests/test-lanes-data.sh override-uncommitted` | plan still lists `review`; classify still prints `normal`; stderr names the rule |
 | AC7 | Unknown phase in an override is ignored | `bash tests/test-lanes-data.sh override-typo` | plan equals the kit lane; stderr names the phase |
 | AC8 | `phases` without `light` means all required | `bash tests/test-lanes-data.sh override-no-light` | `required normal` equals the override's `phases` |
-| AC9 | Kit root pinned to the install | `bash tests/test-lanes-data.sh pinned-root` | `KIT_CONFIG_ROOT=/tmp/evil DWARVES_KIT=/tmp/evil bash lib/gate/gate-ledger.sh required normal` still prints the install's lane |
+| AC9 | Kit root pinned to the install | `bash tests/test-lanes-data.sh pinned-root` | `KIT_CONFIG_ROOT=/tmp/evil DEVKIT=/tmp/evil bash lib/gate/gate-ledger.sh required normal` still prints the install's lane |
 | AC10 | Last-dot split | `bash lib/config/kit-config.sh selftest` | includes and passes the `lane.normal.phases` case |
 | AC11 | Four false hits: normal, no suggestion | `for t in "add token count column" "add queue timeout" "add webhook retry log line" "add user role label"; do bash lib/classify/lane-classify.sh classify "$t" 2>&1; done \| sort -u` | exactly `normal` |
 | AC12 | Keyword hit is a suggestion plus a ledger line | `bash tests/test-lanes-data.sh suggest-records` (passes `--rid`; the same call without `--rid` writes no ledger line) | stdout `normal`; stderr `LANE-SUGGEST: full (data-model)`; ledger `\| ACTION \| lane-suggest full flags=data-model` |

@@ -22,7 +22,7 @@ fail() { printf 'FAIL %s\n' "$1"; FAILED=$((FAILED + 1)); }
 
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX") || exit 1
 trap 'rm -rf "$TMP"' EXIT
-export DWARVES_KIT_LOG_DIR="$TMP/logs"
+export DEVKIT_LOG_DIR="$TMP/logs"
 
 rows() { awk -F'\t' '!/^#/ && NF' "$TSV"; }
 

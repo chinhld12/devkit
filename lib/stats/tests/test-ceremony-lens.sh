@@ -49,7 +49,7 @@ commit_lines() {
     git -C "$GITREPO" commit -q -m "$subject" >/dev/null
 }
 
-export DWARVES_KIT_LOG_DIR="$KITLOG"
+export DEVKIT_LOG_DIR="$KITLOG"
 export STATS_GIT_REPO_DIR="$GITREPO"
 export STATS_TIDE_DB="$FIX/state.sqlite"
 export STATS_TGCLEANUP_DIR="$FIX/tg"

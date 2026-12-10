@@ -43,7 +43,7 @@ per-repo trigger that makes an agent use them.
 
 "Wiring the classifiers" = the injected AGENTS.md + CLAUDE.md reference the installed kit's
 `lib/{lane-classify,task-type-classify,proof-gate}.sh` (resolved via `CLAUDE_PLUGIN_ROOT` or
-`~/.claude/dwarves-kit`), so an adopted repo's task resolves to its lane + loop-type + proof
+`~/.claude/devkit`), so an adopted repo's task resolves to its lane + loop-type + proof
 artifact. The consumer copies no lib.
 
 ### Interfaces
@@ -97,7 +97,7 @@ the no-clobber negative control in `docs/verification/kit-adopt.md`.
 2. Target partially adopted (has AGENTS.md, lacks marker) -> adds only the missing pieces.
 3. Target is not a git repo -> still injects files (adoption is filesystem-level), but warns.
 4. `CLAUDE.md` exists without the pointer -> append the pointer block once; existing content untouched.
-5. Installed-kit path unresolved (`CLAUDE_PLUGIN_ROOT` unset + no `~/.claude/dwarves-kit`) ->
+5. Installed-kit path unresolved (`CLAUDE_PLUGIN_ROOT` unset + no `~/.claude/devkit`) ->
    fail loud with the expected path, do not write half a contract.
 
 ## Resolved decisions (during build)

@@ -24,7 +24,7 @@ export GIT_TEMPLATE_DIR="$TMPD/no-git-template"; mkdir -p "$GIT_TEMPLATE_DIR"
 export KIT_LEDGER_DIR="$TMPD/ledger"
 # Pin every config layer: the operator's real kit.toml must never reach this suite (tests/test-operator-pin.sh).
 export KIT_CONFIG_ROOT="$KIT" KIT_CONFIG_OPERATOR="$TMPD/no-operator"
-unset DWARVES_KIT PROOF_CAPTURE_BROWSER PROOF_CAPTURE_VHS PROOF_CAPTURE_DEADLINE PROOF_CAPTURE_BROWSER_CANDIDATES
+unset DEVKIT PROOF_CAPTURE_BROWSER PROOF_CAPTURE_VHS PROOF_CAPTURE_DEADLINE PROOF_CAPTURE_BROWSER_CANDIDATES
 
 # ---- stubs ---------------------------------------------------------------------------------------
 STUBS="$TMPD/stubs"; mkdir -p "$STUBS"
@@ -183,7 +183,7 @@ if [ "$rc" != 0 ] && printf '%s' "$GATE_OUT" | grep -q 'visual proof of done'; t
 # ---- R6: the contract's capture lines run -------------------------------------------------------------
 echo "=== R6: the capture: lines, taken from the contract output, run against the stubs ==="
 # run_capture_line <tree> <task> <module-toggle> <expected kind>: take the capture: line, put the tree where
-# $DWARVES_KIT stands, fill the placeholders and run the argv against the stubs.
+# $DEVKIT stands, fill the placeholders and run the argv against the stubs.
 run_capture_line() {
   local tree=$1 task=$2 toggle=$3 kind=$4 proj out line cmd w outfile rc valid
   proj="$TMPD/r6-$toggle"; mkdir -p "$proj"
@@ -196,7 +196,7 @@ run_capture_line() {
   set --
   for w in $cmd; do
     case "$w" in
-      '$DWARVES_KIT/bin/proof-capture') w="$tree/bin/proof-capture" ;;
+      '$DEVKIT/bin/proof-capture') w="$tree/bin/proof-capture" ;;
       '<page.html|url>') w="$KIT/lib/proof-capture/examples/hello.html" ;;
       '<demo.tape>') w="$KIT/lib/proof-capture/examples/hello.tape" ;;
       '<out.png>'|'<out.gif>') w="$outfile.$([ "$kind" = page ] && echo png || echo gif)" ;;

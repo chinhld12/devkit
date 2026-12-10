@@ -19,7 +19,7 @@ chinhld12/devkit plugin            writes ~/.claude/devkit            the runtim
 
 | Step | What happens | What it touches |
 |---|---|---|
-| 1. Install | Copies the kit into `~/.claude/devkit/` (with backward-compatible `~/.claude/dwarves-kit` symlink, or plugin dir), writes `settings.json` entries atomically | `install.sh`, `hooks/hooks.json` |
+| 1. Install | Copies the kit into `~/.claude/devkit/` (or plugin dir), writes `settings.json` entries atomically | `install.sh`, `hooks/hooks.json` |
 | 2. Adapters | `lib/registry/agent-skills.sh` renders the 10 `kit-*` skill links into `~/.agents/skills/` | `integrations/agent-skills/` |
 | 3. First session | SessionStart hook fires: anchor-root checks modules, context hooks inject board state and lane hints | `hooks/anchor-root.sh`, `hooks/session/` |
 | 4. Verify | `bash tests/test-hooks.sh` in the kit repo; non-Claude runtimes re-trust `/hooks` (Codex) or confirm the manifest registration | `tests/` |

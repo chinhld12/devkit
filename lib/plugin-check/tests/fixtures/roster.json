@@ -36,11 +36,11 @@
     "lastUpdated": "2026-05-15T17:12:07.998Z"
   },
   {
-    "id": "kit@dwarves-marketplace",
+    "id": "kit@devkit",
     "version": "1.6.0",
     "scope": "user",
     "enabled": true,
-    "installPath": "/fixture/cache/dwarves-marketplace/kit/1.6.0",
+    "installPath": "/fixture/cache/devkit/kit/1.6.0",
     "installedAt": "2026-06-01T12:00:35.241Z",
     "lastUpdated": "2026-06-01T12:00:35.241Z"
   },

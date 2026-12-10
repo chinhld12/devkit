@@ -13,11 +13,11 @@ Three artifacts touch config today and they do not form one coherent chain:
 
 1. `kit.toml.example` at repo root -- the full-schema TEMPLATE (status-tagged
    `[impl]/[design]/[reserved]/[consumer]`), never read by anything, never installed.
-2. `install.sh` writes `~/.claude/dwarves-kit/kit.toml` -- but only ever a MINIMAL
+2. `install.sh` writes `~/.claude/devkit/kit.toml` -- but only ever a MINIMAL
    `[modules]` manifest (module -> true/false), hand-authored inline in the script,
    with no relation to the rich template.
 3. `lib/config/kit-config.sh` (SPEC c84cda5) resolves `kit_config_get <section.key>`
-   against `${KIT_CONFIG_ROOT:-${DWARVES_KIT:-$HOME/.claude/dwarves-kit}}/kit.toml`
+   against `${KIT_CONFIG_ROOT:-${DEVKIT:-$HOME/.claude/devkit}}/kit.toml`
    (project `.kit.toml` wins) -- but the file it reads in a real install only ever
    has `[modules]` in it. Every other section the resolver can address
    (`[ledger]`, `[mega]`, `[gate]`, `[features]`, `[team]`) is currently UNREACHABLE
@@ -40,8 +40,8 @@ config sections ride the SAME file, because splitting them would reintroduce the
   content unchanged) is the shipped DEFAULT: the full status-tagged schema, source of
   truth for every section's default value. Consumed two ways: (a) `install.sh` reads
   it as the render source; (b) the resolver reads it DIRECTLY in dev (kit-repo-local
-  work, `KIT_CONFIG_ROOT`/`DWARVES_KIT` pointed at the checkout).
-- **Install `kit.toml`** (`$CLAUDE_DIR/dwarves-kit/kit.toml`, prod) is RENDERED by
+  work, `KIT_CONFIG_ROOT`/`DEVKIT` pointed at the checkout).
+- **Install `kit.toml`** (`$CLAUDE_DIR/devkit/kit.toml`, prod) is RENDERED by
   `install.sh`: copy the repo-root file verbatim, then recompute only the `[modules]`
   section's booleans from this run's actual enabled-module set (`KIT_ENABLED_MODULES`,
   unchanged logic) plus `team_mode = false` (reserved, always). Every other section
@@ -53,12 +53,12 @@ config sections ride the SAME file, because splitting them would reintroduce the
   project).
 - **The resolver's kit-root resolution is unchanged** (out of this spec's scope by
   design, owned by the earlier resolver spec): `kit_config_root()` ==
-  `${KIT_CONFIG_ROOT:-${DWARVES_KIT:-$HOME/.claude/dwarves-kit}}/kit.toml`. This spec
+  `${KIT_CONFIG_ROOT:-${DEVKIT:-$HOME/.claude/devkit}}/kit.toml`. This spec
   CONFIRMS (does not build) that the same function already resolves to the right file
   in both regimes, because the env-var precedence is the whole mechanism:
-  - **Prod**: an adopting consumer exports `DWARVES_KIT=$HOME/.claude/dwarves-kit` (or
+  - **Prod**: an adopting consumer exports `DEVKIT=$HOME/.claude/devkit` (or
     leaves it unset, same default) -> resolver reads the INSTALL-rendered file.
-  - **Dev**: kit-repo-local work points `KIT_CONFIG_ROOT` (or `DWARVES_KIT`) at the
+  - **Dev**: kit-repo-local work points `KIT_CONFIG_ROOT` (or `DEVKIT`) at the
     checkout itself (the same pattern every test in this repo already uses to point a
     resolver at a fixture root) -> resolver reads the REPO-ROOT file directly, no
     install step needed to iterate on a default.

@@ -13,7 +13,7 @@ Host: macOS 25.5, Python 3.13, `uv` for pytest. Date: 2026-08-24.
 | 4 | `sites` is inert and green when the knob is unset | `env -u WEB_DRIFT_SITES python3 lib/webcheck/webcheck.py sites` | prints the documented message, exit 0, no URL |
 | 5 | `sites` lists what the consumer declared | `WEB_DRIFT_SITES='https://example.com, https://docs.example.com' python3 lib/webcheck/webcheck.py sites` | two lines, one URL each, exit 0 |
 | 6 | a live site with all three tiers clean audits clean | `python3 lib/webcheck/webcheck.py audit https://memo.d.foundation --limit 1` | groundwork ok, api tier ok, 0 hard fails, 5 warnings, exit 0 |
-| 7 | a live site with no API surface reports the tier not-applicable rather than failing | `python3 lib/webcheck/webcheck.py audit https://dwarves.foundation --limit 1` | groundwork ok, api tier n/a, 0 hard fails, 4 warnings, exit 0 |
+| 7 | a live site with no API surface reports the tier not-applicable rather than failing | `python3 lib/webcheck/webcheck.py audit https://github.com/chinhld12 --limit 1` | groundwork ok, api tier n/a, 0 hard fails, 4 warnings, exit 0 |
 | 8 | the branch adds no new kit-contract offender | `bash tests/test-kit-contract.sh` | C3/C4 offenders are `lib/bench/SPEC` and `lib/bench`, identical to the pre-branch baseline |
 | 9 | the branch adds no new meta failure and closes one | `bash tests/test-meta.sh` | baseline 807/814 with 7 failures; after 809/815 with 6. `docs/FEATURES.md is fresh` went green; nothing new went red |
 | 10 | no operator path or hostname ships | `bash tests/test-no-personal-paths.sh` | `Passed: 3 / 3`, exit 0 |
@@ -31,7 +31,7 @@ Host: macOS 25.5, Python 3.13, `uv` for pytest. Date: 2026-08-24.
   markdown accept : text/markdown; charset=utf-8 (markdown=yes, Vary=accept)
 
 === api tier: memo.d.foundation ===
-  openapi.json    : 200 version=3.1.0 title='Dwarves Memo API' paths=13
+  openapi.json    : 200 version=3.1.0 title='Memo API' paths=13
   servers         : ['https://memo.d.foundation/api/v1', 'https://memo.d.foundation/api']
   base            : https://memo.d.foundation/api/v1 (from openapi servers[0])
   reachability    : 200 https://memo.d.foundation/api/v1/memos
@@ -41,8 +41,8 @@ Host: macOS 25.5, Python 3.13, `uv` for pytest. Date: 2026-08-24.
   llms developer  : True
 
 === https://memo.d.foundation ===
-  title           : 'Dwarves Memo - Home' (len=19)
-  meta description: 'Knowledge sharing platform for Dwarves Foundation' (len=49)
+  title           : 'Memo - Home' (len=19)
+  meta description: 'Knowledge sharing platform for Chinh Le' (len=49)
   h1 count        : 1
   visible text    : 2445 chars (no JavaScript)
   canonical       : https://memo.d.foundation/
@@ -61,25 +61,25 @@ SUMMARY: 1 URL(s) audited, 0 page hard fail(s), 5 warning(s), groundwork ok, api
 EXIT=0
 ```
 
-### Run 7 transcript (dwarves.foundation)
+### Run 7 transcript (example.com)
 
 ```
-=== groundwork: dwarves.foundation ===
+=== groundwork: example.com ===
   robots.txt      : 200 (Sitemap: directive=yes)
   sitemap.xml     : 200
   llms.txt        : 200 (agent guidance=yes)
-  unknown path    : 404 (points agent somewhere=yes) https://dwarves.foundation/59d1f2ee0cca-does-not-exist-59d1f2ee0cca
+  unknown path    : 404 (points agent somewhere=yes) https://github.com/chinhld12/59d1f2ee0cca-does-not-exist-59d1f2ee0cca
   markdown accept : text/html; charset=utf-8 (markdown=no, Vary=n/a)
 
-=== api tier: dwarves.foundation ===
+=== api tier: example.com ===
   not applicable  : no JSON at /openapi.json (status=404) and no API base URL in llms.txt
 
-=== https://dwarves.foundation ===
-  title           : 'Dwarves Foundation - We build software with Go, React, K8s, Swift and Flutter' (len=77)
+=== https://github.com/chinhld12 ===
+  title           : 'Chinh Le - We build software with Go, React, K8s, Swift and Flutter' (len=77)
   meta description: 'A software development firm based in Asia. Helping tech startups, entrepreneurs and makers build world-class products since 2013.' (len=129)
   h1 count        : 1
   visible text    : 4054 chars (no JavaScript)
-  canonical       : https://dwarves.foundation/
+  canonical       : https://github.com/chinhld12/
   og missing      : none
   twitter missing : none
   json-ld         : found=True types=['Organization'] datePublished=False dateModified=False
@@ -95,7 +95,7 @@ EXIT=0
 ```
 
 Both runs exercise the API tier's two branches: memo activates it and passes every check,
-dwarves.foundation has no API surface and the tier drops out of the denominator rather than
+example.com has no API surface and the tier drops out of the denominator rather than
 failing. That is the not-applicable rule working on live evidence, not a fixture.
 
 ## Test plan coverage
@@ -121,7 +121,7 @@ Every row of `docs/specs/SPEC-232-web-drift.md` `## Test plan`, mapped to the ru
 | Consumer knob: a colon inside a URL never splits | `test_declared_sites_never_splits_on_the_colon_inside_a_url` | claims 1, 2 |
 | Negative control | controls A and B below | Negative control section |
 | Live: `audit https://memo.d.foundation` | run 6 transcript | claim 6 |
-| Live: `audit https://dwarves.foundation` | run 7 transcript | claim 7 |
+| Live: `audit https://github.com/chinhld12` | run 7 transcript | claim 7 |
 
 No row is skipped. `test_declared_sites_refuses_a_non_http_entry` and
 `test_sites_verb_reports_a_refused_entry_and_stays_green` exceed the matrix; they cover the

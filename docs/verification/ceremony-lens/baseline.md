@@ -7,8 +7,8 @@ Produced by `cd lib/stats && uv run stats ceremony --json` (text form: `uv run s
 | Item | Value |
 |---|---|
 | Window | 2026-09-16T02:03:19Z to 2026-09-30T02:03:19Z (14 days ending at the latest GATE timestamp) |
-| Ledger dir | `~/.local/state/dwarves-kit/logs/runs/` (all repos) |
-| Git repo read for progress | the dwarves-kit checkout only, so lines and PRs are dwarves-kit numbers |
+| Ledger dir | `~/.local/state/devkit/logs/runs/` (all repos) |
+| Git repo read for progress | the devkit checkout only, so lines and PRs are devkit numbers |
 | Excluded rids | sg-01 (START 72, TOKENS 39), sg-02 (40, 26), sg-03 (3, 0), sg-one (101, 0), sg-two (39, 0), tier4-fixture-2 (48, 0), tier4-fixture (48, 0), turncap-fixture (77, 77) |
 | Suspect fixtures (START, no GATE) | anon-skill-collision, circle, circle-phases, e2e, logline-format-fixes, skill-path-single |
 | Transcript retention | earliest transcript 2026-09-02T07:30:38Z; 1203 files seen, 1197 read, 0 skipped (the one earlier skip was an in-flight transcript whose last line was still being written; the reader now tolerates that) |

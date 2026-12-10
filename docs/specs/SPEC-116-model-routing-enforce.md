@@ -96,7 +96,7 @@ and `tests/test-model-routing.sh` + its fixtures.
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 bash tests/test-model-routing.sh   # new: per-tier default-applied (opus/sonnet/haiku), serial + wave,
                                     # route-suggest alignment grep, no-field fallback negative control
 bash tests/test-orchestrate.sh     # unchanged, still green (TEST 8 sonnet+inherit case)

@@ -4,9 +4,9 @@ summary = "Read-only DuckDB lens + agent-callable CLI over the scattered kit/tid
 language = "python"
 created = 2026-07-03
 
-# Migrated into dwarves-kit (goal 05K, 2026-07-05): this tool now lives at
-# dwarves-kit/lib/stats/, since it reads gate-ledger data that already lives
-# in this repo (kit_gates/kit_runs). Note: dwarves-kit has no MANIFEST.md/CONSUMERS.md-style
+# Migrated into devkit (goal 05K, 2026-07-05): this tool now lives at
+# devkit/lib/stats/, since it reads gate-ledger data that already lives
+# in this repo (kit_gates/kit_runs). Note: devkit has no MANIFEST.md/CONSUMERS.md-style
 # registry as of this writing (unlike ops-toolkit's SPEC-044-lite flywheel this schema was
 # authored against), so this file is not read by any live tooling in this repo today; it is
 # kept for continuity with the tool's own history and in case a kit-side index lands later.
@@ -19,7 +19,7 @@ created = 2026-07-03
 consumers = []
 
 # Sources it reads (all read-only, in place). Not external services; local ledger stores.
-systems = ["dwarves-kit-logs", "tide-state-sqlite", "tg-cleanup-json", "learned-ledger-md", "rejected-findings-md"]
+systems = ["devkit-logs", "tide-state-sqlite", "tg-cleanup-json", "learned-ledger-md", "rejected-findings-md"]
 
 # No credentials: every source is a local file read read-only. No 1Password refs.
 secrets = []

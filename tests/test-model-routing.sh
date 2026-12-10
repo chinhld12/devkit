@@ -24,7 +24,7 @@ set -uo pipefail
 # Fence off the host operator kit.toml: a real operator file must not change what this suite asserts.
 export KIT_CONFIG_OPERATOR="${TMPDIR:-/tmp}/kit-no-operator.$$"
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# The kit-root config layer is $HOME/.claude/dwarves-kit by default, which CI does not have and
+# The kit-root config layer is $HOME/.claude/devkit by default, which CI does not have and
 # a dev machine has as an installed copy of THIS checkout. Pin it to the checkout so the
 # no-Model: expectations below (read from $KIT/defaults/kit.toml) hold in both places.
 export KIT_CONFIG_ROOT="${KIT_CONFIG_ROOT:-$KIT}"
@@ -38,7 +38,7 @@ fail() { total=$((total + 1)); echo "FAIL $*"; fails=$((fails + 1)); }
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 trap 'rm -rf "$TMP"' EXIT
-export DWARVES_KIT_LOG_DIR="$TMP/kitlogs"
+export DEVKIT_LOG_DIR="$TMP/kitlogs"
 
 # ============================ SECTION 1: route-suggest alignment (structural) ============================
 # route-suggest.sh is a decompose-time SUGGESTER (invoked by a human / agents/meta-agent.md Mode B

@@ -17,14 +17,14 @@ KIT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 HOOK="$KIT_DIR/hooks/context-budget.sh"
 [ -r "$HOOK" ] || { echo "ERROR: hook not found at $HOOK" >&2; exit 1; }
 
-_tmp="$(mktemp -d "${TMPDIR:-/tmp}/dwarves-kit-context-budget-tests.XXXXXX")" || exit 1
+_tmp="$(mktemp -d "${TMPDIR:-/tmp}/devkit-context-budget-tests.XXXXXX")" || exit 1
 trap 'rm -rf "$_tmp"' EXIT
 export HOME="$_tmp"
 unset KIT_CTX_WARN_PCT KIT_CTX_STRONG_PCT KIT_CTX_WINDOW KIT_CTX_WARN_TOKENS KIT_CTX_STRONG_TOKENS ANTHROPIC_MODEL
 # The state dir comes from the kit's data-path resolver: pin every input so a real host's XDG dirs
 # or operator kit.toml are never read or written.
 unset XDG_STATE_HOME XDG_CACHE_HOME XDG_CONFIG_HOME KIT_DATA_ROOT
-export KIT_CONFIG_OPERATOR="$HOME/.config/dwarves-kit"
+export KIT_CONFIG_OPERATOR="$HOME/.config/devkit"
 BUDGET_DIR="$(bash "$KIT_DIR/lib/config/data-path.sh" path cache context-budget)"
 mkdir -p "$HOME/.claude/projects/p"
 

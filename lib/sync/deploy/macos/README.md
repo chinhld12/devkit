@@ -9,7 +9,7 @@ remembering to run `board sync` by hand.
 bash lib/sync/deploy/macos/install --repo <path>              # dry-run: prints the plan
 bash lib/sync/deploy/macos/install --repo <path> --apply       # renders + loads the LaunchAgent
 launchctl kickstart -k gui/$(id -u)/board-sync-<slug>          # run now
-tail -f ~/Library/Logs/dwarves-kit/board-sync-<slug>.log       # watch a run
+tail -f ~/Library/Logs/devkit/board-sync-<slug>.log       # watch a run
 ```
 
 `<slug>` is the target repo's `BACKLOG.md` PHYSICAL absolute path (`pwd -P`,
@@ -90,7 +90,7 @@ NOT remembered by the template -- put it in `[sync] interval_secs` in the
 repo's own `.kit.toml` if it should survive a re-render, see Cadence below).
 
 **Log shape.** Every run writes two timestamped lines to
-`~/Library/Logs/dwarves-kit/board-sync-<slug>.log` (start with the backlog
+`~/Library/Logs/devkit/board-sync-<slug>.log` (start with the backlog
 path, end with the exit code), so a failed scheduled run is identifiable by
 run even though the file accumulates across every run (no rotation is
 shipped; `newsyslog`/`logrotate` it yourself if it grows too large for your

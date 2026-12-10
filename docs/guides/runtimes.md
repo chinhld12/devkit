@@ -89,7 +89,7 @@ In `codex` and `devin`, a `PreToolUse` block prints the reason on stderr and exi
 | You see | Do this |
 |---|---|
 | `agy` or Devin never blocks a dangerous command | Confirm `DEVKIT_ROOT` is exported in the runtime's environment and that `hooks/agy-hooks.json` or `hooks/devin-hooks.json` is registered in the runtime's hook config. |
-| `dwarves-kit: trusted hook content changed` (exit 2) in Codex | A pinned hook script changed without repinning, or you updated the kit. Run `bash lib/codex/repin.sh check`, update via `bash lib/codex/repin.sh` if developing locally, and re-trust the definitions in Codex `/hooks`. |
+| `devkit: trusted hook content changed` (exit 2) in Codex | A pinned hook script changed without repinning, or you updated the kit. Run `bash lib/codex/repin.sh check`, update via `bash lib/codex/repin.sh` if developing locally, and re-trust the definitions in Codex `/hooks`. |
 | No `kit-<name>` skill in Codex, `agy` or Devin | Run `bash install.sh` from the kit checkout and read its `[warn]` lines. A folder or link of that name that is not the kit's is left as is; move it away and run the installer again. |
 | `devkit: jq missing` | Install `jq` onto `PATH`. Blocking guards fail closed when `jq` is absent. |
 | `devkit: <guard> failed closed (exit ...)` | Check `DEVKIT_ROOT`, file permissions on `hooks/*.sh`, and whether the guard hit the 28-second `DEVKIT_ENTRY_TIMEOUT` watchdog. |

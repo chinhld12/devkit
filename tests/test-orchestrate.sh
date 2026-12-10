@@ -8,7 +8,7 @@ set -uo pipefail
 # Fence off the host operator kit.toml: a real operator file must not change what this suite asserts.
 export KIT_CONFIG_OPERATOR="${TMPDIR:-/tmp}/kit-no-operator.$$"
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# The kit-root config layer is $HOME/.claude/dwarves-kit by default, which CI does not have and
+# The kit-root config layer is $HOME/.claude/devkit by default, which CI does not have and
 # a dev machine has as an installed copy of THIS checkout. Pin it to the checkout so the
 # no-Model: expectations below (read from $KIT/defaults/kit.toml) hold in both places.
 export KIT_CONFIG_ROOT="${KIT_CONFIG_ROOT:-$KIT}"
@@ -536,7 +536,7 @@ EOF
 echo "POINTER" > "$SW/POINTER_PROMPT.md"
 printf '# SG-01\n**Branch:** feat/kit-clean-fx1-startwire\n' > "$SW/goals/01-first.md"
 export MOCK_ROADMAP="$SW/ROADMAP.md" MOCK_DIR="$SW"
-DWARVES_KIT_LOG_DIR="$LOGDIR" CLAUDE_CMD="$TMP/claude-good" bash "$ORCH" run "$SW" >/dev/null 2>&1
+DEVKIT_LOG_DIR="$LOGDIR" CLAUDE_CMD="$TMP/claude-good" bash "$ORCH" run "$SW" >/dev/null 2>&1
 SWLOG="$LOGDIR/runs/kit-clean-fx1-startwire.log"
 { [ -f "$SWLOG" ] && grep -q 'START' "$SWLOG" && grep -qE 'lane=[a-z]+ ' "$SWLOG" && grep -qE 'type=[a-z-]+' "$SWLOG"; } \
   && ! grep -q 'lane=? ' "$SWLOG" \
@@ -555,7 +555,7 @@ echo "POINTER" > "$SWN/POINTER_PROMPT.md"
 printf '# SG-01\nno branch header here\n' > "$SWN/goals/01-first.md"
 LOGDIRN="$TMP/startwire-logs-neg"; mkdir -p "$LOGDIRN"
 export MOCK_ROADMAP="$SWN/ROADMAP.md" MOCK_DIR="$SWN"
-DWARVES_KIT_LOG_DIR="$LOGDIRN" CLAUDE_CMD="$TMP/claude-good" bash "$ORCH" run "$SWN" > "$TMP/swn.out" 2>&1
+DEVKIT_LOG_DIR="$LOGDIRN" CLAUDE_CMD="$TMP/claude-good" bash "$ORCH" run "$SWN" > "$TMP/swn.out" 2>&1
 { [ ! -d "$LOGDIRN/runs" ] || ! grep -rq 'START' "$LOGDIRN/runs" 2>/dev/null; } \
   && grep -q "no '\*\*Branch:\*\*' header" "$TMP/swn.out" \
   && pass "START wiring negative control: no **Branch:** -> no START (still '?'), WARN emitted" \
@@ -566,7 +566,7 @@ SWD="$TMP/mgswd"; mkdir -p "$SWD/goals"
 cp "$SW/ROADMAP.md" "$SWD/ROADMAP.md"; echo "POINTER" > "$SWD/POINTER_PROMPT.md"
 printf '# SG-01\n**Branch:** feat/kit-clean-fxd-startwire\n' > "$SWD/goals/01-first.md"
 LOGDIRD="$TMP/startwire-logs-dry"; mkdir -p "$LOGDIRD"
-DWARVES_KIT_LOG_DIR="$LOGDIRD" bash "$ORCH" run "$SWD" --dry-run >/dev/null 2>&1
+DEVKIT_LOG_DIR="$LOGDIRD" bash "$ORCH" run "$SWD" --dry-run >/dev/null 2>&1
 { [ ! -d "$LOGDIRD/runs" ] || ! grep -rq 'START' "$LOGDIRD/runs" 2>/dev/null; } \
   && pass "START wiring: --dry-run emits no START (side-effect-free)" \
   || { fail "dry-run emitted a START"; ls "$LOGDIRD/runs" 2>&1; }
@@ -596,7 +596,7 @@ echo "POINTER" > "$TOKMG/POINTER_PROMPT.md"
 printf '# SG-01\n**Branch:** feat/kit-tok-fx1\n' > "$TOKMG/goals/01-first.md"
 TOKLOG="$TMP/tok-logs"; mkdir -p "$TOKLOG"
 DH_RM="$TOKMG/ROADMAP.md" DETERMINISTIC_HANDOFF=1 CLAUDE_CMD="$TMP/claude-dh" \
-  DWARVES_KIT_LOG_DIR="$TOKLOG" bash "$ORCH" run "$TOKMG" > "$TMP/tok.out" 2>&1 < /dev/null
+  DEVKIT_LOG_DIR="$TOKLOG" bash "$ORCH" run "$TOKMG" > "$TMP/tok.out" 2>&1 < /dev/null
 TL="$TOKLOG/runs/kit-tok-fx1.log"
 { [ -f "$TL" ] && grep -q '| TOKENS |' "$TL" && grep -qE 'in=7200 out=480 cache_read=24000' "$TL"; } \
   && pass "SPEC-110 wiring: capture path CALLS gate-ledger tokens (TOKENS line carries the seed sum)" \
@@ -610,7 +610,7 @@ TOKLOGN="$TMP/tok-logs-n"; mkdir -p "$TOKLOGN"
 # TURN_CAP=0 pins the pre-ceiling no-capture path (the ceiling's forced capture would
 # otherwise write a TOKENS line and void this control's "no capture" premise).
 DH_RM="$TOKMGN/ROADMAP.md" TURN_CAP=0 CLAUDE_CMD="$TMP/claude-dh" \
-  DWARVES_KIT_LOG_DIR="$TOKLOGN" bash "$ORCH" run "$TOKMGN" > "$TMP/tokn.out" 2>&1 < /dev/null
+  DEVKIT_LOG_DIR="$TOKLOGN" bash "$ORCH" run "$TOKMGN" > "$TMP/tokn.out" 2>&1 < /dev/null
 TLN="$TOKLOGN/runs/kit-tok-fxn.log"
 { [ ! -f "$TLN" ] || ! grep -q '| TOKENS |' "$TLN"; } \
   && pass "SPEC-110 NC: default no-capture path writes NO TOKENS line (usage=?)" \

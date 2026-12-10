@@ -9,10 +9,10 @@
 # This is the ONE detector: install.sh calls it (`onboard-detect.sh mode`) to decide whether to
 # refuse wiring hooks next to the plugin, and lib/adopt.sh calls it to skip per-project hook wiring,
 # so install, adopt and onboard agree on what "installed as a plugin" means:
-#   plugin present       : $CLAUDE_DIR/plugins/installed_plugins.json names kit@devkit (or the old
-#       kit@dwarves-marketplace); with no roster file, a lib dir under $CLAUDE_DIR/plugins/cache/<marketplace>/kit/*/lib
+#   plugin present       : $CLAUDE_DIR/plugins/installed_plugins.json names kit@devkit;
+#       with no roster file, a lib dir under $CLAUDE_DIR/plugins/cache/<marketplace>/kit/*/lib
 #       decides instead. A plugin switched off in settings.json enabledPlugins does not count.
-#   bash hooks live      : $CLAUDE_DIR/settings.json registers >=1 dwarves-kit/hooks/*.sh (or devkit/hooks/) command
+#   bash hooks live      : $CLAUDE_DIR/settings.json registers >=1 devkit/hooks/*.sh command
 #       (the full bash install path; the plugin COMPAT symlink deliberately writes no
 #       settings.json hooks, so a compat-only machine reads as `plugin`, correctly).
 #
@@ -40,8 +40,7 @@ CLAUDE_DIR="${CLAUDE_DIR:-$HOME/.claude}"
 # not present. Grep, not jq, so a first-run probe has no hard jq dependency.
 plugin_present() {
   local ip="$CLAUDE_DIR/plugins/installed_plugins.json" settings="$CLAUDE_DIR/settings.json" mkt
-  # The marketplace is `devkit`; `dwarves-marketplace` is its old name, still on hosts not yet re-added.
-  for mkt in devkit dwarves-marketplace; do
+  for mkt in devkit; do
     if [ -f "$settings" ] && grep -Eq "\"kit@$mkt\"[[:space:]]*:[[:space:]]*false" "$settings" 2>/dev/null; then
       continue
     fi
@@ -63,7 +62,7 @@ plugin_present() {
 bash_hooks_present() {
   local settings="$CLAUDE_DIR/settings.json"
   [ -f "$settings" ] || return 1
-  grep -qE '(dwarves-kit|\.claude/devkit)/hooks/' "$settings" 2>/dev/null
+  grep -qE '\.claude/devkit/hooks/' "$settings" 2>/dev/null
 }
 
 detect_mode() {

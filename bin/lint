@@ -3,7 +3,7 @@
 #
 # Forwards to the scattered-id enumerator, which is the only tool in this subsystem today.
 # Resolution is relative to this file's own location, so it works identically in the kit repo
-# (dev) and in the copied install ($DWARVES_KIT/bin next to $DWARVES_KIT/lib).
+# (dev) and in the copied install ($DEVKIT/bin next to $DEVKIT/lib).
 #
 # Usage: lint --zone <name>|--all [--count]   (forwards to lib/lint/scattered-ids.sh)
 set -euo pipefail

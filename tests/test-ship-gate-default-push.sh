@@ -24,7 +24,7 @@ mkrepo() { # $1=dir $2=default branch $3=adopted(yes/no)
 gate() {
   local cwd="$1" cmd="$2"; shift 2
   jq -n --arg cwd "$cwd" --arg cmd "$cmd" '{cwd: $cwd, tool_input: {command: $cmd}}' \
-    | env "$@" CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$ERR"
+    | env "$@" CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$ERR"
   echo $?
 }
 expect() { # expect <name> <want> <got> [stderr substring]

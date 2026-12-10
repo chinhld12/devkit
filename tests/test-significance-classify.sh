@@ -154,7 +154,7 @@ fi
 
 TOTAL=$((TOTAL+1))
 FRESH_LOGDIR="$TMPDIR_T/fresh-nonexistent-logdir"
-DWARVES_KIT_LOG_DIR="$FRESH_LOGDIR" bash "$SC" record "edge-rid-$$" "fix a typo in the README" >/dev/null 2>&1
+DEVKIT_LOG_DIR="$FRESH_LOGDIR" bash "$SC" record "edge-rid-$$" "fix a typo in the README" >/dev/null 2>&1
 if [ -f "$FRESH_LOGDIR/runs/edge-rid-$$.log" ]; then
   echo -e "  ${GREEN}PASS${NC} record auto-creates a nonexistent log dir (mkdir -p), does not error"
   PASS=$((PASS+1))
@@ -171,7 +171,7 @@ mkdir -p "$LOGDIR_T"
 LEDGER_FILE="$LOGDIR_T/runs/$RID_T.log"
 
 run_record() {
-  DWARVES_KIT_LOG_DIR="$LOGDIR_T" bash "$SC" record "$RID_T" "$@" >/dev/null 2>&1
+  DEVKIT_LOG_DIR="$LOGDIR_T" bash "$SC" record "$RID_T" "$@" >/dev/null 2>&1
 }
 
 run_record --files "lib/x.sh" "add a new data model migration that introduces a primitive future work will build on"

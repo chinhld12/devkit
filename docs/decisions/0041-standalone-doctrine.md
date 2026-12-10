@@ -10,7 +10,7 @@ The kit ships neutral defaults, a user's data lives outside the kit's code, and 
 
 ## Context
 
-The kit is a public repo (`gh repo view dwarvesf/dwarves-kit` reports `PUBLIC`) that started as one operator's tooling. Three things leaked from that start: operator values hardcoded as defaults (a host, a handle, a monorepo name), runtime data written to paths each feature chose for itself, and modules that only make sense with the kit's core running. A stranger who installs the kit gets the operator's taste, writes state into places nobody can list, and cannot take one capability without the rest. Three PRs fixed the first two. This ADR names the rule behind them, so the next change cannot undo them quietly, and states the third rule that has no code yet.
+The kit is a public repo (`gh repo view chinhld12/devkit` reports `PUBLIC`) that started as one operator's tooling. Three things leaked from that start: operator values hardcoded as defaults (a host, a handle, a monorepo name), runtime data written to paths each feature chose for itself, and modules that only make sense with the kit's core running. A stranger who installs the kit gets the operator's taste, writes state into places nobody can list, and cannot take one capability without the rest. Three PRs fixed the first two. This ADR names the rule behind them, so the next change cannot undo them quietly, and states the third rule that has no code yet.
 
 The packaging research behind rule 3 compared spec-kit, BMAD, agent-os v3, superpowers, OpenSpec, Taskmaster and the Claude Code skill, MCP and plugin layers. It was removed from the tree in #1064; it lives in git history at `d63699ff` as `docs/research/2026-07-25-packaging-prior-art-refresh.md`. Its verdict, used below: plain files are the source of truth, the CLI only reads and writes them, one thin adapter per host, and the kit owns only the composition manifest. Its warning, also used: a pack that only works with the host's core running is a plugin wearing a standalone label.
 
@@ -32,7 +32,7 @@ Three places, no others:
 
 | What | Where | Owner of the rule |
 |---|---|---|
-| Operator preferences and per-machine values | the operator `kit.toml` (`$KIT_CONFIG_OPERATOR` or `~/.config/dwarves-kit/kit.toml`) | `lib/config/kit-config.sh`, project beats operator beats kit root beats default; `kit_config_get_root` skips the project layer |
+| Operator preferences and per-machine values | the operator `kit.toml` (`$KIT_CONFIG_OPERATOR` or `~/.config/devkit/kit.toml`) | `lib/config/kit-config.sh`, project beats operator beats kit root beats default; `kit_config_get_root` skips the project layer |
 | Runtime state, cache and edited config files | one data root | `lib/config/data-path.sh` (`kit_data_path <kind> <name>`) |
 | Knowledge the user wants to keep | context-kit's tree, named by `[knowledge] root` (operator or kit-root file only) | empty means repo-local `.claude/memory/` |
 
@@ -105,11 +105,11 @@ Not true yet: `lib/sync/backlog_sync.py` imports each source class by name (line
 This ADR states the obligation. It does not run the audit.
 
 Done:
-- The kit's own board, staging buffer and mega-goals moved to the private `dwarves-kit-internal` repo. `CLAUDE.md` ("Repository structure") and `AGENTS.md` (task loop, step 0) say so; `.gitignore` ignores `/_meta`; `git ls-files _meta` lists nothing on this tree; a maintainer's `_meta` is a local symlink to the private repo. Board commands run on a clone without it and print one line naming the missing file (#1067).
+- The kit's own board, staging buffer and mega-goals moved to the private `devkit-internal` repo. `CLAUDE.md` ("Repository structure") and `AGENTS.md` (task loop, step 0) say so; `.gitignore` ignores `/_meta`; `git ls-files _meta` lists nothing on this tree; a maintainer's `_meta` is a local symlink to the private repo. Board commands run on a clone without it and print one line naming the missing file (#1067).
 
 Still required (the repo is already public, so these are overdue, not preparatory):
 1. **Secrets and history audit.** A scan of the full git history, not only the tree, for credentials, account ids, private hostnames and client or personal data. The tree holds no record that one ran. #1111 states "History is untouched": older commits still carry the operator values rule 1 removed from code, and #1064 pruned old records from the tree only. The audit decides, per finding, whether to accept it or rewrite history; any rewrite is irreversible, needs the operator, and is not authorized by this ADR.
-2. **Internal-state check.** Confirm no tenant, client or Dwarves-internal reference remains in tracked files beyond the comments and history named under rule 1.
+2. **Internal-state check.** Confirm no tenant, client or internal reference remains in tracked files beyond the comments and history named under rule 1.
 The wider readiness work (contributor files, README claims against reality) belongs to the open-source readiness row and is not restated here.
 
 ## Consequences

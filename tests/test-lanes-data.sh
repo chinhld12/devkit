@@ -6,7 +6,7 @@
 # Run: bash tests/test-lanes-data.sh [case ...]   (no args = every case)
 #      bash tests/test-lanes-data.sh baseline     (rewrites docs/verification/lanes-as-data/baseline.txt)
 #
-# Isolation: every case builds temp repos and a temp DWARVES_KIT_LOG_DIR; the real ledger
+# Isolation: every case builds temp repos and a temp DEVKIT_LOG_DIR; the real ledger
 # corpus and the operator overlay are never read or written.
 
 set -uo pipefail
@@ -29,7 +29,7 @@ fail() { echo "FAIL $1: $2"; FAILS=$((FAILS+1)); }
 # Every gate-ledger call in this file runs on a temp log dir with no operator overlay.
 LOGD=""
 new_log() { LOGD="$(_mk)/logs"; mkdir -p "$LOGD/runs"; }
-gl() { env DWARVES_KIT_LOG_DIR="$LOGD" KIT_CONFIG_OPERATOR="${GL_OPERATOR:-/nonexistent}" bash "$GL" "$@"; }
+gl() { env DEVKIT_LOG_DIR="$LOGD" KIT_CONFIG_OPERATOR="${GL_OPERATOR:-/nonexistent}" bash "$GL" "$@"; }
 
 # ---------------------------------------------------------------------------
 # capture: plan + required for all five lanes, plus progress + descent against a canned
@@ -82,7 +82,7 @@ case_plan_flip() {
 # Fixture helpers: a temp repo on branch feat/x off main, with the proof marker and a committed
 # .kit.toml that turns lane_gates on. Nothing here touches a real repo or the real ledger.
 # ---------------------------------------------------------------------------
-lcx() { env KIT_CONFIG_OPERATOR=/nonexistent DWARVES_KIT_LOG_DIR="${LOGD:-/nonexistent}" bash "$LC" "$@"; }
+lcx() { env KIT_CONFIG_OPERATOR=/nonexistent DEVKIT_LOG_DIR="${LOGD:-/nonexistent}" bash "$LC" "$@"; }
 ROOT=""
 _git() { git -C "$ROOT" -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@"; }
 # _commit <message>: commit everything staged, quietly.
@@ -294,7 +294,7 @@ case_pinned_root() {
   new_log
   local evil; evil="$(_mk)"
   printf '[lane.normal]\nphases = ["spec", "build"]\nlight = []\n' > "$evil/kit.toml"
-  local got; got="$(KIT_PROJECT_ROOT=/nonexistent KIT_CONFIG_ROOT="$evil" DWARVES_KIT="$evil" gl required normal 2>/dev/null | tr '\n' ' ')"
+  local got; got="$(KIT_PROJECT_ROOT=/nonexistent KIT_CONFIG_ROOT="$evil" DEVKIT="$evil" gl required normal 2>/dev/null | tr '\n' ' ')"
   [ "$got" = "spec build review ship " ] && pass pinned-root || fail pinned-root "required normal = '$got'"
 }
 
@@ -356,7 +356,7 @@ run_hook() {
   payload="$(jq -cn --arg c "$cmd" --arg d "$cwd" '{tool_input:{command:$c},cwd:$d}')"
   local of; of="$(_mk)/hook-out"
   HOOK_ERR="$( cd "$cwd" && printf '%s' "$payload" \
-    | env CLAUDE_PLUGIN_ROOT="$KIT_DIR" DWARVES_KIT_LOG_DIR="$LOGD" KIT_CONFIG_OPERATOR="${HOOK_OPERATOR:-/nonexistent}" KIT_CONFIG_ROOT="$KIT_DIR" \
+    | env CLAUDE_PLUGIN_ROOT="$KIT_DIR" DEVKIT_LOG_DIR="$LOGD" KIT_CONFIG_OPERATOR="${HOOK_OPERATOR:-/nonexistent}" KIT_CONFIG_ROOT="$KIT_DIR" \
       bash "$HOOK" 2>&1 >"$of" )" || HOOK_RC=$?
   HOOK_OUT="$(cat "$of" 2>/dev/null)"
 }
@@ -883,7 +883,7 @@ default = "tiny"'
 SAFETY="$KIT_DIR/hooks/safety-gate.sh"
 run_safety() {   # run_safety <command> -> sets SAFE_RC
   SAFE_RC=0
-  jq -cn --arg c "$1" '{tool_input:{command:$c}}' | env DWARVES_KIT_LOG_DIR="$(_mk)" bash "$SAFETY" >/dev/null 2>&1 || SAFE_RC=$?
+  jq -cn --arg c "$1" '{tool_input:{command:$c}}' | env DEVKIT_LOG_DIR="$(_mk)" bash "$SAFETY" >/dev/null 2>&1 || SAFE_RC=$?
 }
 case_safety_push_forms() {
   local bad="" want c
@@ -1430,7 +1430,7 @@ case_ship_rid_folded() {
 SQ_SAMPLE_PATH='tools/infra-mon/scripts/test/test-hb-ack.sh'
 SQ_SAMPLE='for bad in "x'"'"'; DROP TABLE alerts;--" "Kit_Regression" ""; do'
 SQ_LINE='for b in "x'"'"'; DROP TABLE t;--"; do'
-sqx() { env KIT_FLOOR_SQLI_CARVEOUT=1 KIT_CONFIG_OPERATOR=/nonexistent DWARVES_KIT_LOG_DIR="${LOGD:-/nonexistent}" bash "$LC" "$@"; }
+sqx() { env KIT_FLOOR_SQLI_CARVEOUT=1 KIT_CONFIG_OPERATOR=/nonexistent DEVKIT_LOG_DIR="${LOGD:-/nonexistent}" bash "$LC" "$@"; }
 sq_out() { sqx floor "$ROOT" main 2>/dev/null; }
 sq_err() { { sqx floor "$ROOT" main >/dev/null; } 2>&1; }
 # sq_rows <case>: `path|content|want` rows on stdin, each in a fresh repo, floor run with the flag.

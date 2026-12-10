@@ -17,7 +17,7 @@
 #   AC7  cadence: due once a day, --force, --dry-run and --no-state stamp nothing
 #   AC8  a failed post stays due, rides carried_error, clears on delivery
 #   AC9  payload shape: kind brief, stable key per day, details only when there are some
-#   AC10 --config / $DWARVES_BOARD_CONFIG feed the flags for brief and health; a bad file is an error
+#   AC10 --config / $DEVKIT_BOARD_CONFIG feed the flags for brief and health; a bad file is an error
 #   AC11 the board verb reaches the script
 #   AC13 no duplicate rows: a decision row is not an incident row; an emptied block is dropped
 #   AC14 boards: count line and triage warning are one line, with up to 3 card titles (40 chars)
@@ -53,8 +53,8 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 export HOME="$WORK/home"; mkdir -p "$HOME"
 # The data-path resolver honors these; a real host sets them, so pin them to the temp HOME.
 unset XDG_STATE_HOME XDG_CACHE_HOME XDG_CONFIG_HOME KIT_DATA_ROOT
-export KIT_CONFIG_OPERATOR="$HOME/.config/dwarves-kit"
-unset DWARVES_BOARD_CONFIG
+export KIT_CONFIG_OPERATOR="$HOME/.config/devkit"
+unset DEVKIT_BOARD_CONFIG
 NOW=1790000000
 # local calendar day of an epoch: BSD `date -r <epoch>` first, GNU `date -d @<epoch>` second
 # (on GNU, `-r` takes a FILE, so the BSD form errors and the fallback runs)
@@ -562,7 +562,7 @@ cat > "$WORK/links.json" <<EOF
 {"links":[{"label":"chief","home":"$WORK/nohome","profile":"p","cluster":"alpha","skills_dir":"$WORK/noskills"}]}
 EOF
 LINES_IN=$'👉 Review brainery [#9](<https://x.example/9>) by Sun 8 Nov, or it parks (2 drafts waiting)\n👉 desks: 1 needs you\n👉 Review brainery [#7](<https://x.example/7>) by Fri 6 Nov, or it parks (1 drafts waiting)'
-FAKE_SIDE=1 DWARVES_HERMES_LINKS="$WORK/links.json" FAKE_LINES="$LINES_IN" run $TUE --cluster alpha --triage-days 1 --stale-days 20
+FAKE_SIDE=1 DEVKIT_HERMES_LINKS="$WORK/links.json" FAKE_LINES="$LINES_IN" run $TUE --cluster alpha --triage-days 1 --stale-days 20
 decs="$(jq -r '.data.decisions[]' <<<"$(last)")"
 order=""
 for pat in '#7' '#9' 'triage it or add a rule' 'close the ticket' 'fixbox' 'desks: 1' 'hub/mirror drift' 'in side triage' 'in work triage' 'kit skills on'; do
@@ -733,18 +733,18 @@ FAKE_CARDS="$CLEAN" python3 "$BRIEF" run --config "$WORK/cfg.json" --now "$NOW" 
 eq "a config file alone runs the brief" "$(npost)" "1"
 eq "decisions_only came from the file" "$(jq -r '.brief.last_run | keys | join(",")' "$HS")" "alpha,beta"
 fresh
-DWARVES_BOARD_CONFIG="$WORK/cfg.json" FAKE_CARDS="$CLEAN" python3 "$BRIEF" run --now "$NOW" --cluster alpha 2>/dev/null
+DEVKIT_BOARD_CONFIG="$WORK/cfg.json" FAKE_CARDS="$CLEAN" python3 "$BRIEF" run --now "$NOW" --cluster alpha 2>/dev/null
 eq "the env var names the file" "$(npost)" "1"
-DWARVES_BOARD_CONFIG="$WORK/cfg.json" FAKE_CARDS="$CLEAN" python3 "$BRIEF" run --now "$NOW" --cluster alpha --force --dry-run | jq -r '.cluster' > "$WORK/c.out"
+DEVKIT_BOARD_CONFIG="$WORK/cfg.json" FAKE_CARDS="$CLEAN" python3 "$BRIEF" run --now "$NOW" --cluster alpha --force --dry-run | jq -r '.cluster' > "$WORK/c.out"
 eq "command-line flags come after the file" "$(cat "$WORK/c.out")" "alpha"
 fresh
-mkdir -p "$HOME/.config/dwarves-kit"; cp "$WORK/cfg.json" "$HOME/.config/dwarves-kit/board.json"
+mkdir -p "$HOME/.config/devkit"; cp "$WORK/cfg.json" "$HOME/.config/devkit/board.json"
 FAKE_CARDS="$CLEAN" python3 "$BRIEF" run --now "$NOW" --cluster alpha 2>/dev/null
 eq "the default path is read when it exists" "$(npost)" "1"
 fresh
-out="$(DWARVES_BOARD_CONFIG="$WORK/cfg.json" python3 "$HEALTH" run --now "$NOW" --force --dry-run 2>/dev/null)"
+out="$(DEVKIT_BOARD_CONFIG="$WORK/cfg.json" python3 "$HEALTH" run --now "$NOW" --force --dry-run 2>/dev/null)"
 eq "board health reads the same file (its own section)" "$(printf '%s\n' "$out" | jq -r '.kind' | sort -u)" "health"
-command rm -f "$HOME/.config/dwarves-kit/board.json"
+command rm -f "$HOME/.config/devkit/board.json"
 echo '{oops' > "$WORK/bad.json"
 python3 "$BRIEF" run --config "$WORK/bad.json" --now "$NOW" 2>"$WORK/bad.err"; rc=$?
 eq "a bad config file is an error" "$([ "$rc" -ne 0 ] && echo 0 || echo 1)" "0"

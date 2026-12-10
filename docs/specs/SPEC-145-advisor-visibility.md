@@ -25,10 +25,10 @@ MERGED report total (3 specialists + advisor combined), so the advisor's own con
 invisible in the ledger even when the advisor genuinely ran. `commands/mega.md` has zero
 mentions of `advisor` anywhere: the only historical evidence the advisor ran during a mega
 chain is a free-text `| ACTION |` line a worker chose to write by convention (e.g.
-`~/.local/state/dwarves-kit/logs/runs/kit-telem-05-mergeguard.log`'s "advisor P5=3 doc/board
+`~/.local/state/devkit/logs/runs/kit-telem-05-mergeguard.log`'s "advisor P5=3 doc/board
 findings fixed... advisor P6=8 additions surfaced"), never a structured `| GATE |` row a
 reader like `kit_gates` (ledger-observatory SPEC-131, PR #683, already merged) can query. A
-2026-07-04 scan of the 96 rid logs under `~/.local/state/dwarves-kit/logs/runs/` found the
+2026-07-04 scan of the 96 rid logs under `~/.local/state/devkit/logs/runs/` found the
 advisor ledger-invisible in every one: zero `| GATE | advisor |` rows exist anywhere, even on
 runs whose free-text `| ACTION |` line describes an advisor pass. In subagent-delegate mega
 runs specifically, workers self-record `review ran` per the worker contract instead of an
@@ -138,14 +138,14 @@ or the mega run. Two absolute negative controls:
 ### Phase 2: Proof
 - [x] TASK-004: a fixture rid ledger log exercising the new grammar (`mode=P5 findings=N
   actor=...` and `mode=P6 findings=N actor=...`), parsed by the merged `ledger-observatory`
-  `kit_gates` reader (`uv run ledger gate-yield`) against a `DWARVES_KIT_LOG_DIR` pointed at a
+  `kit_gates` reader (`uv run ledger gate-yield`) against a `DEVKIT_LOG_DIR` pointed at a
   scratch dir containing only the fixture -- proving the new phase value needs zero
   ledger-observatory code change. Acceptance: the command's output shows an `advisor` row with
   the fixture's exact ran-count.
 - [x] TASK-005: NC1 capture -- a second fixture rid with NO advisor row, same `gate-yield`
   query, showing `advisor` absent/zero for that rid (never fabricated). Acceptance: captured
   output distinguishing the two rids.
-- [x] TASK-006: NC2 capture -- point `DWARVES_KIT_LOG_DIR` (or the ledger file itself) at a
+- [x] TASK-006: NC2 capture -- point `DEVKIT_LOG_DIR` (or the ledger file itself) at a
   read-only path and run the emit line from TASK-001/002 verbatim, showing the surrounding
   review flow completing with a printed warning, never a hard failure. Acceptance: captured
   exit code 0 (or explicitly non-fatal) plus the warning text.
@@ -182,7 +182,7 @@ or the mega run. Two absolute negative controls:
 ## Verification
 
 ```bash
-cd ~/workspace/<owner>/dwarves-kit/.claude/worktrees/advisor-visibility
+cd ~/workspace/<owner>/devkit/.claude/worktrees/advisor-visibility
 bash tests/test-advisor.sh
 bash tests/test-review-team-plants.sh
 bash tests/test-command-emit-sweep.sh

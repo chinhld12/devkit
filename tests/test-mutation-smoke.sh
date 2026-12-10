@@ -8,7 +8,7 @@
 # Fixtures use a controllable BASH suite as the "project test runner" (the strongest portable
 # stand-in for a polyglot suite): a biting test asserts the mutated line's value, a non-biting
 # test runs the line but asserts nothing the mutation breaks. Every ledger write is isolated into
-# a mktemp DWARVES_KIT_LOG_DIR; fixture repos are mktemp, cleaned on EXIT.
+# a mktemp DEVKIT_LOG_DIR; fixture repos are mktemp, cleaned on EXIT.
 #
 # Run: bash tests/test-mutation-smoke.sh
 # Exit 0 = all pass. Exit 1 = failures.
@@ -28,7 +28,7 @@ refute()  { if { trap '' PIPE; printf '%s' "$3" 2>/dev/null || :; } | grep -qF "
 eq()      { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (want '$3' got '$2')"; fi; }
 
 TMPROOT="$(mktemp -d "${TMPDIR:-/tmp}/kit-mut-smoke.XXXXXX")" || exit 1
-export DWARVES_KIT_LOG_DIR="$TMPROOT/logs"
+export DEVKIT_LOG_DIR="$TMPROOT/logs"
 trap 'rm -rf "$TMPROOT"' EXIT
 
 git_init() { git -C "$1" init -q; git -C "$1" config user.email t@t.t; git -C "$1" config user.name t; }
@@ -70,7 +70,7 @@ run_smoke() {  # <repo> <base> <rid> [MAX]  -> runs the smoke, returns its exit 
          MUTATION_SMOKE_RID="$rid" MUTATION_SMOKE_MAX="$max" bash "$SMOKE" run 2>&1 )"
   return $?
 }
-ledger_of() { cat "$DWARVES_KIT_LOG_DIR/runs/$1.log" 2>/dev/null || true; }
+ledger_of() { cat "$DEVKIT_LOG_DIR/runs/$1.log" 2>/dev/null || true; }
 
 # ============================================================
 echo "=== T1: bite is observable -- a mutation makes a biting suite FAIL ==="

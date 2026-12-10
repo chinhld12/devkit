@@ -50,12 +50,12 @@ const state = atom({ plugin: 'board-pane', key: 'state' } as const, initial)
 const emptySummary: BoardSummary = {}
 const summary = atom({ plugin: 'board-pane', key: 'summary' } as const, emptySummary)
 
-// Same resolution the kit's other wrappers use: $DWARVES_KIT, else the bash-install path.
+// Same resolution the kit's other wrappers use: $DEVKIT, else the bash-install path.
 const resolveBoard = async ($: EngineInterface) => {
-  const kit = await $.env.get('DWARVES_KIT')
+  const kit = await $.env.get('DEVKIT')
   if (kit) return `${kit}/bin/board`
   const home = await $.env.get('HOME')
-  return `${home ?? '~'}/.claude/dwarves-kit/bin/board`
+  return `${home ?? '~'}/.claude/devkit/bin/board`
 }
 
 // `board` needs an explicit --backlog-file; this is the single-repo form `bin/board --help` documents.

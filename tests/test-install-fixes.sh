@@ -76,38 +76,38 @@ echo "== 1. In-place --uninstall keeps checkout hooks and kit.toml =="
 # ============================================================
 S1="$SB/case1-inplace"
 mkdir -p "$S1/claude"
-make_checkout_fixture "$S1/claude/dwarves-kit"
-cp "$S1/claude/dwarves-kit/kit.toml" "$S1/kit.toml.orig"
+make_checkout_fixture "$S1/claude/devkit"
+cp "$S1/claude/devkit/kit.toml" "$S1/kit.toml.orig"
 
-if run_in_sandbox "$S1" "$S1/claude/dwarves-kit" --no-mods >/dev/null 2>&1; then
+if run_in_sandbox "$S1" "$S1/claude/devkit" --no-mods >/dev/null 2>&1; then
   ok "in-place install exits 0"
 else
   bad "in-place install exits 0"
 fi
 
-if run_in_sandbox "$S1" "$S1/claude/dwarves-kit" --uninstall >/dev/null 2>&1; then
+if run_in_sandbox "$S1" "$S1/claude/devkit" --uninstall >/dev/null 2>&1; then
   ok "in-place --uninstall exits 0"
 else
   bad "in-place --uninstall exits 0"
 fi
 
-if [ -f "$S1/claude/dwarves-kit/hooks/safety-gate.sh" ] \
-  && [ -f "$S1/claude/dwarves-kit/hooks/helper.py" ] \
-  && [ -f "$S1/claude/dwarves-kit/hooks/rules.json" ]; then
+if [ -f "$S1/claude/devkit/hooks/safety-gate.sh" ] \
+  && [ -f "$S1/claude/devkit/hooks/helper.py" ] \
+  && [ -f "$S1/claude/devkit/hooks/rules.json" ]; then
   ok "in-place uninstall keeps checkout hooks (.sh, .py, .json)"
 else
   bad "in-place uninstall keeps checkout hooks (.sh, .py, .json)"
 fi
 
-if [ -f "$S1/claude/dwarves-kit/kit.toml" ] && cmp -s "$S1/kit.toml.orig" "$S1/claude/dwarves-kit/kit.toml"; then
+if [ -f "$S1/claude/devkit/kit.toml" ] && cmp -s "$S1/kit.toml.orig" "$S1/claude/devkit/kit.toml"; then
   ok "in-place uninstall keeps checkout kit.toml byte-intact"
 else
   bad "in-place uninstall keeps checkout kit.toml byte-intact"
 fi
 
-if [ -f "$S1/claude/dwarves-kit/bin/config" ] \
-  && [ -f "$S1/claude/dwarves-kit/lib/onboard-detect.sh" ] \
-  && [ -f "$S1/claude/dwarves-kit/settings.json" ]; then
+if [ -f "$S1/claude/devkit/bin/config" ] \
+  && [ -f "$S1/claude/devkit/lib/onboard-detect.sh" ] \
+  && [ -f "$S1/claude/devkit/settings.json" ]; then
   ok "in-place uninstall keeps checkout bin, lib, and settings.json"
 else
   bad "in-place uninstall keeps checkout bin, lib, and settings.json"
@@ -123,18 +123,18 @@ else
   bad "in-place uninstall removes outside commands, agents, skills, and output-styles"
 fi
 
-if ! jq -e '[.hooks // {} | .. | strings | select(contains("dwarves-kit"))] | length > 0' "$S1/claude/settings.json" >/dev/null 2>&1; then
-  ok "in-place uninstall strips dwarves-kit hooks from settings.json"
+if ! jq -e '[.hooks // {} | .. | strings | select(contains("devkit"))] | length > 0' "$S1/claude/settings.json" >/dev/null 2>&1; then
+  ok "in-place uninstall strips devkit hooks from settings.json"
 else
-  bad "in-place uninstall strips dwarves-kit hooks from settings.json"
+  bad "in-place uninstall strips devkit hooks from settings.json"
 fi
 
-# Symlinked in-place checkout ($CLAUDE_DIR/dwarves-kit -> checkout)
+# Symlinked in-place checkout ($CLAUDE_DIR/devkit -> checkout)
 S1B="$SB/case1b-symlink"
 mkdir -p "$S1B/claude"
 make_checkout_fixture "$S1B/checkout"
 cp "$S1B/checkout/kit.toml" "$S1B/kit.toml.orig"
-ln -s "$S1B/checkout" "$S1B/claude/dwarves-kit"
+ln -s "$S1B/checkout" "$S1B/claude/devkit"
 
 run_in_sandbox "$S1B" "$S1B/checkout" --no-mods >/dev/null 2>&1 || true
 if run_in_sandbox "$S1B" "$S1B/checkout" --uninstall >/dev/null 2>&1; then
@@ -164,21 +164,21 @@ mkdir -p "$SB/case-probe"
 if [ -d "$SB/CASE-PROBE" ] && [ "$SB/case-probe" -ef "$SB/CASE-PROBE" ]; then
   S1D="$SB/case1d-case-variant"
   mkdir -p "$S1D/claude"
-  make_checkout_fixture "$S1D/claude/dwarves-kit"
-  cp "$S1D/claude/dwarves-kit/kit.toml" "$S1D/kit.toml.orig"
+  make_checkout_fixture "$S1D/claude/devkit"
+  cp "$S1D/claude/devkit/kit.toml" "$S1D/kit.toml.orig"
 
-  run_in_sandbox "$S1D" "$S1D/claude/dwarves-kit" --no-mods >/dev/null 2>&1 || true
-  if run_in_sandbox "$S1D" "$S1D/CLAUDE/dwarves-kit" --uninstall >/dev/null 2>&1; then
+  run_in_sandbox "$S1D" "$S1D/claude/devkit" --no-mods >/dev/null 2>&1 || true
+  if run_in_sandbox "$S1D" "$S1D/CLAUDE/devkit" --uninstall >/dev/null 2>&1; then
     ok "case-variant in-place --uninstall exits 0"
   else
     bad "case-variant in-place --uninstall exits 0"
   fi
 
-  if [ -f "$S1D/claude/dwarves-kit/hooks/safety-gate.sh" ] \
-    && [ -f "$S1D/claude/dwarves-kit/hooks/helper.py" ] \
-    && [ -f "$S1D/claude/dwarves-kit/hooks/rules.json" ] \
-    && [ -f "$S1D/claude/dwarves-kit/kit.toml" ] \
-    && cmp -s "$S1D/kit.toml.orig" "$S1D/claude/dwarves-kit/kit.toml"; then
+  if [ -f "$S1D/claude/devkit/hooks/safety-gate.sh" ] \
+    && [ -f "$S1D/claude/devkit/hooks/helper.py" ] \
+    && [ -f "$S1D/claude/devkit/hooks/rules.json" ] \
+    && [ -f "$S1D/claude/devkit/kit.toml" ] \
+    && cmp -s "$S1D/kit.toml.orig" "$S1D/claude/devkit/kit.toml"; then
     ok "case-variant in-place uninstall keeps checkout hooks and kit.toml intact"
   else
     bad "case-variant in-place uninstall keeps checkout hooks and kit.toml intact"
@@ -203,7 +203,7 @@ else
   bad "out-of-place --uninstall exits 0"
 fi
 
-if [ ! -e "$S1C/claude/dwarves-kit/hooks/safety-gate.sh" ] && [ ! -e "$S1C/claude/dwarves-kit/kit.toml" ]; then
+if [ ! -e "$S1C/claude/devkit/hooks/safety-gate.sh" ] && [ ! -e "$S1C/claude/devkit/kit.toml" ]; then
   ok "out-of-place uninstall removes installed hooks and kit.toml copies"
 else
   bad "out-of-place uninstall removes installed hooks and kit.toml copies"
@@ -219,7 +219,7 @@ fi
 echo "== 2. --force-both after plugin-compat install exits 0 =="
 # ============================================================
 S2="$SB/case2-force-both"
-mkdir -p "$S2/claude/plugins/cache/dwarves-marketplace/kit/1.0.0/lib"
+mkdir -p "$S2/claude/plugins/cache/devkit/kit/1.0.0/lib"
 
 if run_in_sandbox "$S2" "$KIT_DIR" --no-mods >/dev/null 2>&1; then
   ok "plugin-compat install exits 0"
@@ -247,7 +247,7 @@ else
   bad "--force-both after compat wires hooks into settings.json"
 fi
 
-if [ -f "$S2/claude/dwarves-kit/kit.toml" ] && [ ! -L "$S2/claude/dwarves-kit/kit.toml" ]; then
+if [ -f "$S2/claude/devkit/kit.toml" ] && [ ! -L "$S2/claude/devkit/kit.toml" ]; then
   ok "--force-both after compat replaces kit.toml symlink with real file"
 else
   bad "--force-both after compat replaces kit.toml symlink with real file"
@@ -261,7 +261,7 @@ fi
 
 # Also check KIT_FORCE_FULL=1 exits 0 directly with plugin cached
 S2B="$SB/case2b-force-full"
-mkdir -p "$S2B/claude/plugins/cache/dwarves-marketplace/kit/1.0.0/lib" "$S2B/home" "$S2B/xdg"
+mkdir -p "$S2B/claude/plugins/cache/devkit/kit/1.0.0/lib" "$S2B/home" "$S2B/xdg"
 : > "$S2B/gitconfig"
 rc2b=0
 (
@@ -282,25 +282,25 @@ echo "== 3. kit.toml keeps its original mode on install and update =="
 S3="$SB/case3-mode"
 SRC_MODE="$(file_mode "$KIT_DIR/defaults/kit.toml")"
 run_in_sandbox "$S3" "$KIT_DIR" --no-mods >/dev/null 2>&1 || true
-M3_FRESH="$(file_mode "$S3/claude/dwarves-kit/kit.toml")"
+M3_FRESH="$(file_mode "$S3/claude/devkit/kit.toml")"
 if [ "$M3_FRESH" = "$SRC_MODE" ]; then
   ok "fresh install kit.toml keeps source mode ($SRC_MODE)"
 else
   bad "fresh install kit.toml keeps source mode (want $SRC_MODE, got $M3_FRESH)"
 fi
 
-chmod 640 "$S3/claude/dwarves-kit/kit.toml"
+chmod 640 "$S3/claude/devkit/kit.toml"
 run_in_sandbox "$S3" "$KIT_DIR" --no-mods --with board,stats >/dev/null 2>&1 || true
-M3_640="$(file_mode "$S3/claude/dwarves-kit/kit.toml")"
+M3_640="$(file_mode "$S3/claude/devkit/kit.toml")"
 if [ "$M3_640" = "640" ]; then
   ok "update preserves custom kit.toml mode 640"
 else
   bad "update preserves custom kit.toml mode 640 (got $M3_640)"
 fi
 
-chmod 644 "$S3/claude/dwarves-kit/kit.toml"
+chmod 644 "$S3/claude/devkit/kit.toml"
 run_in_sandbox "$S3" "$KIT_DIR" --no-mods --with board >/dev/null 2>&1 || true
-M3_644="$(file_mode "$S3/claude/dwarves-kit/kit.toml")"
+M3_644="$(file_mode "$S3/claude/devkit/kit.toml")"
 if [ "$M3_644" = "644" ]; then
   ok "update preserves kit.toml mode 644"
 else
@@ -313,20 +313,20 @@ echo "== 4. Out-of-place installs skip lib/*/tests and lib/*/*/tests =="
 S4="$SB/case4-lib-tests"
 make_checkout_fixture "$S4/checkout"
 run_in_sandbox "$S4" "$S4/checkout" --no-mods >/dev/null 2>&1 || true
-if [ -f "$S4/claude/dwarves-kit/lib/demo/keep.sh" ] && [ -f "$S4/claude/dwarves-kit/lib/demo/sub/deep.sh" ]; then
+if [ -f "$S4/claude/devkit/lib/demo/keep.sh" ] && [ -f "$S4/claude/devkit/lib/demo/sub/deep.sh" ]; then
   ok "fixture install copies tracked lib files"
 else
   bad "fixture install copies tracked lib files"
 fi
 
-if [ ! -e "$S4/claude/dwarves-kit/lib/demo/tests" ] && [ ! -e "$S4/claude/dwarves-kit/lib/demo/sub/tests" ]; then
+if [ ! -e "$S4/claude/devkit/lib/demo/tests" ] && [ ! -e "$S4/claude/devkit/lib/demo/sub/tests" ]; then
   ok "fixture install skips lib/*/tests and lib/*/*/tests"
 else
   bad "fixture install skips lib/*/tests and lib/*/*/tests"
 fi
 
 # Real checkout check (reuses S3 out-of-place install of real $KIT_DIR)
-REAL_TEST_DIRS="$(find "$S3/claude/dwarves-kit/lib" -type d -name tests 2>/dev/null || true)"
+REAL_TEST_DIRS="$(find "$S3/claude/devkit/lib" -type d -name tests 2>/dev/null || true)"
 if [ -z "$REAL_TEST_DIRS" ]; then
   ok "real checkout out-of-place install copies zero lib/**/tests dirs"
 else
@@ -358,7 +358,7 @@ while [ "$_pb_pass" -lt 10 ]; do
   [ "$_pb_next" = "$EXPECTED_PB" ] && break
   EXPECTED_PB="$_pb_next"
 done
-INSTALLED_PB="$(find "$S3/claude/dwarves-kit/docs/impl-playbook" -maxdepth 1 -type f -exec basename {} \; 2>/dev/null | sort)"
+INSTALLED_PB="$(find "$S3/claude/devkit/docs/impl-playbook" -maxdepth 1 -type f -exec basename {} \; 2>/dev/null | sort)"
 if [ "$INSTALLED_PB" = "$EXPECTED_PB" ]; then
   ok "out-of-place install copies exactly the referenced impl-playbooks"
 else
@@ -367,9 +367,9 @@ else
   printf '    got:      %s\n' "$(printf '%s' "$INSTALLED_PB" | tr '\n' ' ')"
 fi
 
-printf 'stale\n' > "$S3/claude/dwarves-kit/docs/impl-playbook/rust.md"
+printf 'stale\n' > "$S3/claude/devkit/docs/impl-playbook/rust.md"
 run_in_sandbox "$S3" "$KIT_DIR" --no-mods >/dev/null 2>&1 || true
-if [ ! -e "$S3/claude/dwarves-kit/docs/impl-playbook/rust.md" ]; then
+if [ ! -e "$S3/claude/devkit/docs/impl-playbook/rust.md" ]; then
   ok "re-install removes stale unreferenced impl-playbook files"
 else
   bad "re-install removes stale unreferenced impl-playbook files"

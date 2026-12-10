@@ -10,7 +10,7 @@
 #        machine-local ledger state (the PR link, the grill-skip reason)
 #        assert against a FROZEN fixture (tests/fixtures/pitch/real-sample/, a snapshot of the
 #        same real content) instead of the live render, so CI's fresh checkout (no
-#        ~/.local/state/dwarves-kit ledger for kit-emit-sweep) can't fail a check that only
+#        ~/.local/state/devkit ledger for kit-emit-sweep) can't fail a check that only
 #        ever worked on a dev machine that had already run/shipped that rid.
 #   AC2  LOAD-BEARING NC: a rid with NO grill record in its ledger prints the literal line
 #        "no grill record for this run" and nothing grill-shaped
@@ -41,7 +41,7 @@ assert() { TOTAL=$((TOTAL+1)); if [ "$2" -eq 0 ]; then echo -e "  ${GREEN}PASS${
 # ------------------------------------------------------------------------------------------
 # _mkws <fixture-name> -> prints a fresh scratch workspace dir with docs/{specs,verification,
 # implementation-notes} populated from tests/fixtures/pitch/<fixture-name>/, plus a scratch
-# DWARVES_KIT_LOG_DIR (so no test ever touches the real machine's run corpus, kit-log-dir.sh's
+# DEVKIT_LOG_DIR (so no test ever touches the real machine's run corpus, kit-log-dir.sh's
 # own override contract) with ledger.log installed as runs/<fixture-name>.log.
 # ------------------------------------------------------------------------------------------
 _mkws() {
@@ -58,7 +58,7 @@ _mkws() {
 _render() {  # <fixture-name>
   local name="$1" ws
   ws="$(_mkws "$name")"
-  ( cd "$ws" && DWARVES_KIT_LOG_DIR="$ws/logs" bash "$LIB" render "$name" )
+  ( cd "$ws" && DEVKIT_LOG_DIR="$ws/logs" bash "$LIB" render "$name" )
 }
 
 # _render_with_origin <fixture-name> -- same as _render, but the scratch workspace is also a
@@ -70,7 +70,7 @@ _render_with_origin() {  # <fixture-name>
   local name="$1" ws
   ws="$(_mkws "$name")"
   ( cd "$ws" && git init -q && git remote add origin https://github.com/chinhld12/devkit.git \
-      && DWARVES_KIT_LOG_DIR="$ws/logs" bash "$LIB" render "$name" )
+      && DEVKIT_LOG_DIR="$ws/logs" bash "$LIB" render "$name" )
 }
 
 echo "=== AC1: real sample -- render against a REAL recently-shipped rid (kit-emit-sweep) ==="
@@ -92,7 +92,7 @@ TRACKED_HITS=$(printf '%s' "$AC1_BLOCK" | grep -c 'docs/verification/pitch-comma
 assert "AC1 block never reads the tracked proof file back in (found: $TRACKED_HITS)" \
   "$([ "$TRACKED_HITS" -eq 0 ] && echo 0 || echo 1)"
 # The PR-link and grill-skip checks below need ledger content that only ever lives in
-# ~/.local/state/dwarves-kit/logs (machine-local, per lib/telemetry/kit-log-dir.sh) -- absent on a fresh
+# ~/.local/state/devkit/logs (machine-local, per lib/telemetry/kit-log-dir.sh) -- absent on a fresh
 # CI checkout. Assert against a frozen, committed fixture (a snapshot of the same real
 # kit-emit-sweep content) rather than the live render, so the proof is CI-portable without
 # weakening what it proves.
@@ -196,7 +196,7 @@ assert "AC6 ship.md states the bullet never blocks" \
 _would_offer() {  # <fixture-name> <gh-stub-mode>
   local name="$1" mode="$2" ws last
   ws="$(_mkws "$name")"
-  last="$(cd "$ws" && DWARVES_KIT_LOG_DIR="$ws/logs" bash "$LEDGER" show "$name" | grep '| DEBT |' | tail -1)"
+  last="$(cd "$ws" && DEVKIT_LOG_DIR="$ws/logs" bash "$LEDGER" show "$name" | grep '| DEBT |' | tail -1)"
   if { trap '' PIPE; printf '%s' "$last" 2>/dev/null || :; } | grep -q 'significance=high' \
      && PATH="$FAKEBIN:$PATH" GH_STUB_MODE="$mode" bash "$LIB" team-shared >/dev/null 2>&1; then
     echo yes

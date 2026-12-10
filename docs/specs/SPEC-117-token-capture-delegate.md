@@ -162,7 +162,7 @@ proof-of-done.
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 # The three load-bearing properties + the false-bloat NC, all via the CLAUDE_CMD mock seam:
 bash tests/test-token-capture.sh
 #   (a) capture correctness: a --capture-tokens delegate run records a TOKENS line whose usage

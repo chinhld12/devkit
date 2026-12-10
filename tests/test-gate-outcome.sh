@@ -5,7 +5,7 @@
 # emit. The load-bearing property is ADDITIVE-EQUIVALENCE: every existing reader is
 # byte-identical with the OUTCOME marker present vs absent.
 #
-# Isolation: every case runs under a fresh DWARVES_KIT_LOG_DIR so the real machine corpus is
+# Isolation: every case runs under a fresh DEVKIT_LOG_DIR so the real machine corpus is
 # never touched. Cross-platform: no BSD-only date/stat constructs (asserted by a grep guard).
 #
 # Run: bash tests/test-gate-outcome.sh   (exit 0 = all AC green)
@@ -28,7 +28,7 @@ trap cleanup EXIT
 
 # run gate-ledger under an isolated log dir
 LOGD=""
-gl() { env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
+gl() { env DEVKIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
 new_log() { LOGD="$(_mk)/logs"; mkdir -p "$LOGD/runs"; }
 
 echo "=== gate-outcome (SPEC-129 AC1-AC9) ==="
@@ -100,7 +100,7 @@ gl outcome-read i1 review 2>/dev/null | grep -q '^review incomplete' && assert "
 new_log
 build_run() {   # $1 = rid ; seed a realistic full-lane run (START + gates + TOKENS + DEBT)
   local r="$1"
-  gl start "$r" full full spec-feature spec-feature dwarves-kit >/dev/null 2>&1
+  gl start "$r" full full spec-feature spec-feature devkit >/dev/null 2>&1
   gl record "$r" grill ran "seeded" >/dev/null 2>&1
   gl record "$r" think ran "seeded" >/dev/null 2>&1
   gl record "$r" build ran "seeded" >/dev/null 2>&1
@@ -117,7 +117,7 @@ B_SHOW="$(gl show base 2>&1)"
 B_CHECK="$(gl check full base 2>&1; echo rc=$?)"
 B_DESCENT="$(gl descent base full 2>&1)"
 B_PROGRESS="$(gl progress base full 2>&1)"
-B_ROWS="$(env DWARVES_KIT_LOG_DIR="$LOGD" NO_COLOR=1 bash "$LT" 2>&1)"
+B_ROWS="$(env DEVKIT_LOG_DIR="$LOGD" NO_COLOR=1 bash "$LT" 2>&1)"
 # now inject OUTCOME lines directly into the ledger (interleaved, as a live emit would)
 LEDGER_FILE="$LOGD/runs/base.log"
 {
@@ -130,7 +130,7 @@ LEDGER_FILE="$LOGD/runs/base.log"
 A_CHECK="$(gl check full base 2>&1; echo rc=$?)"
 A_DESCENT="$(gl descent base full 2>&1)"
 A_PROGRESS="$(gl progress base full 2>&1)"
-A_ROWS="$(env DWARVES_KIT_LOG_DIR="$LOGD" NO_COLOR=1 bash "$LT" 2>&1)"
+A_ROWS="$(env DEVKIT_LOG_DIR="$LOGD" NO_COLOR=1 bash "$LT" 2>&1)"
 
 [ "$B_CHECK" = "$A_CHECK" ]       && assert "AC7 check() byte-identical with OUTCOME present" 0 || assert "AC7 check() byte-identical (B='$B_CHECK' A='$A_CHECK')" 1
 [ "$B_DESCENT" = "$A_DESCENT" ]   && assert "AC7 descent() byte-identical with OUTCOME present" 0 || assert "AC7 descent() byte-identical" 1
@@ -149,7 +149,7 @@ echo "$B_SHOW" | while IFS= read -r line; do gl show base 2>&1 | grep -qF "$line
 # manufactures a "think recorded before grill disposed" violation.
 # ---------------------------------------------------------------------------
 new_log
-gl start nc full full spec-feature spec-feature dwarves-kit >/dev/null 2>&1
+gl start nc full full spec-feature spec-feature devkit >/dev/null 2>&1
 gl record nc build ran seeded >/dev/null 2>&1   # a LATE phase; grill/think left undisposed
 NC_BEFORE="$(gl descent nc full 2>&1)"
 gl outcome nc think start >/dev/null 2>&1

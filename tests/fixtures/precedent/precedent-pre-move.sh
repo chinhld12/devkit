@@ -12,7 +12,7 @@
 #   precedent.sh find "<task description>" [max]   -> ranked precedent list (default 5)
 #
 # Surfaces searched (repo-relative when present): docs/specs/, docs/decisions/,
-# docs/retro/, docs/verification/, plus run-ledger reasons in $DWARVES_KIT_LOG_DIR/runs/.
+# docs/retro/, docs/verification/, plus run-ledger reasons in $DEVKIT_LOG_DIR/runs/.
 set -euo pipefail
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"

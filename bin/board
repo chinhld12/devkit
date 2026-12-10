@@ -3,13 +3,13 @@
 #
 # This is the durable fix for the board-shim class of bug: a consumer (an adopted
 # repo's `_meta/board` / `board-all` shim) references THIS stable path, never a deep
-# `$DWARVES_KIT/lib/board/<file>.sh` path. When the internal lib layout is reorganised
+# `$DEVKIT/lib/board/<file>.sh` path. When the internal lib layout is reorganised
 # (as the kit-modularity regroup moved `lib/board.sh` -> `lib/board/board.sh` and
 # silently broke every consumer), the blast radius is this ONE kit-owned wrapper line,
 # not every consumer.
 #
 # Resolution is relative to this file's own location, so it works identically in the
-# kit repo (dev) and in the copied install ($DWARVES_KIT/bin next to $DWARVES_KIT/lib).
+# kit repo (dev) and in the copied install ($DEVKIT/bin next to $DEVKIT/lib).
 #
 # Usage: board [all|queue|mirror|status|writeback|<render-args>] ...  (forwards to lib/board/board.sh)
 set -euo pipefail

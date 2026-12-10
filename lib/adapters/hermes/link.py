@@ -18,9 +18,9 @@ link, in order (each step previewed; nothing is written before a yes):
              else asked on a terminal. With more than one choice and no terminal, it lists the
              choices and exits 64. No Hermes found: one skip line, exit 0.
   3 install  every skill dir under integrations/hermes/skills into the profile's skills dir, and a
-             stamp file (.dwarves-kit-skills.json: a digest of the skill files, the kit version
+             stamp file (.devkit-skills.json: a digest of the skill files, the kit version
              and sha, the time). Re-running refreshes.
-  4 record   the link in hermes-links.json (`config data path state hermes-links.json`, or $DWARVES_HERMES_LINKS), with
+  4 record   the link in hermes-links.json (`config data path state hermes-links.json`, or $DEVKIT_HERMES_LINKS), with
              the cluster's rail, hub, and boards read from the kit flag file (see `board health
              run`) when one is set up.
   5 verify   one real turn through the profile: the agent must load kit-board and run
@@ -62,7 +62,7 @@ import sweep_modules  # noqa: E402
 
 KIT = HERE.parent.parent.parent
 SKILLS_SRC = KIT / "integrations" / "hermes" / "skills"
-STAMP_NAME = ".dwarves-kit-skills.json"
+STAMP_NAME = ".devkit-skills.json"
 DEFAULT_LINKS = kit_data.path("state", "hermes-links.json")
 VERIFY_SESSION = "kit-link-verify"
 
@@ -72,7 +72,7 @@ def say(msg):
 
 
 def links_path():
-    return os.environ.get("DWARVES_HERMES_LINKS") or DEFAULT_LINKS
+    return os.environ.get("DEVKIT_HERMES_LINKS") or DEFAULT_LINKS
 
 
 # --- the kit side: skills, digest, version ------------------------------------------
@@ -232,7 +232,7 @@ def save_links(data):
 def read_mapping(cluster):
     """The cluster's rail, hub, and boards from the kit flag file (see `board health run`)."""
     H = sweep_modules.load("board-health")
-    path = os.environ.get("DWARVES_BOARD_CONFIG", "")
+    path = os.environ.get("DEVKIT_BOARD_CONFIG", "")
     if not path and os.path.isfile(H.DEFAULT_CONFIG):
         path = H.DEFAULT_CONFIG
     if not path:

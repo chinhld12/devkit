@@ -20,7 +20,7 @@ fail(){ echo "FAIL $*"; fails=$((fails+1)); }
 
 run_hook() { # $1 = fixture dir ; prints nothing, returns the hook's exit code
   ( cd "$1" && printf '{"tool_input":{"command":"git push origin feat/x"}}' \
-    | CLAUDE_PLUGIN_ROOT="$KIT_DIR" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$HOOK" >/dev/null 2>&1 )
+    | CLAUDE_PLUGIN_ROOT="$KIT_DIR" DEVKIT_LOG_DIR="$LOGDIR" bash "$HOOK" >/dev/null 2>&1 )
 }
 
 build() { # $1 dir ; $2 profile ; $3 include-negctl (1/0)

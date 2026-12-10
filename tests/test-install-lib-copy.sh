@@ -43,7 +43,7 @@ if ! HOME="$HOME_SB" CLAUDE_DIR="$DEST" bash "$FAKE_KIT/install.sh" >"$INSTALL_L
   tail -n 20 "$INSTALL_LOG"
   fail=1
 fi
-LIB="$DEST/dwarves-kit/lib/mod"
+LIB="$DEST/devkit/lib/mod"
 
 chk "tracked lib files are copied" "$([ -f "$LIB/keep.sh" ] && [ -f "$LIB/sub/deep.sh" ] && [ -f "$LIB/bin/tool" ]; echo $?)"
 chk "a .venv is not copied" "$([ ! -e "$LIB/.venv" ]; echo $?)"

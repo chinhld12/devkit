@@ -45,7 +45,7 @@ What you now have:
 Run `/kit:start` at the top of every session. It reads the repo and names the next command. On a repo with no spec it says:
 
 ```
-[dwarves-kit] | next: no spec found; state the task (the kit routes it), or /kit:think then /kit:spec
+[devkit] | next: no spec found; state the task (the kit routes it), or /kit:think then /kit:spec
 ```
 
 ## 4. Make a tiny change
@@ -105,7 +105,7 @@ Detail for every step: [`guides/wrap.md`](guides/wrap.md).
 | A hook does not fire | Start a new Claude Code session; hooks load at session start |
 | `BLOCKED: ship-gate.` on push | Run the gate it names, or follow [`guides/gates-and-proof.md`](guides/gates-and-proof.md) |
 | `/kit:onboard` says the kit is not installed | Run the two `/plugin` commands in step 1, then onboard again |
-| Anything else | Turn on `DWARVES_KIT_DEBUG=1`, then read [`MANUAL.md`](MANUAL.md) "Troubleshooting and recovery" |
+| Anything else | Turn on `DEVKIT_DEBUG=1`, then read [`MANUAL.md`](MANUAL.md) "Troubleshooting and recovery" |
 
 ## Next
 

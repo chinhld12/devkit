@@ -202,7 +202,7 @@ EOF
 
 # ---- env: point the tool at these fixtures; isolate every OTHER source, per the HANDOFF
 #      cross-suite-pollution lesson (a real host source must never leak into this suite) -----
-export DWARVES_KIT_LOG_DIR="$FIX/nonexistent-kit-logs"
+export DEVKIT_LOG_DIR="$FIX/nonexistent-kit-logs"
 export STATS_GIT_REPO_DIR="$FIX/nonexistent-git-repo"
 export STATS_TIDE_DB="$FIX/nonexistent-tide.sqlite"
 export STATS_TGCLEANUP_DIR="$FIX/nonexistent-tg"

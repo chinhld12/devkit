@@ -39,7 +39,7 @@ entry_command() {
 
 # run_entry <command> : run it the way Claude Code does, from a repo subdirectory, rooted at the spaced kit.
 run_entry() {
-  ( cd "$TMP/repo" && env CLAUDE_PLUGIN_ROOT="$SPACED" DWARVES_KIT_LOG_DIR="$TMP/log" \
+  ( cd "$TMP/repo" && env CLAUDE_PLUGIN_ROOT="$SPACED" DEVKIT_LOG_DIR="$TMP/log" \
       /bin/sh -c "$1" < "$TMP/payload.json" >/dev/null 2>&1 )
   echo $?
 }

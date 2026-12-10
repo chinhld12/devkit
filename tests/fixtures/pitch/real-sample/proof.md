@@ -14,4 +14,4 @@ CI-portable stand-in for the live `kit-emit-sweep` rid -- see
 
 **Total: 19/19 PASS in `tests/test-command-emit-sweep.sh`, 0 FAIL.**
 
-PR: https://github.com/dwarvesf/dwarves-kit/pull/168
+PR: https://github.com/chinhld12/devkit/pull/168

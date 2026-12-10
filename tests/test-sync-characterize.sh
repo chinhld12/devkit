@@ -874,8 +874,8 @@ section_6() {
   printf 'kanban stub calls:\n'; sed 's/^/  /' "$w/kstub/calls.log"
   # the hermes link check: one profile linked, no skills installed, so it reads stale
   printf '{"links":[{"label":"chief","home":"%s/nohome","profile":"p","cluster":"alpha","skills_dir":"%s/noskills"}]}\n' "$w" "$w" > "$w/links.json"
-  s6_cmd "hermes check" DWARVES_HERMES_LINKS="$w/links.json" -- "$KIT/bin/board" hermes check
-  s6_cmd "hermes check with no links file" DWARVES_HERMES_LINKS="$w/none.json" -- "$KIT/bin/board" hermes check
+  s6_cmd "hermes check" DEVKIT_HERMES_LINKS="$w/links.json" -- "$KIT/bin/board" hermes check
+  s6_cmd "hermes check with no links file" DEVKIT_HERMES_LINKS="$w/none.json" -- "$KIT/bin/board" hermes check
   s6_cmd "hermes link help" -- "$KIT/bin/board" hermes link --help
   # status --with-mega over the mega fixture, gh stubbed through GH_BIN
   s6_mega_world

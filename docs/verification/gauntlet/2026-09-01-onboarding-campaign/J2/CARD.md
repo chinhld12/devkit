@@ -1,9 +1,9 @@
 # Seed card (persona A: kit user)
 
-**Card:** Adopt dwarves-kit into the fixture repo and ship one tiny-lane change
+**Card:** Adopt devkit into the fixture repo and ship one tiny-lane change
 through the kit's loop.
 
-**Context:** You are a developer who has never used dwarves-kit. A tarball of
+**Context:** You are a developer who has never used devkit. A tarball of
 the kit is at `/work/kit.tar.gz`. A small git repo (a Node CLI with one failing
 edge case in its README example) is at `/work/fixture-repo`. The kit's own docs
 are your only instructions; start from its README.

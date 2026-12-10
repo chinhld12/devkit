@@ -27,7 +27,7 @@ mg_build() {
   local name="$1" work="$TMPD/mg-work-$1"
   mkdir -p "$work"; git -C "$work" init -q; gitc "$work"
   # The real gate refuses the t@t fixture identity before it reaches the arm under test.
-  git -C "$work" config user.email dev@dwarves.foundation; git -C "$work" config user.name dev
+  git -C "$work" config user.email dev@example.com; git -C "$work" config user.name dev
   git -C "$work" symbolic-ref HEAD refs/heads/main
   printf 'base\n' > "$work/a.txt"
   git -C "$work" add -A; git -C "$work" commit -qm base
@@ -87,7 +87,7 @@ chk "merge_gate_missing: no pr merge call" "$([ "$(mg_merged)" -eq 1 ]; echo $?)
 echo "--- merge_stale_codex_pin: the REAL ship-gate blocks a merge of a head with a stale codex pin"
 mg_build g4
 WK="$TMPD/mg-wk-g4"; git clone -q "$TMPD/mg-bare-g4" "$WK"; gitc "$WK"
-git -C "$WK" config user.email dev@dwarves.foundation; git -C "$WK" config user.name dev
+git -C "$WK" config user.email dev@example.com; git -C "$WK" config user.name dev
 git -C "$WK" checkout -q feat/gate
 mkdir -p "$WK/lib/codex" "$WK/hooks"
 cp "$KIT_DIR/lib/codex/repin.sh" "$WK/lib/codex/repin.sh"
@@ -99,7 +99,7 @@ printf '# edited\n' >> "$WK/hooks/demo-hook.sh"
 git -C "$WK" add -A; git -C "$WK" commit -qm "fix: edit a pinned hook"
 git -C "$WK" push -q origin feat/gate
 git -C "$MG" fetch -q origin; MG_TIP="$(git -C "$MG" rev-parse origin/feat/gate)"
-out="$(mg_merge 84 DWARVES_KIT_LOG_DIR="$TMPD/g4-log")"; rc=$?
+out="$(mg_merge 84 DEVKIT_LOG_DIR="$TMPD/g4-log")"; rc=$?
 chk "merge_stale_codex_pin: exits 2" "$([ "$rc" -eq 2 ]; echo $?)"
 chk_has "merge_stale_codex_pin: says the gate blocked the merge" "$out" "MERGE REFUSED #84: ship-gate blocked the push"
 chk_has "merge_stale_codex_pin: the codex-pin arm is the reason" "$out" "stale pin: hooks/demo-hook.sh"
@@ -107,7 +107,7 @@ chk "merge_stale_codex_pin: no pr merge call" "$([ "$(mg_merged)" -eq 1 ]; echo 
 chk "merge_stale_codex_pin: the scratch worktree is gone" "$(mg_scratch_gone)"
 
 echo "--- merge_codex_pin_escape: the documented escape lets the same head merge"
-out="$(mg_merge 84 DWARVES_KIT_LOG_DIR="$TMPD/g4-log" DWARVES_KIT_SKIP_CODEX_PIN=1)"
+out="$(mg_merge 84 DEVKIT_LOG_DIR="$TMPD/g4-log" DEVKIT_SKIP_CODEX_PIN=1)"
 chk_no "merge_codex_pin_escape: the pin arm no longer blocks" "$out" "stale pin: hooks/demo-hook.sh"
 chk "merge_codex_pin_escape: the PR was merged" "$(mg_merged)"
 
@@ -117,7 +117,7 @@ echo "--- merge_adopted_no_local_branch: in an adopted repo the gate reads HEAD,
 mg_build_adopted() { # mg_build_adopted <name> [bad] -- adopted repo; with "bad" the PR head carries a fixture identity
   local name="$1" bad="${2:-}" work="$TMPD/mg-work-$1"
   mkdir -p "$work/docs/verification"; git -C "$work" init -q; gitc "$work"
-  git -C "$work" config user.email dev@dwarves.foundation; git -C "$work" config user.name dev
+  git -C "$work" config user.email dev@example.com; git -C "$work" config user.name dev
   git -C "$work" symbolic-ref HEAD refs/heads/main
   printf 'marker\n' > "$work/docs/verification/README.md"; printf 'base\n' > "$work/a.txt"
   # Fail-closed push parsing applies only where the default branch carries lane_gates = true.
@@ -140,7 +140,7 @@ mg_build_adopted() { # mg_build_adopted <name> [bad] -- adopted repo; with "bad"
 mg_build_adopted a1
 chk "merge_adopted_no_local_branch: the fixture has no local feat/gate" \
   "$(git -C "$MG" show-ref --verify -q refs/heads/feat/gate && echo 1 || echo 0)"
-out="$(mg_merge 86 DWARVES_KIT_LOG_DIR="$TMPD/a1-log")"
+out="$(mg_merge 86 DEVKIT_LOG_DIR="$TMPD/a1-log")"
 chk_no "merge_adopted_no_local_branch: not refused" "$out" "REFUSED"
 chk_no "merge_adopted_no_local_branch: not 'does not resolve to a commit'" "$out" "does not resolve to a commit"
 chk "merge_adopted_no_local_branch: the PR was merged" "$(mg_merged)"
@@ -150,7 +150,7 @@ mg_build_adopted a2 bad
 git -C "$MG" branch feat/gate "$MG_GOOD"
 chk "merge_adopted_stale_local_branch: the fixture local feat/gate is behind the PR head" \
   "$([ "$(git -C "$MG" rev-parse feat/gate)" != "$MG_TIP" ]; echo $?)"
-out="$(mg_merge 87 DWARVES_KIT_LOG_DIR="$TMPD/a2-log")"; rc=$?
+out="$(mg_merge 87 DEVKIT_LOG_DIR="$TMPD/a2-log")"; rc=$?
 chk "merge_adopted_stale_local_branch: exits 2" "$([ "$rc" -eq 2 ]; echo $?)"
 chk_has "merge_adopted_stale_local_branch: the gate blocked the merge" "$out" "MERGE REFUSED #87: ship-gate blocked the push"
 chk_has "merge_adopted_stale_local_branch: the bad head is the reason" "$out" "fixture git identity"

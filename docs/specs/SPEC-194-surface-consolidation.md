@@ -37,7 +37,7 @@ regroups what exists -- the ADR text wins over any conflicting phrasing here):
    Module CLIs keep module names: `prose-rag`, `worktree-provision` untouched.
 3. **Stats skill relocates (decision 8).** `lib/stats/skill/SKILL.md` ->
    `skills/stats/SKILL.md`, where the install glob picks it up on both install paths.
-4. **Every call-site repoints, three repos.** dwarves-kit (tests, install.sh CLI-shim
+4. **Every call-site repoints, three repos.** devkit (tests, install.sh CLI-shim
    list, docs, the session-intel-weekly launcher, stats operator-guidance strings);
    dotfiles (weekend-debt-paydown, learning-router, cc-observe skills -- companion PR);
    ops-toolkit (verify-only: `_meta/board`/`board-all` already point at `bin/board`;
@@ -74,7 +74,7 @@ leaving them directs an operator at a dead command (recorded in the impl-notes).
 | AC5 | three-repo grep-audit: ZERO stale references to the retired surfaces (`lib/queue/weekend-batch.sh`, top-level `bin/session-*`, standalone `add-backlog` invocations) on live surfaces |
 | AC6 | NCs: every retired path exits non-zero / is provably absent when invoked, captured |
 | AC7 | stats skill installs: `skills/stats/SKILL.md` exists and the install glob picks it up |
-| AC8 | full suite green in dwarves-kit; dotfiles repo checks green |
+| AC8 | full suite green in devkit; dotfiles repo checks green |
 
 ## Verification
 

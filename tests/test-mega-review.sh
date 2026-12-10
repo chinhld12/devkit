@@ -2,7 +2,7 @@
 # test-mega-review.sh -- `mega review --html <slug>` (SPEC-197, harness-loop sub-goal 07).
 #
 # Pins the composer's load-bearing properties over a fixture mega + a fixture ledger corpus
-# (DWARVES_KIT_LOG_DIR sandboxed; no real network, GH_BIN stubbed like tests/test-mega.sh):
+# (DEVKIT_LOG_DIR sandboxed; no real network, GH_BIN stubbed like tests/test-mega.sh):
 #   1. HONEST-EMPTY NC: a mega whose sub-goals carry NO ledger rows renders a page that SAYS SO
 #      (a banner) and fabricates ZERO gate-table rows, never a crash.
 #   2. A populated sub-goal renders its real GATE rows + summed TOKENS.
@@ -54,9 +54,9 @@ esac
 GHSTUB
 chmod +x "$STUBGH"
 
-# ---- sandboxed ledger root (never touches the real ~/.local/state/dwarves-kit corpus) ----------
-export DWARVES_KIT_LOG_DIR="$TMP/kitlogs"
-mkdir -p "$DWARVES_KIT_LOG_DIR/runs"
+# ---- sandboxed ledger root (never touches the real ~/.local/state/devkit corpus) ----------
+export DEVKIT_LOG_DIR="$TMP/kitlogs"
+mkdir -p "$DEVKIT_LOG_DIR/runs"
 
 CODEROOT="$TMP/coderoot"
 mkdir -p "$CODEROOT/docs/verification"
@@ -80,7 +80,7 @@ printf '# 02-noledger\n**Branch:** feat/reviewmega-02-noledger\n' > "$MEGADIR/go
 # 01-populated's ledger: two builds (TOKENS must SUM, not last-wins) + a claim-unverified-shaped
 # reason string with pipe-adjacent characters (escaping sanity, not a security assertion here --
 # render.py's own html.escape is exercised implicitly by every render call in this suite).
-cat > "$DWARVES_KIT_LOG_DIR/runs/reviewmega-01-populated.log" <<'EOF'
+cat > "$DEVKIT_LOG_DIR/runs/reviewmega-01-populated.log" <<'EOF'
 2026-07-01T00:00:00Z | GATE | build | ran | first attempt
 2026-07-01T00:00:00Z | TOKENS | in=100 out=50 cache_read=10 cache_create=5
 2026-07-01T00:05:00Z | GATE | build | ran | retry after a flaky test
@@ -254,7 +254,7 @@ cat > "$MEGADIR4/ROADMAP.md" <<'EOF'
 - [x] 01-outcomeonly OUTCOME markers with no GATE row, auto, PR #__
 EOF
 printf '# 01-outcomeonly\n**Branch:** feat/outcomeonlymega-01-outcomeonly\n' > "$MEGADIR4/goals/01-outcomeonly.md"
-cat > "$DWARVES_KIT_LOG_DIR/runs/outcomeonlymega-01-outcomeonly.log" <<'EOF'
+cat > "$DEVKIT_LOG_DIR/runs/outcomeonlymega-01-outcomeonly.log" <<'EOF'
 2026-07-05T12:06:42Z | OUTCOME | build | start | at=1783253202
 2026-07-05T12:06:42Z | OUTCOME | build | end | at=1783253202 caught=false dur_s=0
 EOF

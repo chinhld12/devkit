@@ -27,17 +27,17 @@ learning engine in the kit" is rejected; SG-05 REUSES `learning-day-process` / `
 `deep-understand` / `til`, it does not fork a second batching or dedup engine).
 
 **Cross-repo shape (load-bearing constraint):** the collection mechanics (read the ledger, resolve
-impl-notes/explainers, close the loop) are kit-generic and belong in `dwarves-kit` (this repo,
+impl-notes/explainers, close the loop) are kit-generic and belong in `devkit` (this repo,
 `lib/`). The ORCHESTRATION into the operator's personal learning tracks (`learning-day-process`,
 `learning-ledger`, `deep-understand`, `til`) is operator-specific tooling that lives in
 `~/workspace/<owner>/dotfiles` as a Claude Code skill, per the same split SG-01 used for its
 `plan-for-mega-goal` subgoal-template half (SPEC-107's precedent: `tests/test-meta.sh` proves the
-dwarves-kit-local surfaces; the dotfiles-side surface is proven by a captured local run because its
+devkit-local surfaces; the dotfiles-side surface is proven by a captured local run because its
 path is absent in CI).
 
 ## Solution
 
-### 1. `lib/queue/weekend-batch.sh` (dwarves-kit, new)
+### 1. `lib/queue/weekend-batch.sh` (devkit, new)
 
 A pure-bash reader/closer over the debt ledger (`$LOG_DIR/runs/*.log`, the same corpus SPEC-123's
 `gate-ledger.sh debt` writes to). No new ledger, no new dedup engine, no new storage: it reads the
@@ -88,7 +88,7 @@ has chosen engage/defer/wave would race Flow A and could silently convert "I hav
 "deferred". The batch only ever picks up what the human (or SG-02's own silent-wave path) already
 disposed of.
 
-### 2. `gate-ledger.sh debt`: additive `response=` field (dwarves-kit, small extension)
+### 2. `gate-ledger.sh debt`: additive `response=` field (devkit, small extension)
 
 `debt()`'s existing signature (`significance=<low|high> worthiness=<low|high>
 verdict=<tap|wave|not-significant> [reason=...]`) gains one more OPTIONAL key,
@@ -164,7 +164,7 @@ flowchart TD
   ledger["debt ledger\n(SPEC-123's `| DEBT |` markers,\nSPEC-097 durable RUNS_DIR)"] --> collect["lib/queue/weekend-batch.sh collect\n(disposition filter: waved/deferred only,\nnot-significant + paid + pending excluded)"]
   notes["docs/implementation-notes/<slug>.md\n(the spec-\\>reality delta)"] --> collect
   explainers["docs/verification/explain-command/\n<rid>-explainer.md (SG-03)"] --> collect
-  collect --> digest["weekly digest\n(dwarves-kit lib output)"]
+  collect --> digest["weekly digest\n(devkit lib output)"]
   digest --> skill["weekend-debt-paydown skill\n(dotfiles, Han-invoked)"]
   skill --> ldp["learning-day-process\n(batch into learning/<topic>/ track)"]
   skill --> ledgerskill["learning-ledger\n(multi-store dedup + routing)"]
@@ -191,7 +191,7 @@ flowchart TD
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 bash tests/test-weekend-batch.sh   # AC1 collect, AC2 routing-dispatch (grep, best-effort cross-repo),
                                     # AC3 both negative controls, AC4 skill-reuse grep (best-effort cross-repo)
 bash tests/test-meta.sh            # stays green; no new command/frontmatter surfaces added
@@ -229,7 +229,7 @@ controls + the coverage-delta row.
 
 ## Scope edges
 
-**In:** the dwarves-kit collection step (`lib/queue/weekend-batch.sh`, reading SG-02's `| DEBT |`
+**In:** the devkit collection step (`lib/queue/weekend-batch.sh`, reading SG-02's `| DEBT |`
 markers + SG-03's explainer artifacts + impl-notes), the additive `gate-ledger.sh debt` `response=`
 field, the dotfiles `weekend-debt-paydown` skill (orchestration only), tests.
 **Out:** the inline ★-tap nudge itself (SG-04, Flow A -- this sub-goal only reads what SG-04 will

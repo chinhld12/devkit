@@ -9,7 +9,7 @@ Board: ID-054
 ## Problem
 
 install.sh symlinked hooks (per-file), lib (whole dir), and the contract files into
-`~/.claude/dwarves-kit/`, so the LIVE enforcement code followed the clone's checked-out
+`~/.claude/devkit/`, so the LIVE enforcement code followed the clone's checked-out
 branch. Observed 2026-06-08: a fixed safety-gate silently regressed to the old build when
 the checkout switched branches mid-session; observed again 2026-06-10 when SPEC-064's
 own ship ran the OLD ship-gate. An install that mutates when a developer switches

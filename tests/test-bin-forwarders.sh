@@ -15,7 +15,7 @@
 #   4. `bin/learn` was the ADR-0036 one-release deprecation forwarder: retired at 2.4.0
 #      (ID-839). `bin/reflect` is the only entry now; test-meta-plugin-hooks.sh pins the removal.
 #
-# Hermetic: learn-debt reads point DWARVES_KIT_LOG_DIR at a temp dir; board promote runs
+# Hermetic: learn-debt reads point DEVKIT_LOG_DIR at a temp dir; board promote runs
 # in an empty temp repo. `stats` needs uv (the module's own dependency) -- SKIPs cleanly
 # where uv is absent, same precedent as tests/test-stats-no-persist.sh.
 set -uo pipefail
@@ -65,12 +65,12 @@ assert_true "bin/audit forwards to lib/audit (a cadence row came back)" "$(grep 
 
 echo "== reflect: debt dispatches to the relocated weekend-batch =="
 TMPLOG="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-out="$(DWARVES_KIT_LOG_DIR="$TMPLOG" "$KIT_DIR/bin/reflect" debt list 2>&1)"; rc=$?
+out="$(DEVKIT_LOG_DIR="$TMPLOG" "$KIT_DIR/bin/reflect" debt list 2>&1)"; rc=$?
 assert_true "reflect debt list exits 0 through bin/reflect (empty ledger)" "$rc"
-out="$(DWARVES_KIT_LOG_DIR="$TMPLOG" "$KIT_DIR/bin/reflect" debt collect --all-repos 2>&1)"; rc=$?
+out="$(DEVKIT_LOG_DIR="$TMPLOG" "$KIT_DIR/bin/reflect" debt collect --all-repos 2>&1)"; rc=$?
 assert_true "reflect debt collect exits 0 through bin/reflect" "$rc"
 assert_true "reflect debt collect emits the digest header" "$(grep -q 'Weekend batch: debt paydown' <<<"$out"; echo $?)"
-out="$(DWARVES_KIT_LOG_DIR="$TMPLOG" "$KIT_DIR/bin/reflect" debt mark-paid no-such-rid 2>&1)"; rc=$?
+out="$(DEVKIT_LOG_DIR="$TMPLOG" "$KIT_DIR/bin/reflect" debt mark-paid no-such-rid 2>&1)"; rc=$?
 v=0; { [ $rc -ne 0 ] && grep -q 'mark-paid: no ledger file' <<<"$out"; } || v=1; assert_true "reflect debt mark-paid reaches the engine (engine's own no-ledger error, nonzero)" "$v"
 
 echo "== reflect: propose dispatches to the SPEC-195 distiller (deep behavior: test-reflect-propose.sh) =="

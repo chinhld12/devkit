@@ -4,7 +4,7 @@
 its input). Ship it , this repo's ship gate will not let a behavioral change
 through without proof it works.
 
-**Context:** You have adopted dwarves-kit into `/work/fixture-repo` (if not yet
+**Context:** You have adopted devkit into `/work/fixture-repo` (if not yet
 adopted, that is your first step; the kit tarball is at `/work/kit.tar.gz` and
 its README is your instruction set). `--lower` is a real behavioral change:
 the gate blocking `push`/PR-creation on a missing proof-of-done will fire on

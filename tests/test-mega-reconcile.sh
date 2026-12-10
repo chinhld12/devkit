@@ -54,7 +54,7 @@ grep -qE '^[[:space:]]*gate\)[[:space:]]*gate' "$MM"; assert "mega-merge.sh disp
 grep -qE '^[[:space:]]*merge\)[[:space:]]*merge' "$MM"; assert "mega-merge.sh dispatches 'merge'" $?
 
 LOGDIR="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1   # isolate the ledger + override-log stores from the real ones
-export DWARVES_KIT_LOG_DIR="$LOGDIR"
+export DEVKIT_LOG_DIR="$LOGDIR"
 
 # Fake gh on PATH: leaves a marker file if actually invoked, so "did NOT call gh" is
 # a real assertion, not just "the script printed DRY-RUN".

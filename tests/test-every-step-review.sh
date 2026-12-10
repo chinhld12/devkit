@@ -33,7 +33,7 @@ assert "AC1: full lane's required set includes spec+review+ship (no review phase
 # --- AC2 [NEGATIVE CONTROL]: ship-gate (gate-ledger check) BLOCKS a missing required review ---
 # Real exercise of the enforcement path in an isolated ledger dir.
 TMPLOG="$(mktemp -d "${TMPDIR:-/tmp}/every-step.XXXXXX")" || exit 1
-export DWARVES_KIT_LOG_DIR="$TMPLOG"
+export DEVKIT_LOG_DIR="$TMPLOG"
 RID="everystep-negctl"
 # record ALL required full gates EXCEPT 'review'
 for g in $REQ; do
@@ -52,7 +52,7 @@ if bash "$GL" check full "$RID" >/dev/null 2>&1; then
 else
   assert "AC2: check PASSES once every required phase-review is recorded" 1
 fi
-unset DWARVES_KIT_LOG_DIR
+unset DEVKIT_LOG_DIR
 rm -rf "$TMPLOG" 2>/dev/null || true
 
 # --- AC3: enforcement at ship, NOT a mid-flight hard block ---

@@ -36,7 +36,7 @@ git clone https://github.com/chinhld12/devkit.git
 cd devkit && bash install.sh
 ```
 
-`install.sh` installs into the canonical `~/.claude/devkit` root (creating an automatic backward-compatible `~/.claude/dwarves-kit` symlink for existing installs) and reads operator config from `~/.config/devkit/` (falling back to `~/.config/dwarves-kit/`). It also links the portable `kit-*` skill adapters into `~/.agents/skills/` for Antigravity, Codex, and Devin.
+`install.sh` installs into the canonical `~/.claude/devkit` root and reads operator config from `~/.config/devkit/`. It also links the portable `kit-*` skill adapters into `~/.agents/skills/` for Antigravity, Codex, and Devin.
 
 Open your repo and run `/kit:onboard` (or `kit-onboard` on non-Claude runtimes). It adopts the repo and picks modules, and it previews every write; a decline changes nothing.
 Then run `/kit:start` at the top of each session. It reads where the repo stands and names the next command.

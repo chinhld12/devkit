@@ -4,7 +4,7 @@ Generated: 2026-08-27
 Status: Draft
 Lane: normal (`lane-classify.sh classify` said `normal`)
 Relates-to: dfoundation `docs/agent-teamwork-guide.md` §4 (the card-ready template, doc half
-shipped 2026-08-11), dfoundation backlog row DF-151, dwarves-kit ID-392 (the review-economics
+shipped 2026-08-11), dfoundation backlog row DF-151, devkit ID-392 (the review-economics
 metric this template is meant to raise)
 
 The card-ready template (agent-teamwork-guide.md §4) says a card is board-ready only when it

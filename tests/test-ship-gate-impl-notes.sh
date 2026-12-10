@@ -31,12 +31,12 @@ notes() { # $1=repo $2=file-basename $3=content -> commit it
 gates() { # $1=slug $2=lane [$3=phase to leave out]
   while read -r g; do
     [ "$g" = "${3:-}" ] && continue
-    DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" record "$1" "$g" ran "test" >/dev/null 2>&1
-  done < <(DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" required "$2")
+    DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" record "$1" "$g" ran "test" >/dev/null 2>&1
+  done < <(DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" required "$2")
 }
 gate() { # $1=cwd $2=command $3=stderr-capture -> echoes exit code
   ( cd "$1" && printf '{"tool_input":{"command":"%s"}}' "$2" \
-      | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$3"; echo $? )
+      | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$3"; echo $? )
 }
 case_push() { # $1=label $2=repo $3=expected-rc $4=grep-pattern-or-empty [$5=cwd] [$6=cmd]
   local e rc; e="$(mktemp "${TMPDIR:-/tmp}/kit.XXXXXX")" || return 1
@@ -105,7 +105,7 @@ case_push "11 SPEC-NNN-<slug>.md notes pass" "$R" 0 ''
 
 # 12 no notes, logged override -> pass
 R="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; mkrepo "$R" n12 full; gates n12 full
-DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" override n12 impl-notes "test: notes waived" >/dev/null 2>&1
+DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" override n12 impl-notes "test: notes waived" >/dev/null 2>&1
 case_push "12 impl-notes override clears the gap" "$R" 0 ''
 
 # 13 no proof marker -> advisory only
@@ -133,7 +133,7 @@ case_push "15 large notes file passes (no SIGPIPE false MISSING-NOTES)" "$R" 0 '
 
 # 16 a large ledger whose impl-notes override is the first line -> the override is seen
 R="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; mkrepo "$R" n16 full
-DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" override n16 impl-notes "test: notes waived" >/dev/null 2>&1
+DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" override n16 impl-notes "test: notes waived" >/dev/null 2>&1
 gates n16 full
 LEDGER16="$LOGDIR/runs/n16.log"
 bigfill "$LEDGER16" '2026-09-24T00:00:00Z | ACTION | filler line that pads the ledger well past the pipe buffer size so cat is still writing'

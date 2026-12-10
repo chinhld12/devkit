@@ -33,15 +33,15 @@
 # lib/mega/box.tsv (read through lib/mega/box.sh). `SG-NN` is what `/kit:mega` scaffolds today
 # (commands/mega.md), `NN-slug` is the older form every archived roadmap still carries.
 #   - [x] SG-NN Collapse the module , auto , PR #190 merged cb64f15
-#   - [x] 01-module-collapse (dwarves-kit), <prose>, PR #190 merged cb64f15 (<prose>)
-#   - [ ] 04-install-wire (dwarves-kit), <prose>, PR #
-#   - [~] 09-rehomed (dwarves-kit), rehomed into <other mega> (informational, never flagged)
+#   - [x] 01-module-collapse (devkit), <prose>, PR #190 merged cb64f15 (<prose>)
+#   - [ ] 04-install-wire (devkit), <prose>, PR #
+#   - [~] 09-rehomed (devkit), rehomed into <other mega> (informational, never flagged)
 # done = checked, open = unchecked, parked (`[~]`, alias `[-]`) = rehomed/superseded (informational
 # only, per DECISIONS.md's own outcome notes -- these are never drift-flagged even when git truth
 # disagrees, because the roadmap is explicitly saying "this box means something else now").
 #
 # Git truth per sub-goal (gathered against --code-root, the repo the sub-goal's OWN branches/
-# PRs live in -- for kit-modularity that is dwarves-kit, a DIFFERENT repo from --megagoals-root,
+# PRs live in -- for kit-modularity that is devkit, a DIFFERENT repo from --megagoals-root,
 # which is wherever the mega's ROADMAP.md lives, e.g. ops-toolkit):
 #   - PR state: `${GH_BIN:-gh} pr view <N> --json state -q .state` (MERGED/OPEN/CLOSED/missing).
 #   - Branch: read the sub-goal's own goal file (`<megagoals-root>/<slug>/goals/<sub>.md`)'s

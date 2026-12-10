@@ -8,7 +8,7 @@ Backfill item 6/6 of the ID-452 campaign, closing it. Unlike items 1-5 the targe
 - [ ] AC-1: deny: a policy rule whose `match` substring occurs in `tool_name` with `action: deny` exits 2, stderr naming the tool, `DENIED by policy (<domain>)`, `Preferred: <prefer>`, and the rule's note.
 - [ ] AC-2: ask: `action: ask` exits 0 with a stderr warning naming the domain, `Preferred rung: <prefer>`, and `Proceed only if the lighter rung is genuinely exhausted.`
 - [ ] AC-3: fail-open silence: explicit `allow`, no matching rule, missing policy file, malformed policy (syntactically invalid OR valid-but-non-dict JSON), malformed/empty/non-dict stdin payload, and missing `tool_name` all exit 0 with EMPTY stderr (a broken policy must never brick a tool call).
-- [ ] AC-4: `KIT_TOOL_POLICY` overrides the default `~/.claude/dwarves-kit/tool-policy.json` path; the outcome tracks the named fixture.
+- [ ] AC-4: `KIT_TOOL_POLICY` overrides the default `~/.claude/devkit/tool-policy.json` path; the outcome tracks the named fixture.
 - [ ] AC-5: schema normalization: v1 (domains at top level, `rules`) and v2 (domains under `capabilities`, `providers` with per-provider `action`) both enforce; `_`-prefixed and non-dict domain values are skipped.
 - [ ] AC-6: first matching rule wins: an `ask` OR an `allow` listed before a `deny` with the identical match warns/passes, never blocks.
 - [ ] AC-7 (NEW, the wiring): registered as PreToolUse matcher `*` in BOTH `hooks/hooks.json` (plugin path) and `settings.json` (bash path), exactly once each, and mapped into the `advisor` module in `install.sh` so the layered bash install can wire it and an additive re-install never drops it.

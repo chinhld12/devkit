@@ -28,7 +28,7 @@ FIXTURE_ROOT="$ROOT/tests/fixtures/review-yield"
 # ---- env: rejected_findings sources point at the COMMITTED fixture repos; kit source points
 # at the COMMITTED review-gate fixture ledger; everything else is empty/absent -------------
 export STATS_REPOS="$FIXTURE_ROOT/repo-a,$FIXTURE_ROOT/repo-b,$FIXTURE_ROOT/repo-empty,$FIXTURE_ROOT/repo-missing-entirely"
-export DWARVES_KIT_LOG_DIR="$FIXTURE_ROOT"
+export DEVKIT_LOG_DIR="$FIXTURE_ROOT"
 export STATS_TIDE_DB="$FIX/state.sqlite"
 export STATS_TGCLEANUP_DIR="$FIX/tg"
 export STATS_LEARNED_MD="$FIX/learned.md"
@@ -152,7 +152,7 @@ ZFIX="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 mkdir -p "$ZFIX/tg"
 ZERO_YIELD="$(env \
   STATS_REPOS="$STATS_REPOS" \
-  DWARVES_KIT_LOG_DIR="$ZFIX/nonexistent-kit-log-dir" \
+  DEVKIT_LOG_DIR="$ZFIX/nonexistent-kit-log-dir" \
   STATS_TIDE_DB="$ZFIX/state.sqlite" \
   STATS_TGCLEANUP_DIR="$ZFIX/tg" \
   STATS_LEARNED_MD="$ZFIX/learned.md" \
@@ -174,7 +174,7 @@ echo "== H-nc: HONEST-ZERO negative control (load-bearing) =="
 HFIX="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 HZERO="$(env \
   STATS_REPOS="$HFIX/repo-none-at-all" \
-  DWARVES_KIT_LOG_DIR="$HFIX/nonexistent-kit-log-dir" \
+  DEVKIT_LOG_DIR="$HFIX/nonexistent-kit-log-dir" \
   STATS_TIDE_DB="$HFIX/state.sqlite" \
   STATS_TGCLEANUP_DIR="$HFIX/tg" \
   STATS_LEARNED_MD="$HFIX/learned.md" \
@@ -239,7 +239,7 @@ PY
 
 BROKEN_OUT="$(env \
   STATS_REPOS="$HFIX/repo-none-at-all" \
-  DWARVES_KIT_LOG_DIR="$HFIX/nonexistent-kit-log-dir" \
+  DEVKIT_LOG_DIR="$HFIX/nonexistent-kit-log-dir" \
   STATS_TIDE_DB="$HFIX/state.sqlite" \
   STATS_TGCLEANUP_DIR="$HFIX/tg" \
   STATS_LEARNED_MD="$HFIX/learned.md" \
@@ -260,7 +260,7 @@ fi
 cp "$CLI_BACKUP" "$CLI_FILE"
 RESTORED_OUT="$(env \
   STATS_REPOS="$HFIX/repo-none-at-all" \
-  DWARVES_KIT_LOG_DIR="$HFIX/nonexistent-kit-log-dir" \
+  DEVKIT_LOG_DIR="$HFIX/nonexistent-kit-log-dir" \
   STATS_TIDE_DB="$HFIX/state.sqlite" \
   STATS_TGCLEANUP_DIR="$HFIX/tg" \
   STATS_LEARNED_MD="$HFIX/learned.md" \

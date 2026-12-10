@@ -163,7 +163,7 @@ check_claude_single_source() {
   if grep -Eq '^(###[[:space:]]+`?/kit:|\|[[:space:]]*`?/kit:)' "$claude_file"; then
     printf 'CLAUDE.md duplicates command inventory (canonical: docs/MANUAL.md)\n'
   fi
-  if grep -Eq '^[[:space:]]*(dwarves-kit/|├──|└──)' "$claude_file"; then
+  if grep -Eq '^[[:space:]]*(devkit/|├──|└──)' "$claude_file"; then
     printf 'CLAUDE.md duplicates repo file tree (canonical: docs/reference/project-structure.md)\n'
   fi
 }
@@ -288,7 +288,7 @@ nc3b="$(check_hook_manifest_shell_only "$TMP/nc3b")"
 if [ "$(printf '%s\n' "$nc3b" | grep -c .)" -eq 2 ]; then ok "NC3b: planted python3 command and wrapped .py target both caught"; else bad "NC3b: missed non-shell hook entry" "$nc3b"; fi
 
 # NC4: CLAUDE.md duplicating command inventory and file tree
-printf '# CLAUDE.md\n\n### `/kit:fake`\n\ndwarves-kit/\n  hooks/\n' > "$TMP/nc4.md"
+printf '# CLAUDE.md\n\n### `/kit:fake`\n\ndevkit/\n  hooks/\n' > "$TMP/nc4.md"
 nc4="$(check_claude_single_source "$TMP/nc4.md")"
 if [ "$(printf '%s\n' "$nc4" | grep -c .)" -eq 2 ]; then ok "NC4: duplicated command roster and file tree both caught"; else bad "NC4: missed CLAUDE.md duplication" "$nc4"; fi
 

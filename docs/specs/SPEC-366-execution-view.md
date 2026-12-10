@@ -234,7 +234,7 @@ Live smoke, read-only: `bash bin/board work --idle-min 20` from a repo with a ba
 
 ## Test plan
 
-Coverage matrix (every case hermetic: temp git repo, temp `DWARVES_KIT_LOG_DIR`, stub `orca` from `tests/fixtures/board-work/`, `--now` fixed; the live `orca` is never called by the suite).
+Coverage matrix (every case hermetic: temp git repo, temp `DEVKIT_LOG_DIR`, stub `orca` from `tests/fixtures/board-work/`, `--now` fixed; the live `orca` is never called by the suite).
 
 | Case | Category | Setup | Expect |
 |---|---|---|---|
@@ -319,7 +319,7 @@ observed status values: inactive, working
 ```
 Orca help: `orca worktree ps [--limit <n>] [--json]`; `orca agent-context --json` reports 236 commands, schema v1. Only `worktree ps` is called. `lastOutputAt` is the terminal's last-activity field; null means no output recorded, which maps to `unknown`, never `idle`.
 
-Run ledger line shape (`~/.local/state/dwarves-kit/logs/runs/land-regate-after-wait.log`):
+Run ledger line shape (`~/.local/state/devkit/logs/runs/land-regate-after-wait.log`):
 ```
 2026-09-29T13:35:20Z | GATE | spec | ran | SPEC-365-land-regate-after-wait drafted, tasks=4
 2026-09-29T14:00:30Z | GATE | validate | skipped | NEEDS REVISION round 1 (7/7 parallel): ...

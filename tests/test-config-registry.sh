@@ -40,7 +40,7 @@ assert() { TOTAL=$((TOTAL+1)); if [ "$2" -eq 0 ]; then echo -e "  ${GREEN}PASS${
 assert_eq() { TOTAL=$((TOTAL+1)); if [ "$2" = "$3" ]; then echo -e "  ${GREEN}PASS${NC} $1"; PASS=$((PASS+1)); else echo -e "  ${RED}FAIL${NC} $1 (expected '$3', got '$2')"; FAIL=$((FAIL+1)); fi; }
 
 # The exact seed regex named in _meta/megagoals/harness-loop/goals/08-config-surface.md step 2.
-SEED_RE='\$\{?(KIT|WAVE|QUEUE|MEGA|CC_SI|SKILL_CURATOR|PROSE_RAG|MONEY_GATE|TIER4|MUX|TMUX|PANE|TERMINAL|STATS|CC_BACKLOG|HARVEST|BACKLOG|DWARVES)[A-Z_]*'
+SEED_RE='\$\{?(KIT|WAVE|QUEUE|MEGA|CC_SI|SKILL_CURATOR|PROSE_RAG|MONEY_GATE|TIER4|MUX|TMUX|PANE|TERMINAL|STATS|CC_BACKLOG|HARVEST|BACKLOG|DEVKIT)[A-Z_]*'
 
 # Allowlist regex: dynamically derived from the registry's own "## Allowlist" table (single-
 # sourced -- this test file does not hand-maintain a second copy of the token list). The
@@ -193,7 +193,7 @@ if { trap '' PIPE; printf '%s\n' "$OP_MISS_EXPLAIN" 2>/dev/null || :; } | grep -
 assert "explain mega.tier4_close: operator file present without the key still yields kit-root as source" $RC
 
 # Multi-env-var tie-break: ledger.location is shared by two env rows (KIT_LEDGER_DIR listed
-# before DWARVES_KIT_LOG_DIR); a bare-key lookup must resolve to the FIRST (canonical) row,
+# before DEVKIT_LOG_DIR); a bare-key lookup must resolve to the FIRST (canonical) row,
 # so setting KIT_LEDGER_DIR wins a `get ledger.location` (registry-order tie-break).
 assert_eq "get ledger.location resolves via the first (canonical KIT_LEDGER_DIR) row" \
   "$(KIT_CONFIG_ROOT="$FIXDIR/root" KIT_PROJECT_ROOT="$FIXDIR/proj" KIT_LEDGER_DIR=/tie-break-proof bash "$CONFIG_BIN" get ledger.location)" \

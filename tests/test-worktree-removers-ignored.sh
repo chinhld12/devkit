@@ -35,7 +35,7 @@ export GIT_TEMPLATE_DIR="$SANDBOX/git-template"
 export CHROME=/nonexistent
 export KIT_CONFIG_OPERATOR="$SANDBOX/no-operator-config"
 export KIT_LEDGER_DIR="$SANDBOX/ledger"
-export DWARVES_KIT_LOG_DIR="$SANDBOX/ledger"
+export DEVKIT_LOG_DIR="$SANDBOX/ledger"
 export GOAL_REGISTRY_DIR="$SANDBOX/goal-reg"
 mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" "$GIT_TEMPLATE_DIR" "$SANDBOX/stub" "$GOAL_REGISTRY_DIR"
 

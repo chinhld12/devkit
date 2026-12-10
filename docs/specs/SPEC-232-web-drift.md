@@ -2,7 +2,7 @@
 
 **Status:** BUILT (the code and wiring land in this PR; this spec records the contract they implement)
 Lane: full
-**Foundation:** `docs/patterns/audit-loop.md` (four slots, verdict grammar). **Mirrors:** `skills/doc-drift/SKILL.md` (general-purpose, always-PR apply). **Precedent:** `lib/bench/` (vendored stdlib-Python module), `hooks/money-gate.py` (`MONEY_GATE_REPOS`, the env-only no-default consumer knob). **Source:** `ops-toolkit/tools/seo-geo-check` (read-only origin), `ops-toolkit/research/2026-08-23-is-agentic-rubric-and-dwarves-baseline.md` (the fix recipes).
+**Foundation:** `docs/patterns/audit-loop.md` (four slots, verdict grammar). **Mirrors:** `skills/doc-drift/SKILL.md` (general-purpose, always-PR apply). **Precedent:** `lib/bench/` (vendored stdlib-Python module), `hooks/money-gate.py` (`MONEY_GATE_REPOS`, the env-only no-default consumer knob). **Source:** `ops-toolkit/tools/seo-geo-check` (read-only origin), `ops-toolkit/research/2026-08-23-is-agentic-rubric-and-devkit-baseline.md` (the fix recipes).
 
 ## Problem
 
@@ -33,7 +33,7 @@ no default. The geo-probe half stays in ops-toolkit.
 | `seo_geo_check/core.py` | graduates as `lib/webcheck/core.py`, unchanged logic | the whole audit half: page, groundwork, and API tiers plus the SSRF guards |
 | `seo_geo_check/cli.py` | graduates as `lib/webcheck/webcheck.py`, geo subcommand dropped, `sites` verb added | the audit CLI path |
 | `seo_geo_check/geo.py` | stays | shells out to the `claude` CLI, reads a tenant question bank, appends to a path inside a sibling ops-toolkit tool |
-| `questions.toml` | stays | Dwarves pillars and tracked domains, tenant data |
+| `questions.toml` | stays | Tenant pillars and tracked domains, tenant data |
 | `pyproject.toml`, `uv.lock`, `.venv` | dropped | kit style is bare stdlib modules; no packaging ceremony |
 | 61 of 71 tests | graduate as `lib/webcheck/tests/test_webcheck.py` | every test that does not import `geo`; 5 resolver tests and 15 hardening regressions join them, for 81 |
 | 10 geo tests | stay | they test `geo.py` |
@@ -134,14 +134,14 @@ subagent would cost more than the table lookup it performs.
 | Consumer knob | a colon inside a URL never splits | new |
 | Negative control | break the same-host redirect guard, the SSRF tests go red, restore | recorded in proof-of-done |
 | Live | `audit https://memo.d.foundation` | recorded in proof-of-done |
-| Live | `audit https://dwarves.foundation` | recorded in proof-of-done |
+| Live | `audit https://github.com/chinhld12` | recorded in proof-of-done |
 
 ## Verification
 
 - `bash tests/test-webcheck.sh` exits 0, and `python3 lib/webcheck/tests/test_webcheck.py` exits 0 with the same count.
 - `WEB_DRIFT_SITES` unset, `python3 lib/webcheck/webcheck.py sites` prints the documented inert line and exits 0.
 - `python3 lib/webcheck/webcheck.py audit https://memo.d.foundation --limit 1` prints a groundwork block, an api-tier block, and a page block, with a SUMMARY line.
-- `python3 lib/webcheck/webcheck.py audit https://dwarves.foundation --limit 1` prints the same three blocks.
+- `python3 lib/webcheck/webcheck.py audit https://github.com/chinhld12 --limit 1` prints the same three blocks.
 - `bash tests/test-kit-contract.sh` C3 and C4 offender lists are unchanged from the pre-branch baseline (both already red on master for `lib/bench`).
 - `bash tests/test-meta.sh` fails the same seven assertions as the pre-branch baseline, no more.
 - `bash tests/test-no-personal-paths.sh` exits 0. Note that this test greps for the operator's home paths only, so it is NOT the guard for a tenant hostname; the guard for that is the grep below.

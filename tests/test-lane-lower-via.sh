@@ -21,10 +21,10 @@ export XDG_CACHE_HOME="$TMP_ROOT/xdg-cache"
 export XDG_DATA_HOME="$TMP_ROOT/xdg-data"
 export GIT_CONFIG_GLOBAL="$TMP_ROOT/gitconfig"
 export GIT_CONFIG_NOSYSTEM=1
-export DWARVES_KIT_LOG_DIR="$TMP_ROOT/logs"
-mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" "$DWARVES_KIT_LOG_DIR/runs"
+export DEVKIT_LOG_DIR="$TMP_ROOT/logs"
+mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_STATE_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" "$DEVKIT_LOG_DIR/runs"
 
-RUNS="$DWARVES_KIT_LOG_DIR/runs"
+RUNS="$DEVKIT_LOG_DIR/runs"
 SPECF="$TMP_ROOT/spec-full.md"
 printf '# Spec: lane-lower-via\nStatus: DRAFT\nLane: full\n' > "$SPECF"
 

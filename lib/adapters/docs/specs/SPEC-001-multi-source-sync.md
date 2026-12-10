@@ -5,7 +5,7 @@ docs/proof-of-done.md). Owner: the kit `sync` module. Supersedes the
 single-source backlog-reminders-sync design (kept as the Reminders adapter).
 
 Amended 2026-07-16 (modularization pass): engine graduated from
-the ops-toolkit tools tree into dwarves-kit as registered module `sync` (leg Specify)
+the ops-toolkit tools tree into devkit as registered module `sync` (leg Specify)
 at `lib/sync/`, verb `board sync`. Config moved from `_meta/sync.toml` to the
 ADR-0034 layer: per-repo `.kit.toml [sync]` keys (declared in kit.toml,
 registered in `lib/config/module-registry.md`), resolved in `board.sh
@@ -33,7 +33,7 @@ per-spoke snapshot (`~/.cache/backlog-sync/<source>.state.json`).
             +---------------------+----------------------+
             |                     |                      |
    sources/reminders.py   sources/notion.py      sources/hermes.py
-   (osascript JXA)        (ntn CLI, Dwarves ws)  (ssh <hermes-host> +
+   (osascript JXA)        (ntn CLI, team ws)    (ssh <hermes-host> +
                                                   hermes kanban CLI)
 ```
 
@@ -105,7 +105,7 @@ for active-state moves it cannot represent).
 
 ### Constraints honored
 
-- Notion writes via `ntn` only (Han's rule); keychain auth; Dwarves-workspace
+- Notion writes via `ntn` only (Han's rule); keychain auth; team-workspace
   binding is a flagged caveat (no personal workspace connected).
 - Hermes writes via `hermes kanban` verbs only (CAS/event/notify integrity);
   reads via `list --json`; store: `~/hermes-personal/home` (restic-covered);

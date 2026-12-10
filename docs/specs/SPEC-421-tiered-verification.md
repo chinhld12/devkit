@@ -13,7 +13,7 @@ References: `commands/execute.md` Step 3; `commands/ship.md` Step 2; `agents/tas
 
 The owner runs work in parallel through a mega-goal DAG. Each node re-verifies from the start, so the run spends most of its wall clock re-running the same suite. He wants each node to verify itself once, when its build ends, and the lead to trust that record.
 
-Evidence (the pilot repo, not re-measured here): `bash tests/smoke.sh` in `dwarvesf/spacedown` takes 76 s and fails 1 of 149 checks on clean main at `286ef79` (`FAIL: Skim settings panel or its persistence wrong`). Every node that runs the full suite meets a failure it did not cause.
+Evidence (the pilot repo, not re-measured here): `bash tests/smoke.sh` in `chinhld12/spacedown` takes 76 s and fails 1 of 149 checks on clean main at `286ef79` (`FAIL: Skim settings panel or its persistence wrong`). Every node that runs the full suite meets a failure it did not cause.
 
 ## Where a node re-verifies today
 
@@ -139,7 +139,7 @@ bash tests/run-all.sh --changed
 
 ## Pilot: Spacedown release 1
 
-The first tiered mega-goal. Repo `dwarvesf/spacedown`, base `286ef79`, known failure `Skim settings panel or its persistence wrong` (the lead commits `tests/known-failures.txt` before wave 1).
+The first tiered mega-goal. Repo `chinhld12/spacedown`, base `286ef79`, known failure `Skim settings panel or its persistence wrong` (the lead commits `tests/known-failures.txt` before wave 1).
 
 | Node | Work | Note |
 |---|---|---|

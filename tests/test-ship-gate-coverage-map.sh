@@ -94,7 +94,7 @@ mkrepo() { # $1=dir  (adopted repo: proof marker present)
 
 gate() { # $1=repo  $2=command  $3=stderr-capture  -> echoes exit code
   ( cd "$1" && printf '{"tool_input":{"command":"%s"}}' "$2" \
-      | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$3"; echo $? )
+      | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$3"; echo $? )
 }
 
 notes_for() { # $1=spec path -- the full lane's implementation-notes file, named after the spec
@@ -104,8 +104,8 @@ notes_for() { # $1=spec path -- the full lane's implementation-notes file, named
 
 record_gates() { # $1=slug -- record every gate the full lane requires, so the lane arm passes
   while read -r g; do
-    DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/lib/gate/gate-ledger.sh" record "$1" "$g" ran "test" >/dev/null 2>&1
-  done < <(DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/lib/gate/gate-ledger.sh" required full)
+    DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/lib/gate/gate-ledger.sh" record "$1" "$g" ran "test" >/dev/null 2>&1
+  done < <(DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/lib/gate/gate-ledger.sh" required full)
 }
 
 spec_with_plan() { # $1=path -- a full-lane spec carrying a 2-row ## Test plan, plus its notes file

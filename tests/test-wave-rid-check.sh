@@ -6,7 +6,7 @@
 # derives+records one via `_emit_start`. This suite is the wave-path twin of that serial coverage.
 #
 # All via the CLAUDE_CMD mock seam (no live LLM), a real throwaway `git init` repo (so _wave_run
-# stands up REAL worktrees), and a real gate-ledger ledger dir via DWARVES_KIT_LOG_DIR.
+# stands up REAL worktrees), and a real gate-ledger ledger dir via DEVKIT_LOG_DIR.
 set -uo pipefail
 # Fence off the host operator kit.toml: a real operator file must not change what this suite asserts.
 export KIT_CONFIG_OPERATOR="${TMPDIR:-/tmp}/kit-no-operator.$$"
@@ -87,7 +87,7 @@ make_goal "$WM" SG-02 "lib/ridchk-b/**" "rid-check-sg-02"
 LOGDIR_POS="$TMP/logs-pos"; mkdir -p "$LOGDIR_POS"
 wrc=0
 ( export ORCH="$ORCH" MEGADIR="$WM" CLAUDE_FLAGS="" WAVE_CAP=2 CLAUDE_CMD="$TMP/claude-ridchk" \
-    DWARVES_KIT_LOG_DIR="$LOGDIR_POS"
+    DEVKIT_LOG_DIR="$LOGDIR_POS"
   _wave_run "$WM" "$WM/ROADMAP.md" ) > "$TMP/pos.out" 2>&1 || wrc=$?
 
 S1=$(START_LINES_FOR "$LOGDIR_POS" "rid-check-sg-01")
@@ -128,7 +128,7 @@ ncrc=0
 # TOKENS under its forced capture, which creates the run ledger file this NC expects absent
 # (the START-count helper then prints 0 twice and the equality check misfires).
 ( export ORCH="$ORCH" MEGADIR="$WM2" CLAUDE_FLAGS="" WAVE_CAP=2 CLAUDE_CMD="$TMP/claude-ridchk" \
-    DWARVES_KIT_LOG_DIR="$LOGDIR_NC" NC_SKIP_WAVE_START=1 TURN_CAP=0
+    DEVKIT_LOG_DIR="$LOGDIR_NC" NC_SKIP_WAVE_START=1 TURN_CAP=0
   _wave_run "$WM2" "$WM2/ROADMAP.md" ) > "$TMP/nc.out" 2>&1 || ncrc=$?
 
 N1=$(START_LINES_FOR "$LOGDIR_NC" "rid-check-nc-sg-01")
@@ -162,7 +162,7 @@ make_goal_no_branch "$WM3" SG-01 "lib/ridchk-norid/**"
 LOGDIR_NORID="$TMP/logs-norid"; mkdir -p "$LOGDIR_NORID"
 nrrc=0
 ( export ORCH="$ORCH" MEGADIR="$WM3" CLAUDE_FLAGS="" WAVE_CAP=2 CLAUDE_CMD="$TMP/claude-ridchk" \
-    DWARVES_KIT_LOG_DIR="$LOGDIR_NORID"
+    DEVKIT_LOG_DIR="$LOGDIR_NORID"
   _wave_run "$WM3" "$WM3/ROADMAP.md" ) > "$TMP/norid.out" 2>&1 || nrrc=$?
 
 box3=$(_sg_line "$WM3/ROADMAP.md" SG-01)

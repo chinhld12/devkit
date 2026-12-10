@@ -6,7 +6,7 @@
 # The record-batch cases (RB1-RB7) at the end pin `record-batch <rid> <lane> <phase>=<state>:<evidence> ...`:
 # per-phase evidence, start-or-amend, override routing, refuse-before-write, and check's exit status.
 #
-# Isolation: every case runs under a fresh DWARVES_KIT_LOG_DIR so the real machine corpus is
+# Isolation: every case runs under a fresh DEVKIT_LOG_DIR so the real machine corpus is
 # never touched.
 #
 # Run: bash tests/test-gate-ledger-plan-record.sh   (exit 0 = all AC green)
@@ -27,7 +27,7 @@ cleanup() { local d; for d in "${TMPS[@]:-}"; do [ -n "$d" ] && rm -rf "$d" 2>/d
 trap cleanup EXIT
 
 LOGD=""
-gl() { env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
+gl() { env DEVKIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
 new_log() { LOGD="$(_mk)/logs"; mkdir -p "$LOGD/runs"; }
 # Bytes on disk for a rid, honest-empty when the verb refused before writing.
 ledger_of() { cat "$LOGD/runs/$1.log" 2>/dev/null; }

@@ -33,15 +33,15 @@ gates() { # $1=slug $2=lane [$3=skip phase] -> record every required phase as ra
   local g
   while read -r g; do
     [ "$g" = "${3:-}" ] && continue
-    DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" record "$1" "$g" ran "test" >/dev/null 2>&1
-  done < <(DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" required "$2")
+    DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" record "$1" "$g" ran "test" >/dev/null 2>&1
+  done < <(DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" required "$2")
 }
 ship() { # $1=repo $2=stderr-file -> exit code of the push gate
   ( cd "$1" && printf '{"tool_input":{"command":"git push -u origin HEAD"}}' \
-      | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$2"; echo $? )
+      | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>"$2"; echo $? )
 }
 mega() { # $1=repo $2=rid $3=lane $4=stderr-file [$5=subdir to run from] -> exit code of the mega gate
-  ( cd "$1/${5:-}" && DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$MM" gate "$2" "$3" >/dev/null 2>"$4"; echo $? )
+  ( cd "$1/${5:-}" && DEVKIT_LOG_DIR="$LOGDIR" bash "$MM" gate "$2" "$3" >/dev/null 2>"$4"; echo $? )
 }
 # case <label> <repo> <slug> <expect-block 0|1> <message-pattern>
 parity() {
@@ -62,7 +62,7 @@ parity() {
 R="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; mkrepo "$R" pa 5; gates pa normal
 parity "a large normal spec without validate" "$R" pa 1 'is large (4+ tasks'
 # b: same, with a validate override
-DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$LEDGER" override pa validate "test" >/dev/null 2>&1
+DEVKIT_LOG_DIR="$LOGDIR" bash "$LEDGER" override pa validate "test" >/dev/null 2>&1
 parity "b large spec with a validate override" "$R" pa 0 ''
 
 # c: a hard path (.github/) touched under a normal-lane ledger that lacks the full lane's phases
@@ -111,8 +111,8 @@ printf 'if then fi )\n' >> "$KC/lib/gate/ship-rules.sh"
 R="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; mkrepo "$R" pi 1 "" kittoml; gates pi normal
 ei="$(mktemp "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; emi="$(mktemp "${TMPDIR:-/tmp}/kit.XXXXXX")"
 rsi="$( ( cd "$R" && printf '{"tool_input":{"command":"git push -u origin HEAD"}}' \
-  | CLAUDE_PLUGIN_ROOT="$KC" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KC/hooks/ship-gate.sh" >/dev/null 2>"$ei"; echo $? ) )"
-rmi="$( ( cd "$R" && DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KC/lib/goal/mega-merge.sh" gate pi normal >/dev/null 2>"$emi"; echo $? ) )"
+  | CLAUDE_PLUGIN_ROOT="$KC" DEVKIT_LOG_DIR="$LOGDIR" bash "$KC/hooks/ship-gate.sh" >/dev/null 2>"$ei"; echo $? ) )"
+rmi="$( ( cd "$R" && DEVKIT_LOG_DIR="$LOGDIR" bash "$KC/lib/goal/mega-merge.sh" gate pi normal >/dev/null 2>"$emi"; echo $? ) )"
 if [ "$rsi" = 2 ] && [ "$rmi" = 1 ] && grep -q 'ship-rules.sh failed to load' "$ei" && grep -q 'ship-rules.sh failed to load' "$emi" && grep -q 'FAIL-OPEN | ship-rules unavailable' "$emi"; then
   ok "i broken helper: ship gate exit $rsi, mega gate exit $rmi, both name the helper"
 else no "i want ship 2 / mega 1 naming the helper; got ship $rsi, mega $rmi; ship: $(tr '\n' ' ' < "$ei"); mega: $(tr '\n' ' ' < "$emi")"; fi
@@ -122,7 +122,7 @@ grep -q 'FAIL-OPEN | ship-rules unavailable' "$LOGDIR/hooks/ship-gate.log" 2>/de
 KH="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; mkdir "$KH/hooks" "$KH/empty"; cp "$KIT/hooks/ship-gate.sh" "$KH/hooks/"
 ej="$(mktemp "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 rsj="$( ( cd "$R" && printf '{"tool_input":{"command":"git push -u origin HEAD"}}' \
-  | CLAUDE_PLUGIN_ROOT="$KH/empty" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KH/hooks/ship-gate.sh" >/dev/null 2>"$ej"; echo $? ) )"
+  | CLAUDE_PLUGIN_ROOT="$KH/empty" DEVKIT_LOG_DIR="$LOGDIR" bash "$KH/hooks/ship-gate.sh" >/dev/null 2>"$ej"; echo $? ) )"
 [ "$rsj" = 0 ] && ok "j no kit lib/ at all: the hook exits $rsj" || no "j want 0, got $rsj: $(tr '\n' ' ' < "$ej")"
 
 # k: the helper parses.

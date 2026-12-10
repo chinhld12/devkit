@@ -131,13 +131,13 @@ read-only against static fixture strings, never a live ledger file.
 
 - **Inputs / consumes:** nothing at runtime, the schema doc and adapter contracts are
   static references. The conformance check's test harness (`test-schema-conform.sh`)
-  consumes: one real line copied from a live `~/.local/state/dwarves-kit/logs/runs/*.log`
+  consumes: one real line copied from a live `~/.local/state/devkit/logs/runs/*.log`
   file, synthetic `DEBT`/`TOKENS` lines generated via `gate-ledger.sh debt`/`tokens` in a
-  scratch `DWARVES_KIT_LOG_DIR` (never the live log dir), one hand-crafted malformed line,
+  scratch `DEVKIT_LOG_DIR` (never the live log dir), one hand-crafted malformed line,
   and the 3 outlier sample records embedded in the adapter contracts doc.
 - **Outputs / produces:** the conformance-check script exits 0 on a conforming line, exits
   non-zero (with a reason on stderr) on a malformed one. No files are written.
-- **Invariants:** the checker never mutates `~/.local/state/dwarves-kit/logs/` or any
+- **Invariants:** the checker never mutates `~/.local/state/devkit/logs/` or any
   tool's live store (read-only over ledgers is the mega-goal's Quality bar, binding here
   even though 01 does no querying, the checker sets the precedent 02 must follow).
 
@@ -195,7 +195,7 @@ None. Seeds the `tools/ledger-observatory/` folder (`docs/`, `tests/`) that 02 b
   arg), classify it as a conforming kit marker (name the verb) or reject it with a
   reason, acceptance: no engine, no DuckDB, no file I/O beyond reading its input.
 - [ ] TASK-005: Write `tools/ledger-observatory/tests/test-schema-conform.sh` covering:
-  (a) a real line copied from a live `~/.local/state/dwarves-kit/logs/runs/*.log` file
+  (a) a real line copied from a live `~/.local/state/devkit/logs/runs/*.log` file
   passes; (b) a `DEBT` line and a `TOKENS` line (the planned-marker shapes, generated via
   `gate-ledger.sh debt`/`tokens` into a scratch log dir, never hand-typed) pass; (c) a
   malformed non-conforming line (missing the timestamp, or an unknown verb, or missing

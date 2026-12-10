@@ -37,7 +37,7 @@ mode), nothing reviewed their edit before it landed." See
    own separation between the mechanical substrate and the judgment skill that consumes it,
    the same separation `memory-tidy` documents explicitly against `stats memory-sweep`.
 3. **Route to the personal, out-of-kit `work-intake` skill's reconcile mode** (rejected, decision
-   brief's Q1 already resolves this as out of scope). That skill lives outside dwarves-kit
+   brief's Q1 already resolves this as out of scope). That skill lives outside devkit
    entirely; distributing the kit cannot ship a dependency on a personal, unshipped skill.
 
 ### Chosen approach + why
@@ -226,7 +226,7 @@ None. No new file format; reuses `_meta/BACKLOG.md`'s existing row schema (SPEC-
       missing/unrecognized header always flags); (d) for `(tiny, no spec)`, ONE batched
       `git log --oneline --grep -F` pass for every such row (not one subprocess per row),
       queued+no-match not flagged, executing/shipped+no-match or ambiguous multi-match flagged;
-      (e) no matching cell -> UNSURE , acceptance: run against dwarves-kit's own
+      (e) no matching cell -> UNSURE , acceptance: run against devkit's own
       `_meta/BACKLOG.md` (177 active rows, real column-count drift, `ID-101`'s shipped umbrella
       row included), zero false flags on rows already known-good.
 - [x] TASK-004: Write Tier 2 dispatch instructions (target set = Tier 1's flagged rows, chunked
@@ -246,7 +246,7 @@ None. No new file format; reuses `_meta/BACKLOG.md`'s existing row schema (SPEC-
       `bash lib/registry/feature-registry.sh generate /tmp/f.md && cmp -s /tmp/f.md docs/FEATURES.md`.
 
 ### Phase 3: Polish
-- [x] TASK-007: Seeded-drift dogfood run against dwarves-kit's own `_meta/BACKLOG.md` (copy to
+- [x] TASK-007: Seeded-drift dogfood run against devkit's own `_meta/BACKLOG.md` (copy to
       a scratch `BACKLOG_FILE`, seed one row with a dead pointer, run the skill's Tier1+Tier2
       pass, confirm it's caught and a reference-fix diff is produced) plus a negative control
       (revert the fix, confirm the drift reappears, restore) , acceptance: both runs recorded
@@ -391,7 +391,7 @@ alone.
 | 11 | Skill invoked while on `master`/a protected branch | regression | Failure modes row 4 | refuses before Apply, matches memory-tidy's own red-flag | run against a fixture repo checked out on `master`, confirm refusal, no mutation | mechanical -- `git branch --show-current` check | no | no |
 | 12 | A row with no checkable evidence (no cell matches `^SPEC-\d+$`/`^\(tiny, no spec\)$`) | regression | pattern doc's hard rule: UNSURE never auto-resolved; Edge Case 5 | listed as UNSURE in the PR body, no status flip applied | fixture row, run full pass, diff the branch (no flip) + PR body (row listed) | mechanical -- diff-based, checking ABSENCE of a mutation, not judgment quality | no | no |
 | 12b | One `backlog.sh set` call fails mid-loop across a multi-row apply (row N of N+M) | regression | Failure modes row 5 (apply atomicity) | rows before N stay applied, the loop continues past N, the failure is surfaced in the PR body | fixture with a row whose target state `backlog.sh set` rejects, run Apply, confirm partial-success + PR-body note | mechanical -- exit-code + diff check | no | no |
-| 13 | All-clean fixture (every row passes Tier 1) | regression | Failure modes row 1 (cost gate) | zero Tier-2 dispatch | run against dwarves-kit's own current `_meta/BACKLOG.md` post-fix (the `ID-101` umbrella row and the column-drift rows should no longer false-flag), grep the run transcript for zero `audit-scanner` invocations | mechanical -- invocation count | no | no |
+| 13 | All-clean fixture (every row passes Tier 1) | regression | Failure modes row 1 (cost gate) | zero Tier-2 dispatch | run against devkit's own current `_meta/BACKLOG.md` post-fix (the `ID-101` umbrella row and the column-drift rows should no longer false-flag), grep the run transcript for zero `audit-scanner` invocations | mechanical -- invocation count | no | no |
 
 ### AI-in-the-loop doctrine
 - Floor rule: config asserts lie; a behavior claim keeps a real-model probe.

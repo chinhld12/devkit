@@ -78,8 +78,8 @@ for _h in context-readiness.sh output-offload.sh harvest.sh citation-guard.sh co
   { trap '' PIPE; printf '%s\n' "$WIRED1" 2>/dev/null || :; } | grep -qx "$_h" && NON_DEFAULT_LEAK="${NON_DEFAULT_LEAK:-} $_h"
 done
 assert_true "default install: session, advisor, cosmetic, money_gate and prose_rag hooks stay off (leaked:${NON_DEFAULT_LEAK:-none})" "$([ -z "${NON_DEFAULT_LEAK:-}" ]; echo $?)"
-assert_true "default install: kit.toml has team_mode = false" "$(grep -qx 'team_mode = false' "$H1/.claude/dwarves-kit/kit.toml"; echo $?)"
-OPT_TRUE="$(modules_section_true "$H1/.claude/dwarves-kit/kit.toml")"
+assert_true "default install: kit.toml has team_mode = false" "$(grep -qx 'team_mode = false' "$H1/.claude/devkit/kit.toml"; echo $?)"
+OPT_TRUE="$(modules_section_true "$H1/.claude/devkit/kit.toml")"
 assert_true "default install: only the core modules (board, update_check) are recorded true in kit.toml [modules] (got: $(printf '%s' "${OPT_TRUE:-none}" | tr '\n' ' '))" "$([ "$OPT_TRUE" = "$(printf 'board\nupdate_check')" ]; echo $?)"
 assert_true "default install announces the core modules" "$(grep -q 'Fresh install: core modules on by default: board' ${TMPDIR:-/tmp}/kitmod-h1.log; echo $?)"
 
@@ -93,7 +93,7 @@ assert_true "setup: --prune leaves a spine-only install" "$([ "$WIRED1B" = "$EXP
 HOME="$H1B" bash "$KIT_DIR/install.sh" >${TMPDIR:-/tmp}/kitmod-h1b-rerun.log 2>&1
 WIRED1C="$(wired_hooks "$H1B/.claude/settings.json")"
 assert_true "a plain re-run on a spine-only install stays spine-only (board is not added)" "$([ "$WIRED1C" = "$EXPECT_SPINE" ]; echo $?)"
-assert_true "...and kit.toml still records no module true" "$([ -z "$(modules_section_true "$H1B/.claude/dwarves-kit/kit.toml")" ]; echo $?)"
+assert_true "...and kit.toml still records no module true" "$([ -z "$(modules_section_true "$H1B/.claude/devkit/kit.toml")" ]; echo $?)"
 
 # ============================================================
 echo "== NC --with board,stats: wires exactly those + records in kit.toml; re-run reproduces =="
@@ -103,9 +103,9 @@ HOME="$H2" bash "$KIT_DIR/install.sh" --with board,stats >${TMPDIR:-/tmp}/kitmod
 WIRED2="$(wired_hooks "$H2/.claude/settings.json")"
 EXPECT_BOARD="$(table_hooks_wired board update_check)"
 assert_true "--with board,stats wires spine + the core modules' hooks from the table only" "$([ "$WIRED2" = "$EXPECT_BOARD" ]; echo $?)"
-assert_true "kit.toml records board = true" "$(grep -qx 'board = true' "$H2/.claude/dwarves-kit/kit.toml"; echo $?)"
-assert_true "kit.toml records stats = true (hookless module, still recorded)" "$(grep -qx 'stats = true' "$H2/.claude/dwarves-kit/kit.toml"; echo $?)"
-assert_true "kit.toml records session = false (not requested)" "$(grep -qx 'session = false' "$H2/.claude/dwarves-kit/kit.toml"; echo $?)"
+assert_true "kit.toml records board = true" "$(grep -qx 'board = true' "$H2/.claude/devkit/kit.toml"; echo $?)"
+assert_true "kit.toml records stats = true (hookless module, still recorded)" "$(grep -qx 'stats = true' "$H2/.claude/devkit/kit.toml"; echo $?)"
+assert_true "kit.toml records session = false (not requested)" "$(grep -qx 'session = false' "$H2/.claude/devkit/kit.toml"; echo $?)"
 
 HOME="$H2" bash "$KIT_DIR/install.sh" >${TMPDIR:-/tmp}/kitmod-h2-rerun.log 2>&1
 WIRED2B="$(wired_hooks "$H2/.claude/settings.json")"
@@ -177,7 +177,7 @@ SMOKE_REPO="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 git -C "$SMOKE_REPO" init -q
 mkdir -p "$SMOKE_REPO/.claude/backups" "$SMOKE_REPO/docs/specs"
 SMOKE_FAIL=0; SMOKE_N=0
-for h in "$H7/.claude/dwarves-kit/hooks/"*.sh; do
+for h in "$H7/.claude/devkit/hooks/"*.sh; do
   SMOKE_N=$((SMOKE_N+1))
   ( cd "$SMOKE_REPO" && echo '{}' | bash "$h" >${TMPDIR:-/tmp}/kitmod-smoke-out 2>&1 )
   rc=$?
@@ -207,7 +207,7 @@ cat > "$NC_HOOKS_DIR/fake-config-reader.sh" <<'FAKEHOOK'
 #!/usr/bin/env bash
 # Planted NC offender: a hook that reads kit.toml at runtime.
 source "$(dirname "$0")/../lib/config/kit-config.sh" 2>/dev/null || true
-grep -q board "$HOME/.claude/dwarves-kit/kit.toml" 2>/dev/null
+grep -q board "$HOME/.claude/devkit/kit.toml" 2>/dev/null
 FAKEHOOK
 NC_LEAK="$(grep -rlE '^[^#]*kit\.toml' --include='*.sh' --include='*.py' "$NC_HOOKS_DIR" 2>/dev/null | grep -v '/harvest_sweep\.py$' || true)"
 assert_true "NC: lint catches a planted hook reading kit.toml (caught: ${NC_LEAK:-NONE-BUG})" "$({ trap '' PIPE; printf '%s' "$NC_LEAK" 2>/dev/null || :; } | grep -q 'fake-config-reader.sh'; echo $?)"
@@ -222,7 +222,7 @@ echo "== NC chain-coherent: repo-root kit.toml -> install render -> resolver rea
 # claims. Reuses H2 (--with board,stats, already installed above) as the PROD
 # regime; a fresh checkout copy stands in for the DEV regime.
 REPO_ROOT_TOML="$KIT_DIR/defaults/kit.toml"
-INSTALL_TOML="$H2/.claude/dwarves-kit/kit.toml"
+INSTALL_TOML="$H2/.claude/devkit/kit.toml"
 assert_true "repo-root kit.toml exists (promoted from kit.toml.example)" "$([ -f "$REPO_ROOT_TOML" ]; echo $?)"
 assert_true "kit.toml.example no longer exists (fully promoted)" "$([ ! -f "$KIT_DIR/kit.toml.example" ]; echo $?)"
 for SEC in '\[ledger\]' '\[mega\]' '\[gate\]' '\[features\]' '\[team\]'; do
@@ -233,7 +233,7 @@ done
 # INSTALL file's [modules] (board=true, this run's --with).
 RESOLVER="$KIT_DIR/lib/config/kit-config.sh"
 _pr="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-PROD_VAL="$(KIT_CONFIG_ROOT="$H2/.claude/dwarves-kit" KIT_PROJECT_ROOT="$_pr" bash -c "source '$RESOLVER'; kit_config_get modules.board")"
+PROD_VAL="$(KIT_CONFIG_ROOT="$H2/.claude/devkit" KIT_PROJECT_ROOT="$_pr" bash -c "source '$RESOLVER'; kit_config_get modules.board")"
 assert_true "prod regime: resolver reads the INSTALL kit.toml (modules.board=true from --with board,stats)" "$([ "$PROD_VAL" = "true" ]; echo $?)"
 # Dev regime: resolver (KIT_CONFIG_ROOT pointed at the repo checkout) reads the
 # REPO-ROOT default directly -- proven distinct from the install copy by reading
@@ -266,7 +266,7 @@ assert_true "every manifest module maps to a real installable unit (missing:${CO
 echo "== NC output-style operator-level (SPEC-252 install gap): install.sh sets outputStyle from operator kit.toml =="
 # ============================================================
 # KIT_CONFIG_OPERATOR is a DIRECTORY (lib/config/kit-config.sh appends /kit.toml); scratch
-# per case so the real operator ~/.config/dwarves-kit/kit.toml never leaks into this suite.
+# per case so the real operator ~/.config/devkit/kit.toml never leaks into this suite.
 H8="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 OP8="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 cat > "$OP8/kit.toml" <<'TOML'

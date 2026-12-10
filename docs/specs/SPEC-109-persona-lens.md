@@ -45,7 +45,7 @@ liability stays with the operator who names it.
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 # Persona arg + 6th lens present:
 grep -qiE 'persona:' commands/visual-team.md
 grep -qiE 'through the .*lens only|6th lens|operator persona' commands/visual-team.md

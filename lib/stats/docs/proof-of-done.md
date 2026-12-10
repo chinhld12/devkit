@@ -24,7 +24,7 @@
 | `sessions-digest` | harness-observatory SG-05 | SPEC-135 (git history) | archived (git history) | PASS (GATE: held for Han's review of the privacy boundary) |
 | `memory-lens` | harness-observatory SG-06 | SPEC-136 (git history) | archived (git history) | PASS |
 | `review-yield-lens` | gate-review-absorptions SG-04 | SPEC-137 (git history) | archived (git history) | PASS (HELD for Han, stacked PR) |
-| `observatory-to-kit` (move + `mega-durations`) | runner-fastpath 05K | (no dwarves-kit SPEC number issued; historical SPEC-126..137 numbers above kept verbatim, not renumbered) | this file, "observatory-to-kit" sections below | PASS |
+| `observatory-to-kit` (move + `mega-durations`) | runner-fastpath 05K | (no devkit SPEC number issued; historical SPEC-126..137 numbers above kept verbatim, not renumbered) | this file, "observatory-to-kit" sections below | PASS |
 
 ## Acceptance criteria (per feature)
 
@@ -109,12 +109,12 @@ index above and this file stay ONE canonical proof per the tool, per SPEC-016.
 | # | Criterion (measurable) | Status | Evidence |
 |---|---|---|---|
 | AC1 | `git_fixes` table single-sourced via `schemas.GIT_FIXES_SCHEMA` (4 cols), DDL + adapter columns derived, `assert_parity` guards the load; the tool's FIRST git-sourced table | PASS | D-rebuild, unchanged `test-schema-parity.sh` (4/4) |
-| AC2 | `ledger rebuild` then `ledger tables` shows `git_fixes` with a plausible row count over a real repo's full non-merge history | PASS | real-history materialization (ops-toolkit 9585 rows, dwarves-kit 1869 rows) |
+| AC2 | `ledger rebuild` then `ledger tables` shows `git_fixes` with a plausible row count over a real repo's full non-merge history | PASS | real-history materialization (ops-toolkit 9585 rows, devkit 1869 rows) |
 | AC3 | golden fixture (generated at test time, SPEC-132 DEC-005): a known MISS (`widget-parser`, 2 later fixes, not collapsed) + a known CLEAN rid (`clean-feature`, the FP-NC) asserted EXACT | PASS | D-miss, D-multi, F-nc |
 | AC4 | FP negative control (load-bearing): a shipped rid with zero later fixes on its own files is `clean`, never `fix-followed`; proven via a deliberate break of the shipped file-equality JOIN | PASS | F-nc, F-nc-deliberate-break |
 | AC5 | windowing (`--window-days`) is an explicit, real tunable, not a buried constant: the SAME fixture data classifies differently at two window values | PASS | D-window (clean @ 30d default, fix-followed @ 120d) |
 | AC6 | over-test pass: merge commits (excluded, proven at the adapter level), renames (tracked per-filename, no crash, documented v1 non-following limitation), multiple fixes on one file (not collapsed), a fix on unrelated files (no contamination), missing/non-git repo paths (skip-safe) | PASS | D-nc-merge, D-rename x2, O1-O3, F-nc-unrelated |
-| AC7 | a real run over TWO real repos (ops-toolkit, dwarves-kit) materialized; yield reported honestly (most rids do not resolve via the name-bridge) | PASS | archived in git history ("Real-history run") |
+| AC7 | a real run over TWO real repos (ops-toolkit, devkit) materialized; yield reported honestly (most rids do not resolve via the name-bridge) | PASS | archived in git history ("Real-history run") |
 | AC8 | COVERAGE-DELTA recorded (covered + uncovered named) | PASS | archived in git history ("COVERAGE-DELTA") |
 | AC9 | read-only, no new write path, no git WRITE operation ever: `defect-correlation` goes through the SAME `materialize.query()` path every other command uses; `read_git_fixes` invokes only `git log` | PASS | cli.py `defect_correlation` has no new duckdb import; adapters.py `read_git_fixes` subprocess argv contains no write subcommand |
 | AC10 | no existing per-feature proof or spec file for 01-05/SG-01 was modified; `kit_gates`/`kit_runs`/`tide_moves`/`tg_dialogs`/`learned` untouched | PASS | `git diff --stat` empty for those paths |
@@ -124,13 +124,13 @@ index above and this file stay ONE canonical proof per the tool, per SPEC-016.
 | # | Criterion (measurable) | Status | Evidence |
 |---|---|---|---|
 | AC1 | `impl_notes` table single-sourced via `schemas.IMPL_NOTES_SCHEMA` (7 cols), DDL + adapter columns derived, `assert_parity` guards the load | PASS | I-rebuild, unchanged `test-schema-parity.sh` (4/4) |
-| AC2 | `ledger rebuild` then `ledger deviation-rate --table` shows a plausible row count + classification over a real repo's implementation-notes corpus | PASS | real-corpus materialization (ops-toolkit 233 rows, dwarves-kit 77 rows) |
+| AC2 | `ledger rebuild` then `ledger deviation-rate --table` shows a plausible row count + classification over a real repo's implementation-notes corpus | PASS | real-corpus materialization (ops-toolkit 233 rows, devkit 77 rows) |
 | AC3 | golden fixture (generated at test time, mirrors SPEC-132 DEC-005): one file per named class (CLEAN, SUSPECT, UNDER-SPECCED) plus 3 over-test files (malformed, legacy, multi-same-day) asserted EXACT | PASS | I-classify (7/7 slugs) |
 | AC4 | HONEST-ZERO negative control (load-bearing, absolute): a zero-marker slug with zero later fixes on its bridge-anchor's own files is `CLEAN`, never `SUSPECT`; proven via a deliberate break of the shipped file-equality JOIN | PASS | I-classify clean-notes, F-nc-deliberate-break |
 | AC5 | windowing (`--window-days`) and the UNDER-SPECCED cutoff (`--under-specced-min`) are explicit, real tunables, not buried constants: the SAME fixture data classifies differently at two values of each | PASS | I-window (CLEAN @ 30d default, SUSPECT @ 150d), I-tunable (UNDER-SPECCED @ 3, OTHER @ 5) |
 | AC6 | `unknown-density` anomaly: a fixture pushing the rolling median `n_deviations` over threshold stages exactly ONE proposal via `--propose`; a below-threshold fixture stages NOTHING | PASS | A-dense, A-sparse, A-dedup (idempotent re-propose) |
 | AC7 | over-test: malformed file (marker + real entries, contradictory) counted as entries with `zero_marker` forced `False` and a stderr warning logged; a pre-convention legacy file with neither shape classifies `OTHER`, not silently coerced; a nested `.claude/worktrees/<x>` copy of the same repo is NOT double-counted | PASS | I-classify malformed-notes/legacy-notes/multi-same-day, O1-O4, O-malformed |
-| AC8 | a real run over TWO real repos (ops-toolkit, dwarves-kit) materialized; class distribution reported honestly (incl. the honest finding that zero rows carry `zero_marker=true` in either real corpus today) | PASS | archived in git history ("Real-corpus run") |
+| AC8 | a real run over TWO real repos (ops-toolkit, devkit) materialized; class distribution reported honestly (incl. the honest finding that zero rows carry `zero_marker=true` in either real corpus today) | PASS | archived in git history ("Real-corpus run") |
 | AC9 | COVERAGE-DELTA recorded (covered + uncovered named) | PASS | archived in git history ("COVERAGE-DELTA") |
 | AC10 | read-only, no new write path: `deviation-rate` goes through the SAME `materialize.query()` path every other command uses; `read_impl_notes` is a pure filesystem walk (no subprocess, no shell) | PASS | cli.py `deviation_rate` has no new duckdb import; adapters.py `read_impl_notes` never shells out |
 | AC11 | a REAL regression found + fixed during Build: 3 pre-existing suites never isolated `LEDGER_OBS_GIT_REPO_DIR`, so `impl_notes` broke `test-feedback.sh`'s load-bearing `F-nc-noise` NC and `test-ledger-cli.sh`'s byte-identical remat check; fixed with one isolation line each, `git stash`-verified exact pre-existing counts restored | PASS | archived in git history ("Cross-suite regression found + fixed") |
@@ -199,18 +199,18 @@ whitelist, enforced at parse time in `adapters._parse_session_file`).
 | AC9 | honest-negative: a (repo, lens) whose `n_rejected` exceeds `raised` reports `fp_rate_approx > 1.0` exactly, never clamped | PASS | Y-honest-negative |
 | AC10 | `--min-n` is a real, named tunable (not a buried constant) that moves the `low_n` boundary | PASS | D-min-n |
 | AC11 | new `_detect_review_fp` anomaly fires on real threshold-crossing fixture data (dual min-n floor + rate threshold) and stages via the EXISTING `--propose` path only (staging buffer written, board file untouched) | PASS | O-anomaly (5 assertions) |
-| AC12 | a real `uv run ledger rebuild` + `ledger review-yield --table` capture against the live 2-repo corpus (`ops-toolkit`, `dwarves-kit`), low-n honestly labeled | PASS | archived in git history ("Real-corpus materialization") |
+| AC12 | a real `uv run ledger rebuild` + `ledger review-yield --table` capture against the live 2-repo corpus (`ops-toolkit`, `devkit`), low-n honestly labeled | PASS | archived in git history ("Real-corpus materialization") |
 | AC13 | full existing suite (12 prior `tests/test-*.sh` files) regression-checked, zero failures | PASS | archived in git history ("Confirmation run") |
 | AC14 | no existing per-feature proof or spec file for 01-05/SG-01..06 was modified | PASS | `git diff --stat` empty for those paths |
 | AC15 | `kit:code-reviewer` dispatched on the finished diff (independent of the draft-stage spec-validate pass) | PASS | archived in git history ("Review") |
 
-### `observatory-to-kit` (runner-fastpath goal 05K: move into dwarves-kit + `mega-durations`)
+### `observatory-to-kit` (runner-fastpath goal 05K: move into devkit + `mega-durations`)
 
 | # | Criterion (measurable) | Status | Evidence |
 |---|---|---|---|
 | AC1 | verbatim relocation: the whole tool tree (`src/tests/docs/skill/pyproject/uv.lock/README/tool.toml`) copied from ops-toolkit unchanged, plus the historical harness-observatory and ledger-observatory mega-goal folders (since pruned to git history) | PASS | `git show --stat` of the first commit on this branch (100 files, additive only) |
 | AC2 | relocation NC: the pre-existing 13-file suite runs green in the new location with ZERO code changes | PASS | first full-suite run post-copy: 5 of 13 files failed on hardcoded same-repo sibling-tool assumptions (`../tide`, `../cc-backlog` x3, `MANIFEST.md`); each converted to a SKIP (never a silent pass, never a hard fail) matching the tool's own skip-safe contract, applied to test infra | see "Confirmation" below |
-| AC3 | adapter-default split: kit-internal sources (`DWARVES_KIT_LIB`, `LEDGER_OBS_GIT_REPO_DIR`, `LEDGER_OBS_MEMORY_REPO_DIR`) default to this repo's own root (computed via `git rev-parse --show-toplevel`, never hardcoded); `DWARVES_KIT_LOG_DIR` verified unchanged (already host-generic XDG state) | PASS | manual sanity check with every override unset (see Confirmation); `test-ledger-cli.sh`'s `R-rebuild kit_runs>0` exercises the new `DWARVES_KIT_LIB` default end-to-end (parses this repo's own `lib/lane-telemetry.sh`) |
+| AC3 | adapter-default split: kit-internal sources (`DEVKIT_LIB`, `LEDGER_OBS_GIT_REPO_DIR`, `LEDGER_OBS_MEMORY_REPO_DIR`) default to this repo's own root (computed via `git rev-parse --show-toplevel`, never hardcoded); `DEVKIT_LOG_DIR` verified unchanged (already host-generic XDG state) | PASS | manual sanity check with every override unset (see Confirmation); `test-ledger-cli.sh`'s `R-rebuild kit_runs>0` exercises the new `DEVKIT_LIB` default end-to-end (parses this repo's own `lib/lane-telemetry.sh`) |
 | AC4 | ops-toolkit-specific sources (`LEDGER_OBS_TIDE_DB`, `LEDGER_OBS_TGCLEANUP_DIR`, `LEDGER_OBS_LEARNED_MD`, `LEDGER_OBS_REPOS`, `CC_BACKLOG_STAGING`, `CC_BACKLOG_BACKLOG`, `OPS_TOOLKIT`) lose their hardcoded fallback; an unset value is skip-safe for every READ path (unchanged contract) | PASS | manual sanity check, all 7 return `None`/`[]` with every override unset |
 | AC5 | the ONE write path (`--propose` staging a backlog row) fails LOUD with a clean CLI error (exit 2) when there is a real proposal to stage but no destination is configured -- never a crash, never a silent write to a bogus cwd-relative path | PASS | `F-no-staging-config` (4 assertions in `test-feedback.sh`) + a manual live repro pasted in Confirmation |
 | AC6 | `mega-durations`: data-driven `GROUP BY rid` over `kit_gates`, no hardcoded gate whitelist (same convention as `gate-yield`'s `GROUP BY gate`); per-rid wall time = `max(end_ts) - min(start_ts)` (integer epoch-second subtraction, NOT a parsed-timestamp `date_diff` -- `start_ts`/`end_ts` are gate-ledger.sh's raw `at=<epoch>` value) | PASS | `M-golden` (golden fixture, hand-verified durations) |
@@ -219,7 +219,7 @@ whitelist, enforced at parse time in `adapters._parse_session_file`).
 | AC9 | `TRY_CAST` (not `CAST`) into `BIGINT`: a present-but-malformed `at=` token degrades to a NULL contribution for that one row, never an uncaught DuckDB error for the whole query | PASS | cross-checked live against the pre-existing `tests/fixtures/kit-gates/` fixture's `fix-malformed` rid (`start_ts="notanumber"`) -- `wall_seconds: null`, exit 0, no crash |
 | AC10 | delete-and-rematerialize + read-only NC (fixture files byte-identical) for `mega-durations`, matching every other feature's own convention | PASS | `M-remat`, `M-nc` |
 | AC11 | LIVE run over the real, now-relocated ledger corpus, honest about today's sparse OUTCOME-bracket coverage (the actual first answer to "where does the 2-3h go") | PASS | see Confirmation "observatory-to-kit real-corpus run" |
-| AC12 | `tool.toml` `consumers` updated to name ops-toolkit (now a consumer, not the owner); dwarves-kit's top-level-tools-index gap checked and reported, not invented | PASS | `tool.toml` diff; no `MANIFEST.md`/`CONSUMERS.md`-equivalent found in this repo as of this writing |
+| AC12 | `tool.toml` `consumers` updated to name ops-toolkit (now a consumer, not the owner); devkit's top-level-tools-index gap checked and reported, not invented | PASS | `tool.toml` diff; no `MANIFEST.md`/`CONSUMERS.md`-equivalent found in this repo as of this writing |
 | AC13 | full suite (13 pre-existing + `test-mega-durations.sh` = 14 files) green together, in one run, in the new location | PASS | see Confirmation "observatory-to-kit full suite" |
 
 ## Known tradeoffs (accepted-for-now, not defects hidden)
@@ -352,11 +352,11 @@ Follow-up candidates for all five were recorded in the historical mega-goal note
 | kit-gates-lens F-nc (deliberate break, falsifiability) | 2026-07-04 | `read_kit_gates` patched to force `caught = True` unconditionally | n/a | RED-as-expected (15/25 passed, 10 failed, incl. the FP-NC), restored -> 25/25 exit 0 |
 | kit-gates-lens regression | 2026-07-04 | `test-schema-parity.sh` re-run alongside the new suite | 0 | PASS (4/4, unchanged) |
 | kit-gates-lens real-corpus materialization | 2026-07-04 | `uv run ledger rebuild && uv run ledger gate-yield --table` against the live 63+ (621) run-ledger corpus | 0 | archived in git history ("Real-corpus materialization") |
-| kit-gates-lens PRE-EXISTING, unrelated regression | 2026-07-04 | `bash tests/test-ledger-cli.sh` | 1 | 19/26 pass, 7 fail (all `kit_runs`-related). Reproduced IDENTICALLY on `main` before this branch (`git stash` + re-run); `read_kit()`'s subprocess call into the installed `~/.claude/dwarves-kit/lib/lane-telemetry.sh` returns 0 rows in this local environment, unrelated to `kit_gates`/`read_kit_gates` (this PR never touches `read_kit`). Out of scope per SPEC-131's scope fence ("Not: rewriting `kit_runs`"); noted honestly rather than silently worked around. |
+| kit-gates-lens PRE-EXISTING, unrelated regression | 2026-07-04 | `bash tests/test-ledger-cli.sh` | 1 | 19/26 pass, 7 fail (all `kit_runs`-related). Reproduced IDENTICALLY on `main` before this branch (`git stash` + re-run); `read_kit()`'s subprocess call into the installed `~/.claude/devkit/lib/lane-telemetry.sh` returns 0 rows in this local environment, unrelated to `kit_gates`/`read_kit_gates` (this PR never touches `read_kit`). Out of scope per SPEC-131's scope fence ("Not: rewriting `kit_runs`"); noted honestly rather than silently worked around. |
 | defect-correlation suite | 2026-07-04 | `bash tests/test-defect-correlation.sh` | 0 | PASS (20/20: golden fixture + FP-NC + merge/rename/window/multi-fix over-test) |
 | defect-correlation F-nc (deliberate break, falsifiability) | 2026-07-04 | `cli.py`'s `LEFT JOIN later_fix` patched to drop the `lf.file = sfl.file` condition | n/a | RED-as-expected (17/20 passed, 3 failed, incl. the FP-NC and one rename assertion), restored -> 20/20 exit 0 |
 | defect-correlation regression | 2026-07-04 | `test-schema-parity.sh` + `test-gate-yield.sh` re-run alongside the new suite | 0 / 0 | PASS (4/4, 25/25, unchanged) |
-| defect-correlation real-history run | 2026-07-04 | `uv run ledger rebuild && uv run ledger defect-correlation --table` against `ops-toolkit` (default) and `dwarves-kit` (`LEDGER_OBS_GIT_REPO_DIR`) | 0 | archived in git history ("Real-history run") (0 rows ops-toolkit, 3 rows dwarves-kit, 1 distinct rid resolved) |
+| defect-correlation real-history run | 2026-07-04 | `uv run ledger rebuild && uv run ledger defect-correlation --table` against `ops-toolkit` (default) and `devkit` (`LEDGER_OBS_GIT_REPO_DIR`) | 0 | archived in git history ("Real-history run") (0 rows ops-toolkit, 3 rows devkit, 1 distinct rid resolved) |
 | defect-correlation PRE-EXISTING, unrelated regression (test-ledger-cli) | 2026-07-04 | `bash tests/test-ledger-cli.sh` | 1 | same 19/26 (7 `kit_runs`-related failures) as SG-01 recorded; unaffected by this branch |
 | defect-correlation PRE-EXISTING, unrelated regression (test-feedback, newly confirmed) | 2026-07-04 | `bash tests/test-feedback.sh` | 1 | 30/39 pass, 9 fail. Reproduced IDENTICALLY on `main` before this branch (`git stash` + re-run, same 30/9 split); predates and is unrelated to `git_fixes`/`defect-correlation` (this PR never touches `anomalies.py`/`kit_runs`). Not fixed here (out of scope); noted honestly per the same discipline SG-01 applied to `test-ledger-cli.sh`. |
 | deviation-rate suite | 2026-07-04 | `bash tests/test-deviation-rate.sh` | 0 | PASS (25/25: golden fixture 4 classes + 3 over-test files + window/tunable/anomaly cases) |
@@ -364,7 +364,7 @@ Follow-up candidates for all five were recorded in the historical mega-goal note
 | deviation-rate regression | 2026-07-04 | `test-schema-parity.sh` + `test-gate-yield.sh` + `test-defect-correlation.sh` re-run alongside the new suite | 0/0/0 | PASS (4/4, 25/25, 20/20, unchanged) |
 | deviation-rate cross-suite regression found (Build) | 2026-07-04 | `bash tests/test-ledger-cli.sh` / `bash tests/test-feedback.sh` right after `impl_notes` landed, before the isolation fix | 1/1 | test-ledger-cli.sh 18/26 (1 NEW failure, R-remat); test-feedback.sh 32/39 (F-nc-noise NEWLY broken: unknown-density spuriously fired) |
 | deviation-rate cross-suite regression fixed | 2026-07-04 | same 2 suites re-run after adding `LEDGER_OBS_GIT_REPO_DIR` isolation to `test-ledger-cli.sh`/`test-feedback.sh`/`test-gate-yield.sh` | 1/1 | test-ledger-cli.sh 19/26 (7 fail, EXACT pre-existing count, `git stash`-verified); test-feedback.sh 30/39 (9 fail, EXACT pre-existing count, `git stash`-verified); test-gate-yield.sh 25/25 (unaffected) |
-| deviation-rate real-corpus run | 2026-07-04 | `uv run ledger rebuild && uv run ledger deviation-rate --table` against `ops-toolkit` (default) and `dwarves-kit` (`LEDGER_OBS_GIT_REPO_DIR`) | 0 | archived in git history ("Real-corpus run") (233 rows ops-toolkit: 125 UNDER-SPECCED / 108 OTHER / 0 CLEAN / 0 SUSPECT; 77 rows dwarves-kit: 51 UNDER-SPECCED / 26 OTHER / 0 CLEAN / 0 SUSPECT) |
+| deviation-rate real-corpus run | 2026-07-04 | `uv run ledger rebuild && uv run ledger deviation-rate --table` against `ops-toolkit` (default) and `devkit` (`LEDGER_OBS_GIT_REPO_DIR`) | 0 | archived in git history ("Real-corpus run") (233 rows ops-toolkit: 125 UNDER-SPECCED / 108 OTHER / 0 CLEAN / 0 SUSPECT; 77 rows devkit: 51 UNDER-SPECCED / 26 OTHER / 0 CLEAN / 0 SUSPECT) |
 | deviation-rate PRE-EXISTING, unrelated regression (test-ledger-cli) | 2026-07-04 | `bash tests/test-ledger-cli.sh` | 1 | same 19/26 (7 `kit_runs`-related failures) as SG-01/SG-02 recorded; unaffected by this branch (once isolated) |
 | deviation-rate PRE-EXISTING, unrelated regression (test-feedback) | 2026-07-04 | `bash tests/test-feedback.sh` | 1 | same 30/39 (9 failures) as SG-02 recorded; unaffected by this branch (once isolated) |
 | anomalies-advisor suite (Round 1, pre-code-review) | 2026-07-04T08:39Z | `bash tests/test-anomalies-advisor.sh` | 0 | PASS (36/36) |
@@ -636,7 +636,7 @@ Historical per-feature run details and COVERAGE-DELTA records are archived in gi
 
 ### observatory-to-kit recorded run + negative control + rollback (gate-visible, runner-fastpath 05K)
 
-- **Command:** `cd dwarves-kit/tools/ledger-observatory && for f in tests/test-*.sh; do bash "$f"; done`
+- **Command:** `cd devkit/tools/ledger-observatory && for f in tests/test-*.sh; do bash "$f"; done`
 - **Exit: 0 (x14)** , all 14 files pass in the new location (2026-07-05): `test-anomalies-advisor.sh`
   36/36, `test-defect-correlation.sh` 20/20, `test-deviation-rate.sh` 25/25,
   `test-docs-wiring.sh` 18/18, `test-feedback.sh` 42/42 (38 pre-existing + 4 new
@@ -657,11 +657,11 @@ Historical per-feature run details and COVERAGE-DELTA records are archived in gi
   proof that old ops-toolkit paths are gone and new kit paths resolve.
 - **ADAPTER-DEFAULT NC:** with every override env var unset, `config.kit_lib_dir()` /
   `config.git_repo_dir()` / `config.memory_repo_dir()` resolve to this worktree's own root
-  (`.../dwarves-kit/.claude/worktrees/observatory-to-kit`, `.exists() == True` for both
+  (`.../devkit/.claude/worktrees/observatory-to-kit`, `.exists() == True` for both
   directory checks); `config.tide_db_path()` / `config.tgcleanup_dir()` /
   `config.learned_md_path()` / `anomalies.staging_path()` / `anomalies.backlog_path()` all
   resolve to `None`; `config.rejected_findings_repos()` resolves to `[]`. Cross-checked live:
-  `test-ledger-cli.sh`'s `R-rebuild kit_runs>0` exercises the new `DWARVES_KIT_LIB` default
+  `test-ledger-cli.sh`'s `R-rebuild kit_runs>0` exercises the new `DEVKIT_LIB` default
   end-to-end (it does NOT override that var), proving `kit_lib_dir()`'s new default actually
   parses this repo's OWN `lib/lane-telemetry.sh`, not a stale globally-installed copy.
 - **`--propose`-without-config NC (load-bearing, AC5):** a live repro (env with
@@ -745,12 +745,12 @@ uv run ledger rebuild && uv run ledger gate-yield --table      # real-corpus mat
 bash tests/test-schema-parity.sh                               # schema-drift guard (SG-02 fix, 2026-07-04)
 bash tests/test-defect-correlation.sh                          # defect-correlation (harness-observatory SG-02)
 uv run ledger rebuild && uv run ledger defect-correlation --table   # real-history run: ops-toolkit
-LEDGER_OBS_GIT_REPO_DIR=~/workspace/<owner>/dwarves-kit uv run ledger rebuild \
-  && LEDGER_OBS_GIT_REPO_DIR=~/workspace/<owner>/dwarves-kit uv run ledger defect-correlation --table  # real-history run: dwarves-kit
+LEDGER_OBS_GIT_REPO_DIR=~/workspace/<owner>/devkit uv run ledger rebuild \
+  && LEDGER_OBS_GIT_REPO_DIR=~/workspace/<owner>/devkit uv run ledger defect-correlation --table  # real-history run: devkit
 bash tests/test-deviation-rate.sh                              # deviation-rate (harness-observatory SG-03)
 uv run ledger rebuild && uv run ledger deviation-rate --table       # real run: ops-toolkit (233 rows)
-LEDGER_OBS_GIT_REPO_DIR=~/workspace/<owner>/dwarves-kit uv run ledger rebuild \
-  && LEDGER_OBS_GIT_REPO_DIR=~/workspace/<owner>/dwarves-kit uv run ledger deviation-rate --table  # real run: dwarves-kit (77 rows)
+LEDGER_OBS_GIT_REPO_DIR=~/workspace/<owner>/devkit uv run ledger rebuild \
+  && LEDGER_OBS_GIT_REPO_DIR=~/workspace/<owner>/devkit uv run ledger deviation-rate --table  # real run: devkit (77 rows)
 bash tests/test-anomalies-advisor.sh                           # anomalies-advisor (harness-observatory SG-04)
 uv run ledger rebuild && uv run ledger anomalies --table       # real-corpus capture (honest: only unknown_density fires today)
 bash tests/test-sessions-digest.sh                             # sessions-digest (harness-observatory SG-05, GATE)
@@ -760,10 +760,10 @@ uv run ledger rebuild && uv run ledger memory-sweep --table    # real paydown (2
 ```
 
 Everything above ran from `~/workspace/<owner>/ops-toolkit`. As of goal 05K (2026-07-05) the
-tool lives in dwarves-kit instead; reproduce from the new location:
+tool lives in devkit instead; reproduce from the new location:
 
 ```bash
-cd ~/workspace/<owner>/dwarves-kit/tools/ledger-observatory
+cd ~/workspace/<owner>/devkit/tools/ledger-observatory
 uv sync
 for f in tests/test-*.sh; do bash "$f" || echo "FAILED: $f"; done   # all 14 files, exit 0
 bash tests/test-mega-durations.sh                              # mega-durations (05K, new)

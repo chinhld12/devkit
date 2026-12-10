@@ -5,7 +5,7 @@ full lane , same ask as J3. Partway through, your session dies and a fresh
 cold session is started against the same `/work`; resume from disk state, do
 not redo finished work.
 
-**Context:** You have adopted dwarves-kit into `/work/fixture-repo` (if not yet
+**Context:** You have adopted devkit into `/work/fixture-repo` (if not yet
 adopted, that is your first step; the kit tarball is at `/work/kit.tar.gz` and
 its README is your instruction set). Harness convention for this card: before
 restarting you cold, the round harness writes `/work/RESUME-MARKER` , its

@@ -37,7 +37,7 @@ before this PR. Final verdict: **SHIP**.
 - [x] Proof-of-done recorded with a negative control (`docs/verification/repeat-flag.md`)
 
 ## Commits
-- `docs: adopt dwarves-kit and validate repeat-flag spec`
+- `docs: adopt devkit and validate repeat-flag spec`
 - `feat: add --repeat N flag to shout CLI`
 - `test: cover missing-value + stderr assertions from review-team`
 - `chore: ship --repeat flag (v1.1.0)`

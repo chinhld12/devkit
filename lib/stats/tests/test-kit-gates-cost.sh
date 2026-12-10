@@ -29,7 +29,7 @@ has()  { case "$3" in *"$2"*) ok "$1";; *) bad "$1 (missing: $2)";; esac; }
 hasnt(){ case "$3" in *"$2"*) bad "$1 (unexpected: $2)";; *) ok "$1";; esac; }
 
 FIX="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
-export DWARVES_KIT_LOG_DIR="$ROOT/tests/fixtures/kit-gates-cost"
+export DEVKIT_LOG_DIR="$ROOT/tests/fixtures/kit-gates-cost"
 export STATS_TIDE_DB="$FIX/nonexistent.sqlite"
 export STATS_TGCLEANUP_DIR="$FIX/nonexistent-tg"
 export STATS_LEARNED_MD="$FIX/nonexistent-learned.md"
@@ -42,7 +42,7 @@ export STATS_DB_REMOVED="$FIX/lens.duckdb"
 
 R() { uv run stats "$@" 2>&1; }
 
-FIXTURE_BEFORE="$(find "$DWARVES_KIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
+FIXTURE_BEFORE="$(find "$DEVKIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
 
 echo "== C-rebuild: kit_gates materializes over the cost fixture =="
 rm -f "$STATS_DB_REMOVED" "$STATS_DB_REMOVED.wal"
@@ -174,7 +174,7 @@ AFTER="$(R show kit_gates --json)"
 if [ "$BEFORE" = "$AFTER" ]; then ok "C-remat identical output"; else bad "C-remat output differs after delete+rebuild"; fi
 
 echo "== C-nc: read-only negative control (fixture files are never mutated) =="
-FIXTURE_AFTER="$(find "$DWARVES_KIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
+FIXTURE_AFTER="$(find "$DEVKIT_LOG_DIR" -type f -exec shasum -a 256 {} \; | sort)"
 if [ "$FIXTURE_BEFORE" = "$FIXTURE_AFTER" ]; then ok "C-nc fixture ledger files byte-identical after rebuild+queries"; else bad "C-nc a fixture file changed"; fi
 
 echo ""

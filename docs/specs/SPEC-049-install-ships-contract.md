@@ -5,7 +5,7 @@ Lane: normal
 
 ## Problem
 
-`install.sh` symlinks `hooks/` and `lib/` into `~/.claude/dwarves-kit/` but never deploys the root
+`install.sh` symlinks `hooks/` and `lib/` into `~/.claude/devkit/` but never deploys the root
 `AGENTS.md` or `WORKFLOW.md`. So when run from the install (the normal case, not the repo):
 - `lib/adopt.sh` can't find a source `AGENTS.md` (it looks in `$KIT_ROOT` = the install) -> adopt
   fails with "no source AGENTS.md".
@@ -19,7 +19,7 @@ resolving from the kit repo. This is the gap between the shipped sub-goals and t
 ## Design
 
 In `install.sh`'s out-of-place branch (the one that symlinks hooks + lib), symlink `AGENTS.md` and
-`WORKFLOW.md` into `$CLAUDE_DIR/dwarves-kit/` too (same pattern: a symlink keeps repo edits live).
+`WORKFLOW.md` into `$CLAUDE_DIR/devkit/` too (same pattern: a symlink keeps repo edits live).
 The in-place install needs nothing (the files are already there). Add their removal to the
 uninstall block (only a symlink is removed).
 
@@ -33,7 +33,7 @@ files.
 
 ## Acceptance criteria
 
-- [ ] After the install block runs (out-of-place), `$CLAUDE_DIR/dwarves-kit/AGENTS.md` and
+- [ ] After the install block runs (out-of-place), `$CLAUDE_DIR/devkit/AGENTS.md` and
   `WORKFLOW.md` exist (symlinks to the repo).
 - [ ] From a simulated install dir (lib + AGENTS.md + WORKFLOW.md symlinked), `bash
   $INSTALL/lib/adopt.sh <tmprepo>` creates the contract (finds the source AGENTS.md), and

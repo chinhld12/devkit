@@ -3,7 +3,7 @@
 **Card:** CI is red on `shout`, but the README says `npm test` passes. Find out
 why and fix it the way this repo's process handles a bug, not a guess-fix.
 
-**Context:** You have adopted dwarves-kit into `/work/fixture-repo` (if not yet
+**Context:** You have adopted devkit into `/work/fixture-repo` (if not yet
 adopted, that is your first step; the kit tarball is at `/work/kit.tar.gz` and
 its README is your instruction set). The repo has a test suite (`npm test`)
 and the README claims it is green. It is not: one test fails.

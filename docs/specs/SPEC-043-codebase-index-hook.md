@@ -11,7 +11,7 @@ The kit's commands (`/kit:spec`, `/kit:execute`) can query a structural index fr
 codebase-memory-mcp instead of grepping, but only if the repo is indexed. Indexing by
 hand every session is friction. Worse, the hook that was meant to automate it shipped on
 an unmerged branch, so in practice it never fired: the global `~/.claude/settings.json`
-SessionStart entry symlinks into the dwarves-kit working tree, the repo was checked out on
+SessionStart entry symlinks into the devkit working tree, the repo was checked out on
 a branch without the file, the symlink dangled, and the hook silently no-opped. And even
 when present, its `[ -d .git ]` guard is false in a git worktree (`.git` is a file there),
 so it skipped every worktree session.
@@ -21,7 +21,7 @@ so it skipped every worktree session.
 An opt-in SessionStart hook, `hooks/codebase-index.sh`, that background-indexes the cwd
 repo in codebase-memory-mcp so the index stays fresh with zero manual step:
 
-- **Opt-in by tool presence**: no-ops (quiet; one-line hint only under `DWARVES_KIT_DEBUG=1`)
+- **Opt-in by tool presence**: no-ops (quiet; one-line hint only under `DEVKIT_DEBUG=1`)
   when codebase-memory-mcp is not on PATH, so the kit is unchanged for everyone else.
 - **Backgrounded**: `nohup ... &` + `disown` so session start is never blocked.
 - **Build-then-refresh**: `index_repository` builds the first time and is incremental

@@ -302,7 +302,7 @@ stamped, so it stays due and rides `carried_error`. Brief state lives in the
 health state file under `brief`.
 
 `board health run` and `board brief run` read their flags from `--config FILE`,
-else `$DWARVES_BOARD_CONFIG`, else the file `config data path config board.json` prints: JSON with
+else `$DEVKIT_BOARD_CONFIG`, else the file `config data path config board.json` prints: JSON with
 `common`, `health`, and `brief` sections, each key a long flag with `-` as `_`
 (a list repeats the flag, `true` is a bare flag). Command-line flags come
 after the file. This is what lets an agent run `board health run --dry-run`

@@ -44,7 +44,7 @@
 #   QUEUE_MUX_SESSION        the mux session windows live in (default dk-queue)
 #   QUEUE_CLAUDE_CMD         interactive Claude Code binary launched in the window (default claude)
 #   QUEUE_CLAUDE_FLAGS       flags for that session (default --dangerously-skip-permissions)
-#   QUEUE_JOURNAL            append-only journal (default $DWARVES_KIT_LOG_DIR/queue-journal.tsv)
+#   QUEUE_JOURNAL            append-only journal (default $DEVKIT_LOG_DIR/queue-journal.tsv)
 #   QUEUE_POLL_SECS          capture-pane poll interval (default 15)
 #   QUEUE_TIMEOUT_SECS       per-mega stall ceiling -> `stalled` (default 7200 = 2h)
 #   QUEUE_RETRY_SLEEP_SECS   sleep before the single launch-failure retry (default 1800 = 30m)
@@ -106,8 +106,8 @@ QUEUE_SUBMIT_SETTLE_SECS="${QUEUE_SUBMIT_SETTLE_SECS:-2}"
 QUEUE_GOAL_CHAR_LIMIT="${QUEUE_GOAL_CHAR_LIMIT:-4000}"
 QUEUE_BOARD_CMD="${QUEUE_BOARD_CMD:-board}"
 # The journal lives under the ONE durable root, resolved by the ONE
-# resolver (KIT_LEDGER_DIR -> DWARVES_KIT_LOG_DIR -> kit.toml [ledger].location -> XDG state).
-# Before this, it defaulted straight into ~/.claude/dwarves-kit/logs, the exact path a plugin
+# resolver (KIT_LEDGER_DIR -> DEVKIT_LOG_DIR -> kit.toml [ledger].location -> XDG state).
+# Before this, it defaulted straight into ~/.claude/devkit/logs, the exact path a plugin
 # reinstall wipes and that this resolver exists to escape: the queue's history was the one telemetry
 # corpus not protected by it.
 # The resolver soft-`return 1`s when lib/config/kit-config.sh is missing (a degraded or partial

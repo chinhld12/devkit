@@ -21,7 +21,7 @@ runner-fastpath mega-goal's overnight queue (sub-goal 03K).
 
 ## Solution shape
 
-`dwarves-kit` gains the `board` command as the SOLE cockpit board tool. It is GENERIC and
+`devkit` gains the `board` command as the SOLE cockpit board tool. It is GENERIC and
 config-driven: the kit carries no personal data (no hardcoded registry, no hardcoded repo list);
 the consumer's `boards.txt` registry and repo root are read at runtime via `--repo-root <path>` /
 the `REPO_ROOT` env var, the kit's existing consumer-config pattern (`lib/queue/weekend-batch.sh`'s

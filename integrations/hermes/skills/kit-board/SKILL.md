@@ -1,7 +1,7 @@
 ---
 name: kit-board
 description: >
-  Read the state of the boards and explain the daily brief, using the dwarves-kit `board`
+  Read the state of the boards and explain the daily brief, using the devkit `board`
   command. Triggers: "how are the boards", "how many boards are over threshold", "what is
   waiting in triage", "what needs my decision", "explain the brief", "is board sync healthy",
   "what did the bots do". Read-only: it runs a dry run and never posts, never moves a card,
@@ -20,10 +20,10 @@ The kit owns the logic. This skill only says which command answers which questio
 ```
  question                           command (all read-only)
  ---------------------------------  ------------------------------------------------------
- how are the boards / over limit    ~/.claude/dwarves-kit/bin/board health run --dry-run --force
- what needs my decision, the brief  ~/.claude/dwarves-kit/bin/board brief run --dry-run --force --show-boards
- backlog rows across repos          ~/.claude/dwarves-kit/bin/board status
- what is the sweep doing            ~/.claude/dwarves-kit/bin/board sweep verify --last-tick
+ how are the boards / over limit    ~/.claude/devkit/bin/board health run --dry-run --force
+ what needs my decision, the brief  ~/.claude/devkit/bin/board brief run --dry-run --force --show-boards
+ backlog rows across repos          ~/.claude/devkit/bin/board status
+ what is the sweep doing            ~/.claude/devkit/bin/board sweep verify --last-tick
 ```
 
 ## When to use
@@ -33,7 +33,7 @@ The kit owns the logic. This skill only says which command answers which questio
 
 ## How to answer
 
-1. Run the command from the table. The operator's flags come from the kit config file (`$DWARVES_BOARD_CONFIG`, else the file `config data path config board.json` prints), so no flags beyond the ones shown are needed.
+1. Run the command from the table. The operator's flags come from the kit config file (`$DEVKIT_BOARD_CONFIG`, else the file `config data path config board.json` prints), so no flags beyond the ones shown are needed.
 2. Each output line is one JSON payload per cluster. The lines you read are in `.fields[].value`; `brief` payloads also carry `.details`.
 3. A board over its threshold is a field that reads `<board>: N waiting in triage, oldest Nd` in a `board health` payload. In a `board brief` payload the warning is folded into the board line (`⚠️ <board>: N open (triage M oldest Nd, ...)`). A line `+N more boards over threshold` when there are more than three. Count those. No such field means no board is over threshold.
 4. A `needs your decision` block lists questions for the operator. Repeat them as asked. Never answer one yourself.

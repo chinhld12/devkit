@@ -1,4 +1,4 @@
-# SPEC-288: Codex hook parity for the essential dwarves-kit guardrail spine
+# SPEC-288: Codex hook parity for the essential devkit guardrail spine
 
 **Status:** REVIEWED
 Lane: full
@@ -6,7 +6,7 @@ Lane: full
 
 ## Problem
 
-dwarves-kit ships a Claude plugin manifest and a Claude lifecycle hook manifest. Codex imports the plugin assets, but the package has no explicit Codex manifest or Codex-specific event allowlist. The installed package therefore depends on importer behavior and hook trust state. Operators cannot prove that Codex blocks the same destructive commands, secret reads, incomplete shipping, or unsupported completion claims.
+devkit ships a Claude plugin manifest and a Claude lifecycle hook manifest. Codex imports the plugin assets, but the package has no explicit Codex manifest or Codex-specific event allowlist. The installed package therefore depends on importer behavior and hook trust state. Operators cannot prove that Codex blocks the same destructive commands, secret reads, incomplete shipping, or unsupported completion claims.
 
 The current project-level Codex hooks also rely on `CLAUDE_PROJECT_DIR`, which Codex does not guarantee. That consumer repair is outside this kit package change and follows after the plugin adapter ships.
 
@@ -89,7 +89,7 @@ Codex requires explicit trust for non-managed project and plugin hooks. Installa
 
 ## After state
 
-- Claude and Codex load separate runtime manifests from one dwarves-kit package.
+- Claude and Codex load separate runtime manifests from one devkit package.
 - Both runtimes call the same Bash policy scripts through runtime-specific event adapters.
 - Claude settings and manifests are unchanged. Claude also receives the additive Codex and Cloudflare credential-file denials from the shared policy.
 - The package provides dual-runtime compatibility. A later source-of-truth migration can make the surrounding settings fully vendor-neutral.

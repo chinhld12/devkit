@@ -29,7 +29,7 @@ central map, no new per-dir READMEs (`specs/` + `verification/` keep their own, 
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 # front door byte-identical (extension is addition-only)
 git diff master -- docs/README.md | grep -E '^-' | grep -v '^---'   # empty
 # both omitted classes + the load-bearing link + the spec-index pointer present

@@ -62,7 +62,7 @@ None. State is a single-line file per session under `~/.cache/`, not tracked by 
 ### API / UI / Infrastructure changes
 
 - `hooks/hooks.json`: new `UserPromptSubmit` entry, `${CLAUDE_PLUGIN_ROOT}/hooks/context-budget.sh`, timeout 5s.
-- `settings.json`: same event, `bash $HOME/.claude/dwarves-kit/hooks/context-budget.sh`, timeout 5s (parity with hooks.json is a standing test-meta assertion).
+- `settings.json`: same event, `bash $HOME/.claude/devkit/hooks/context-budget.sh`, timeout 5s (parity with hooks.json is a standing test-meta assertion).
 - `install.sh`: `context-budget.sh` appended to the `session` module's hook list (`kit_module_hooks session`), so `--with session` wires it and a spine-only or non-session install never sees it.
 - Docs: README.md Hooks table + `session` module row, `docs/architecture.md` Hook fallback layer table (class: advisory).
 

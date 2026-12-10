@@ -273,12 +273,12 @@ bash tests/test-meta.sh
 
 ## Test plan
 
-New file `tests/test-gate-validate-round.sh`. Each case runs under a fresh `DWARVES_KIT_LOG_DIR` in its own temp dir, outside the temp git repo, so ledger writes never touch porcelain. The temp repo is on branch `feat/vr-<case>` and holds a committed `docs/specs/SPEC-001-vr-<case>.md`. "Unchanged" means `cmp` of the ledger before and after. "Block" means the exact trailing lines, fields 2 onward, in order.
+New file `tests/test-gate-validate-round.sh`. Each case runs under a fresh `DEVKIT_LOG_DIR` in its own temp dir, outside the temp git repo, so ledger writes never touch porcelain. The temp repo is on branch `feat/vr-<case>` and holds a committed `docs/specs/SPEC-001-vr-<case>.md`. "Unchanged" means `cmp` of the ledger before and after. "Block" means the exact trailing lines, fields 2 onward, in order.
 
 | Case | Setup | Assert |
 |---|---|---|
 | C1 open | append a line to the committed spec so its blob exists nowhere yet; `open`; then repeat in a repo made with `git init --object-format=sha256` | exit 0; stdout matches `^([0-9a-f]{40}\|[0-9a-f]{64})\.[0-9]+\.[0-9]+$` (40 hex in the first repo, 64 in the SHA-256 repo); `git -C <temp repo> cat-file -e <blob>` succeeds, which proves `-w`; last 3 lines are the two start brackets then `ROUND open` with `top=` equal to the repo's toplevel and `head=` equal to `git rev-parse HEAD` |
-| C1b open from elsewhere | dirty the spec first; five sub-runs, each under its own fresh `DWARVES_KIT_LOG_DIR` so no rid holds two opens: cwd in a different temp repo; cwd outside any repo; cwd in the spec repo's `src/` subdirectory with the spec passed as the cwd-relative `../docs/specs/SPEC-001-vr-c1b.md`; `GIT_DIR` exported to the other repo's `.git`; `GIT_COMMON_DIR` exported to the other repo's `.git` | exit 0 in all five; `spec=` is the same canonical absolute path in all five; `git -C <temp repo> cat-file -e <blob>` succeeds; the other repo's object store lacks the blob (`git -C <other> cat-file -e <blob>` fails) |
+| C1b open from elsewhere | dirty the spec first; five sub-runs, each under its own fresh `DEVKIT_LOG_DIR` so no rid holds two opens: cwd in a different temp repo; cwd outside any repo; cwd in the spec repo's `src/` subdirectory with the spec passed as the cwd-relative `../docs/specs/SPEC-001-vr-c1b.md`; `GIT_DIR` exported to the other repo's `.git`; `GIT_COMMON_DIR` exported to the other repo's `.git` | exit 0 in all five; `spec=` is the same canonical absolute path in all five; `git -C <temp repo> cat-file -e <blob>` succeeds; the other repo's object store lacks the blob (`git -C <other> cat-file -e <blob>` fails) |
 | C1c token uniqueness | two `open` calls within one second (a void between them) | tokens differ; the second ends in `.2`; `${token%%.*}` equals the pin in both |
 | C2 close APPROVED | `open`; `close <rid> <t> verdict=APPROVED critical=0 warnings=3 agents=7 r6="design-bearing=yes pass"` | exit 0; block = `ROUND closing` (every arg pinned), APPROVED row (4 lines), `ROUND close verdict=APPROVED`; stdout `blob=<pin>`; `outcome-read <rid> validate` says `caught=false` |
 | C3 close NEEDS-REVISION, R6 pass | `verdict=NEEDS-REVISION critical=2 warnings=1 agents=7 r6="design-bearing=no pass" summary="stale fixture"` | block = `ROUND closing`, `GATE validate skipped NEEDS REVISION: stale fixture`, `OUTCOME validate end caught=true`, `GATE design-record ran design-bearing=no pass`, `OUTCOME design-record end caught=false`, `ROUND close verdict=NEEDS-REVISION` |
@@ -386,7 +386,7 @@ Negative control: see `## Grounding`, trace.
 
 Sampled read-only on 2026-09-29 from worktree `validate-round-verb` at `917a2754` (items 1 to 3, 6 to 8) and `2129daf6` (items 4, 5).
 
-**1. What one real validation wrote.** `cat ~/.local/state/dwarves-kit/logs/runs/spec-validate-fast.log`, the validation lines of SPEC-361:
+**1. What one real validation wrote.** `cat ~/.local/state/devkit/logs/runs/spec-validate-fast.log`, the validation lines of SPEC-361:
 
 ```
 2026-09-29T11:48:16Z | OUTCOME | validate | start | at=1790682496

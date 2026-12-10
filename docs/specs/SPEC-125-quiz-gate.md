@@ -126,7 +126,7 @@ flowchart TD
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 bash tests/test-quiz-gate.sh    # AC1-AC6 all green, incl. the grounded NC + the wiring NC + never-must-pass
 bash tests/test-meta.sh         # green: new command frontmatter + architecture inventory row parity
 # command + lib present and shaped

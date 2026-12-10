@@ -74,7 +74,7 @@ Each line is the kit's canonical additive-marker shape (mirrors gate-ledger's
 `ISO8601 | MARKER | k=v`):
 
 ```
-2026-07-04T09:15:03Z | RESERVE | num=128 repo=dwarves-kit
+2026-07-04T09:15:03Z | RESERVE | num=128 repo=devkit
 ```
 
 Repo-scoped (`repo=<basename of git toplevel>`) so a reservation in one repo never inflates

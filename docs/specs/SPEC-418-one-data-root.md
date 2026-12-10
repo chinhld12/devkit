@@ -5,7 +5,7 @@ Lane: normal
 
 ## Problem
 
-Only the run ledger has a path resolver (`lib/telemetry/kit-log-dir.sh`). Every other runtime write path is hardcoded in the feature that writes it: about 15 places under `~/.claude/dwarves-kit/state`, `~/.claude/intel`, `~/.claude/skill-proposals`, `~/.claude/skill-curator`, `~/.claude/logs`, `~/.cache`, and `~/.config`. A plugin reinstall can wipe `~/.claude/dwarves-kit`, a user cannot answer "where is my data", and a second install cannot be pointed at its own data.
+Only the run ledger has a path resolver (`lib/telemetry/kit-log-dir.sh`). Every other runtime write path is hardcoded in the feature that writes it: about 15 places under `~/.claude/devkit/state`, `~/.claude/intel`, `~/.claude/skill-proposals`, `~/.claude/skill-curator`, `~/.claude/logs`, `~/.cache`, and `~/.config`. A plugin reinstall can wipe `~/.claude/devkit`, a user cannot answer "where is my data", and a second install cannot be pointed at its own data.
 
 Live hosts hold state at the old paths, and some of it is a poller cursor. A reset cursor replays history and floods; lost board link state creates duplicate items. So the move must never be automatic.
 
@@ -33,7 +33,7 @@ A. Nothing changes for a live host after merge, a new user gets a clean XDG layo
   2. State and cache only: `KIT_DATA_ROOT`. An explicit per-process root beats old data on purpose, so a test that pins it never reaches a real host's state; `where` warns about old data it hides.
   3. The old path, when it exists (a dangling symlink counts) and the target from step 4 or 5 holds nothing (missing, or an empty dir).
   4. State and cache only: the operator `kit.toml` key `[data] root`, read from the operator file only and only when it has a `[data]` section. It sits below step 3: writing the key ahead of the move must not hide a cursor.
-  5. The default: `$XDG_STATE_HOME` or `~/.local/state` for state, `$XDG_CACHE_HOME` or `~/.cache` for cache, the operator config dir for config, each under `dwarves-kit/<name>`.
+  5. The default: `$XDG_STATE_HOME` or `~/.local/state` for state, `$XDG_CACHE_HOME` or `~/.cache` for cache, the operator config dir for config, each under `devkit/<name>`.
   Config entries skip steps 2 and 4. A root must be an absolute path (`~/` expands); a relative one is ignored and `where` says so. An empty env var is ignored. With HOME unset the key is not read.
 - `lib/config/kit_data.py`: `kit_data.path(kind, name)` asks the shell file. One source of truth beats a Python twin that must be kept in step.
 - `config data [where]`: a table of kind, name, how it resolved (`pinned`, `new`, `legacy`), whether data is there, and the path; a `WARNING` when an explicit root hides old data or both paths hold data; a `note` when the key is set but the entry has not moved; the ledger root as a `logs` row; the root line.

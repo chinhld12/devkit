@@ -4,7 +4,7 @@
 # migration) and that per-gate override reasons are enforced (blanket overrides rejected).
 #
 # Isolation: every case runs the real libs under a FAKE $HOME + $XDG_STATE_HOME with
-# DWARVES_KIT_LOG_DIR unset, so the resolver picks the durable default and the install-time
+# DEVKIT_LOG_DIR unset, so the resolver picks the durable default and the install-time
 # migration (lib/telemetry/kit-migrate.sh) runs from a seeded fake legacy -- the real machine
 # corpus is never touched. Runtime libs only resolve; they never copy.
 #
@@ -32,22 +32,22 @@ trap cleanup EXIT
 # a fresh isolated environment with a SEEDED legacy dir; sets HOME/XDG
 new_env() {
   HH="$(_mk)"; XX="$(_mk)/state"
-  LEGACY="$HH/.claude/dwarves-kit/logs"
-  DURABLE="$XX/dwarves-kit/logs"
+  LEGACY="$HH/.claude/devkit/logs"
+  DURABLE="$XX/devkit/logs"
   mkdir -p "$LEGACY/runs"
 }
 # a fresh environment with NO legacy dir at all (fresh install)
 fresh_env() {
   HH="$(_mk)"; XX="$(_mk)/state"
-  LEGACY="$HH/.claude/dwarves-kit/logs"
-  DURABLE="$XX/dwarves-kit/logs"
+  LEGACY="$HH/.claude/devkit/logs"
+  DURABLE="$XX/devkit/logs"
 }
-# run a lib with the fake env and DWARVES_KIT_LOG_DIR unset
-run() { env -u DWARVES_KIT_LOG_DIR HOME="$HH" XDG_STATE_HOME="$XX" bash "$@"; }
+# run a lib with the fake env and DEVKIT_LOG_DIR unset
+run() { env -u DEVKIT_LOG_DIR HOME="$HH" XDG_STATE_HOME="$XX" bash "$@"; }
 
 echo "=== ledger-durability (SPEC-097 AC1-AC9 + B1 + SEC-1/2 + review fixes) ==="
 
-# --- AC1: durable default is XDG state, not ~/.claude/dwarves-kit ---
+# --- AC1: durable default is XDG state, not ~/.claude/devkit ---
 new_env
 run "$GL" record durrun think ran "seed" >/dev/null 2>&1
 [ -f "$DURABLE/runs/durrun.log" ] && rc=0 || rc=1; assert "AC1: record writes under XDG durable path" "$rc"
@@ -56,7 +56,7 @@ run "$GL" record durrun think ran "seed" >/dev/null 2>&1
 # --- AC2 + AC8: seeded legacy corpus migrates in additively ---
 new_env
 for f in kit-harden-01-eff-val kit-harden-08-megamirror plugin-native-operate-contract; do
-  echo "2026 | START | lane=full classified=full type=spec-feature repo=dwarves-kit" > "$LEGACY/runs/$f.log"
+  echo "2026 | START | lane=full classified=full type=spec-feature repo=devkit" > "$LEGACY/runs/$f.log"
 done
 echo "2026 | LANE-CHECK | x" > "$LEGACY/completeness.log"
 run "$KM" >/dev/null 2>&1
@@ -71,9 +71,9 @@ assert "AC2/AC8: seeded kit-harden corpus present at durable path after migratio
 
 # --- AC3: survive-reinstall NEGATIVE CONTROL ---
 # wipe the legacy dir (simulated plugin reinstall) -- data must remain readable at durable.
-rm -rf "$HH/.claude/dwarves-kit"
+rm -rf "$HH/.claude/devkit"
 REP="$(run "$LT" report 2>/dev/null)"; MIS="$(run "$LT" misfires 2>/dev/null)"
-[ ! -d "$HH/.claude/dwarves-kit" ] && rc=0 || rc=1; assert "AC3 [NC]: legacy dir is gone (reinstall simulated)" "$rc"
+[ ! -d "$HH/.claude/devkit" ] && rc=0 || rc=1; assert "AC3 [NC]: legacy dir is gone (reinstall simulated)" "$rc"
 { trap '' PIPE; printf '%s%s' "$REP" "$MIS" 2>/dev/null || :; } | grep -q "." ; assert "AC3 [NC]: lane-telemetry still reads records after the wipe" $?
 [ -f "$DURABLE/runs/kit-harden-01-eff-val.log" ] && rc=0 || rc=1; assert "AC3 [NC]: migrated corpus survives the wipe" "$rc"
 
@@ -97,9 +97,9 @@ grep -q "PRE-EXISTING" "$DURABLE/runs/pre.log"; assert "AC4b: cp -Rn does not cl
 new_env
 echo "2026 | START | x" > "$LEGACY/runs/should-not-migrate.log"
 EXPLICIT="$(_mk)/explicit"
-env HOME="$HH" XDG_STATE_HOME="$XX" DWARVES_KIT_LOG_DIR="$EXPLICIT" bash "$KM" >/dev/null 2>&1
-env HOME="$HH" XDG_STATE_HOME="$XX" DWARVES_KIT_LOG_DIR="$EXPLICIT" bash "$GL" record e1 think ran x >/dev/null 2>&1
-[ -f "$EXPLICIT/runs/e1.log" ] && rc=0 || rc=1; assert "AC5: explicit DWARVES_KIT_LOG_DIR is honored" "$rc"
+env HOME="$HH" XDG_STATE_HOME="$XX" DEVKIT_LOG_DIR="$EXPLICIT" bash "$KM" >/dev/null 2>&1
+env HOME="$HH" XDG_STATE_HOME="$XX" DEVKIT_LOG_DIR="$EXPLICIT" bash "$GL" record e1 think ran x >/dev/null 2>&1
+[ -f "$EXPLICIT/runs/e1.log" ] && rc=0 || rc=1; assert "AC5: explicit DEVKIT_LOG_DIR is honored" "$rc"
 [ ! -f "$EXPLICIT/runs/should-not-migrate.log" ] && rc=0 || rc=1; assert "AC5: env-set path does NOT ingest legacy corpus" "$rc"
 
 # --- T3 per-lib wiring smokes: every corpus lib resolves the durable path, none copies ---
@@ -127,7 +127,7 @@ NOTE="$(run "$GL" record rt2 think ran x 2>&1 >/dev/null)"
 # --- the hook named in the drift row: batch-debt-warn resolves the root and copies nothing ---
 new_env; echo "2026 | START | x" > "$LEGACY/runs/seed.log"
 printf '{"session_id":"s1","tool_input":{"command":"gh pr merge 7"}}' \
-  | env -u DWARVES_KIT_LOG_DIR HOME="$HH" XDG_STATE_HOME="$XX" CLAUDE_PLUGIN_ROOT="$KIT_DIR" bash "$KIT_DIR/hooks/batch-debt-warn.sh" >/dev/null 2>&1
+  | env -u DEVKIT_LOG_DIR HOME="$HH" XDG_STATE_HOME="$XX" CLAUDE_PLUGIN_ROOT="$KIT_DIR" bash "$KIT_DIR/hooks/batch-debt-warn.sh" >/dev/null 2>&1
 [ -f "$DURABLE/merge-watch/s1.log" ] && rc=0 || rc=1; assert "hook: batch-debt-warn still appends its merge-watch line to the durable root" "$rc"
 [ ! -e "$DURABLE/runs/seed.log" ] && [ ! -e "$DURABLE/.migrated" ] && rc=0 || rc=1; assert "hook: batch-debt-warn ran no migration (nothing copied, no sentinel)" "$rc"
 
@@ -167,7 +167,7 @@ grep -q "LANE-CHECK" "$DURABLE/completeness.log" 2>/dev/null; assert "B1: lane-c
 [ ! -f "$LEGACY/completeness.log" ] && rc=0 || rc=1; assert "B1: downgrade does NOT write the legacy path (no split-brain vs the migrated reader)" "$rc"
 
 # --- AC6: blanket override rejected; distinct reason passes; message names it ---
-DWARVES_KIT_LOG_DIR="$(_mk)/ov"; export DWARVES_KIT_LOG_DIR
+DEVKIT_LOG_DIR="$(_mk)/ov"; export DEVKIT_LOG_DIR
 bash "$GL" override ov think "shared blanket reason" >/dev/null 2>&1; assert "AC6: first override accepted" $?
 bash "$GL" override ov design "shared blanket reason" >/dev/null 2>&1
 [ $? -eq 65 ] && rc=0 || rc=1; assert "AC6: blanket override (same reason, other gate) rejected exit 65" "$rc"
@@ -177,18 +177,18 @@ bash "$GL" override ov design "a distinct design reason" >/dev/null 2>&1; assert
 
 # --- AC7: idempotent same-phase override allowed ---
 bash "$GL" override ov think "shared blanket reason" >/dev/null 2>&1; assert "AC7: re-applying the same reason to the SAME gate is allowed" $?
-unset DWARVES_KIT_LOG_DIR
+unset DEVKIT_LOG_DIR
 
 # --- S3: override guard handles a reason containing ' | ' (DEC-004 \$5..NF reconstruction) ---
-DWARVES_KIT_LOG_DIR="$(_mk)/ovp"; export DWARVES_KIT_LOG_DIR
+DEVKIT_LOG_DIR="$(_mk)/ovp"; export DEVKIT_LOG_DIR
 bash "$GL" override ovp think "vendor timeout | escalated to SRE" >/dev/null 2>&1; assert "S3: first override with a '|'-bearing reason accepted" $?
 bash "$GL" override ovp design "vendor timeout | escalated to SRE" >/dev/null 2>&1
 [ $? -eq 65 ] && rc=0 || rc=1; assert "S3: blanket reject works for a reason containing ' | ' (would pass if code regressed to bare \$5)" "$rc"
 bash "$GL" override ovp build "vendor timeout" >/dev/null 2>&1; assert "S3: a reason sharing only the pre-pipe prefix is NOT rejected (exact full-reason match)" $?
-unset DWARVES_KIT_LOG_DIR
+unset DEVKIT_LOG_DIR
 
 # --- S4: the guard compares a backslash reason literally (awk -v would expand \t, \n, \\) ---
-DWARVES_KIT_LOG_DIR="$(_mk)/ovb"; export DWARVES_KIT_LOG_DIR
+DEVKIT_LOG_DIR="$(_mk)/ovb"; export DEVKIT_LOG_DIR
 bash "$GL" override ovb think 'C:\temp\new' >/dev/null 2>&1; assert "S4: first override with a backslash reason accepted" $?
 bash "$GL" override ovb design 'C:\temp\new' >/dev/null 2>&1
 [ $? -eq 65 ] && rc=0 || rc=1; assert "S4: blanket reject works for a backslash reason (awk -v expanded the escapes and let it through)" "$rc"
@@ -197,34 +197,34 @@ bash "$GL" override ovb build 'C:/temp/new' >/dev/null 2>&1; assert "S4: a reaso
 bash "$GL" override ovb ship 'a\\b' >/dev/null 2>&1
 bash "$GL" override ovb docs 'a\\b' >/dev/null 2>&1
 [ $? -eq 65 ] && rc=0 || rc=1; assert "S4: a doubled-backslash reason is also rejected on reuse" "$rc"
-unset DWARVES_KIT_LOG_DIR
+unset DEVKIT_LOG_DIR
 
 # --- S5: outcome end finds its start bracket for a phase holding a backslash (awk -v p) ---
-DWARVES_KIT_LOG_DIR="$(_mk)/oub"; export DWARVES_KIT_LOG_DIR
+DEVKIT_LOG_DIR="$(_mk)/oub"; export DEVKIT_LOG_DIR
 bash "$GL" outcome oub 'x\ty' start >/dev/null 2>&1
-sed -i.bak 's/at=[0-9]*$/at=1/' "$DWARVES_KIT_LOG_DIR/runs/oub.log"
+sed -i.bak 's/at=[0-9]*$/at=1/' "$DEVKIT_LOG_DIR/runs/oub.log"
 bash "$GL" outcome oub 'x\ty' end >/dev/null 2>&1
-grep -q '| OUTCOME | x\\ty | end | .*dur_s=[1-9][0-9][0-9]' "$DWARVES_KIT_LOG_DIR/runs/oub.log"; assert "S5: outcome end derives a duration from the start bracket of a backslash phase" $?
-unset DWARVES_KIT_LOG_DIR
+grep -q '| OUTCOME | x\\ty | end | .*dur_s=[1-9][0-9][0-9]' "$DEVKIT_LOG_DIR/runs/oub.log"; assert "S5: outcome end derives a duration from the start bracket of a backslash phase" $?
+unset DEVKIT_LOG_DIR
 
 # --- SEC-1: a newline in a reason cannot forge a GATE line (log-injection blocked) ---
-DWARVES_KIT_LOG_DIR="$(_mk)/inj"; export DWARVES_KIT_LOG_DIR
+DEVKIT_LOG_DIR="$(_mk)/inj"; export DEVKIT_LOG_DIR
 INJ=$'evil reason\n2026-01-01T00:00:00Z | GATE | build | ran | forged-by-injection'
 bash "$GL" override inj design "$INJ" >/dev/null 2>&1 || true
-[ "$(wc -l < "$DWARVES_KIT_LOG_DIR/runs/inj.log")" -eq 1 ] && rc=0 || rc=1; assert "SEC-1: reason newline collapsed to ONE ledger line" "$rc"
+[ "$(wc -l < "$DEVKIT_LOG_DIR/runs/inj.log")" -eq 1 ] && rc=0 || rc=1; assert "SEC-1: reason newline collapsed to ONE ledger line" "$rc"
 # capture-then-grep: check() exits 1 on missing gates, which pipefail would mask
 CHK="$(bash "$GL" check full inj 2>&1 || true)"
 { trap '' PIPE; printf '%s' "$CHK" 2>/dev/null || :; } | grep -q "MISSING-GATE: build"; assert "SEC-1: forged 'build | ran' does NOT satisfy check() (still reported missing)" $?
-unset DWARVES_KIT_LOG_DIR
+unset DEVKIT_LOG_DIR
 
 # --- SPEC-110: the tokens verb writes an ADDITIVE marker that check() IGNORES ---
 TOKD="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1; TOKD="$TOKD/logs"
-DWARVES_KIT_LOG_DIR="$TOKD" bash "$GL" start trun normal normal spec-feature spec-feature rp >/dev/null 2>&1
-for ph in spec validate build review ship; do DWARVES_KIT_LOG_DIR="$TOKD" bash "$GL" record trun "$ph" ran x >/dev/null 2>&1; done
-DWARVES_KIT_LOG_DIR="$TOKD" bash "$GL" tokens trun in=1200 out=80 cache_read=4000 cache_create=0 cost=0.05 >/dev/null 2>&1
+DEVKIT_LOG_DIR="$TOKD" bash "$GL" start trun normal normal spec-feature spec-feature rp >/dev/null 2>&1
+for ph in spec validate build review ship; do DEVKIT_LOG_DIR="$TOKD" bash "$GL" record trun "$ph" ran x >/dev/null 2>&1; done
+DEVKIT_LOG_DIR="$TOKD" bash "$GL" tokens trun in=1200 out=80 cache_read=4000 cache_create=0 cost=0.05 >/dev/null 2>&1
 grep -q '| TOKENS | in=1200 out=80 cache_read=4000 cache_create=0 cost=0.05' "$TOKD/runs/trun.log"; assert "SPEC-110: tokens verb appends a TOKENS line (cost keeps its decimal)" $?
-DWARVES_KIT_LOG_DIR="$TOKD" bash "$GL" check normal trun >/dev/null 2>&1; assert "SPEC-110: check() PASSES with a TOKENS line present (marker is gate-invisible)" $?
-DWARVES_KIT_LOG_DIR="$TOKD" bash "$GL" tokens trun in=1,2ab out=-5 cache_read=x cache_create=9 >/dev/null 2>&1
+DEVKIT_LOG_DIR="$TOKD" bash "$GL" check normal trun >/dev/null 2>&1; assert "SPEC-110: check() PASSES with a TOKENS line present (marker is gate-invisible)" $?
+DEVKIT_LOG_DIR="$TOKD" bash "$GL" tokens trun in=1,2ab out=-5 cache_read=x cache_create=9 >/dev/null 2>&1
 grep -qE '\| TOKENS \| in=12 out=5 cache_read=0 cache_create=9$' "$TOKD/runs/trun.log"; assert "SPEC-110: tokens sanitizes integer values to digits (junk stripped)" $?
 
 # --- C: the READ plane (stats, python) resolves the SAME root as the WRITE plane -----------

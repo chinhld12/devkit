@@ -85,7 +85,7 @@
 #                                                               `<repo-name>__<ID>` (globally
 #                                                               unique even though ID-NNN prefixes
 #                                                               collide across some repos, see
-#                                                               CLAUDE.md's dwarves-kit/ops-toolkit
+#                                                               CLAUDE.md's devkit/ops-toolkit
 #                                                               ID- note). `--dry-run` is accepted
 #                                                               for forward-compat with a future
 #                                                               write-capable extension; `queue`
@@ -120,7 +120,7 @@
 #                                                               but its sub-goals build in a
 #                                                               DIFFERENT one, e.g. kit-modularity:
 #                                                               ROADMAP in ops-toolkit, PRs/
-#                                                               branches in dwarves-kit).
+#                                                               branches in devkit).
 #
 #   board.sh sweep --registry <path> [--poster <cmd>] [--preflight <cmd>] [--on-clean <cmd>]
 #                   [--dry-run] ...
@@ -159,7 +159,7 @@
 #                                                               the bots did; details follow as a second
 #                                                               message. Forwards to lib/sync/sweep/board-brief.
 #                                                               `health run` and `brief run` read their flags
-#                                                               from --config FILE, $DWARVES_BOARD_CONFIG, or
+#                                                               from --config FILE, $DEVKIT_BOARD_CONFIG, or
 #                                                               the board.json that `config data path config board.json` prints.
 #
 # Registry location: `--registry F` > $KIT_BOARDS_REGISTRY > `<repo-root>/_meta/boards.txt`.
@@ -176,7 +176,7 @@
 # CURRENT cwd, else cwd itself. The single-repo subcommands never need --repo-root; the shim that
 # calls them always passes an explicit --backlog-file instead.
 #
-# DWARVES_KIT overrides where lib/board/backlog.sh + lib/board/parse-board.sh are found
+# DEVKIT overrides where lib/board/backlog.sh + lib/board/parse-board.sh are found
 # relative to this file (they are always siblings in lib/, so this only matters if board.sh is
 # copied standalone).
 
@@ -513,11 +513,11 @@ cmd_init() {
   if [ ! -f "$meta/board" ]; then
     cat > "$meta/board" <<'SHIM'
 #!/usr/bin/env bash
-# _meta/board -- one-line shim exec'ing the dwarves-kit `board` command against
+# _meta/board -- one-line shim exec'ing the devkit `board` command against
 # THIS repo's own BACKLOG.md. Scaffolded by `board init`; logic lives in the kit.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-exec bash "${DWARVES_KIT:-$HOME/.claude/dwarves-kit}/bin/board" "${@:-board}" --backlog-file "$here/BACKLOG.md"
+exec bash "${DEVKIT:-$HOME/.claude/devkit}/bin/board" "${@:-board}" --backlog-file "$here/BACKLOG.md"
 SHIM
     chmod +x "$meta/board"
     echo "created _meta/board shim"

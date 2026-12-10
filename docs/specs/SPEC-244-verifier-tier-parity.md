@@ -48,7 +48,7 @@ Non-goals: no change to worker tiering, no change to reviewer or research tiers,
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 # (b) recheck-verifier pins opus
 awk -F': *' '/^---$/{c++; if(c==2)exit} c==1 && /^model:/{print $2}' agents/recheck-verifier.md   # opus
 

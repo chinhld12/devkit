@@ -11,7 +11,7 @@ on-disk marketplace clone is stale until manually refreshed.
 
 Han runs 6 marketplaces hosting **12 installed plugins**: single-plugin marketplaces
 (`ponytail`, `ouroboros`, `zedra`, `claude-code-warp`), a local `directory` marketplace
-(`kit@dwarves-marketplace`, whose source path is the local dwarves-kit checkout), and the big
+(`kit@devkit`, whose source path is the local devkit checkout), and the big
 multi-plugin `claude-plugins-official` (234 plugins; hosts 8 of Han's: playwright,
 frontend-design, superpowers, swift-lsp, security-guidance, code-simplifier, telegram,
 agent-sdk-dev). Keeping them current means noticing staleness yourself and hand-running
@@ -202,7 +202,7 @@ runs its `lane-classify` lane and the ship-gate is the final `Done` check.
 - Subdir-string source (`"./plugins/x"`) with no per-entry sha: fall back to the marketplace
   clone HEAD (`git -C ~/.claude/plugins/marketplaces/<mp> rev-parse HEAD`) vs installed sha;
   if unavailable, unknown.
-- Local `directory` source (kit@dwarves-marketplace): the available version reflects the live
+- Local `directory` source (kit@devkit): the available version reflects the live
   dev working copy, which is routinely ahead of the installed snapshot. Label such rows
   `local (dev tree, may be ahead)` and never assert a hard `current`/`OUTDATED`; this is a
   freshness hint, not a verdict.

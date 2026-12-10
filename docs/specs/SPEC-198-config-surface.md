@@ -65,7 +65,7 @@ a 4-level provenance chain, generically, for any key:
 The first level with a value wins; `EFFECTIVE`/`PROVENANCE` (plus the per-level values, for
 `explain`) are globals set by `_resolve()`, mirroring the small-bash-script house style of
 `lib/classify/lane-classify.sh`'s `LANE`/`REASON`/`FIRED` globals rather than a subshell-return
-dance. A key backed by TWO env vars (`KIT_LEDGER_DIR` / `DWARVES_KIT_LOG_DIR`, both mapping to
+dance. A key backed by TWO env vars (`KIT_LEDGER_DIR` / `DEVKIT_LOG_DIR`, both mapping to
 `ledger.location`) gets one row per env var; each row resolves independently under the generic
 model -- this is a deliberate simplification, not a replay of
 `kit_resolve_log_dir`'s bespoke two-env tie-break (documented in that row's Doc cell, which

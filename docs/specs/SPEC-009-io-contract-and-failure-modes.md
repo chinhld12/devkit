@@ -2,13 +2,13 @@
 
 Generated: 2026-05-20
 Status: VALIDATED
-Source: cross-repo study 2026-05-20 of ops-toolkit's SDD template (`tools/agency-lead-radar/docs/SPEC.md`, `tools/tide/docs/specs/`). Two sections there have no equivalent in dwarves-kit's spec format and are worth porting: the Input/Output contract and the Failure-modes table. Complements SPEC-008 (the Solution-depth lane). Backlog: ID-010.
+Source: cross-repo study 2026-05-20 of ops-toolkit's SDD template (`tools/agency-lead-radar/docs/SPEC.md`, `tools/tide/docs/specs/`). Two sections there have no equivalent in devkit's spec format and are worth porting: the Input/Output contract and the Failure-modes table. Complements SPEC-008 (the Solution-depth lane). Backlog: ID-010.
 Depends on: SPEC-008 shipped the enriched `## Solution` template + Reviewer 5 (this spec extends the same `commands/spec.md` template and reuses Reviewers 2 + 5). Conceptual lineage: ops-toolkit `agency-lead-radar` / `tide` SDD shape.
 Lane: normal (touches `commands/spec.md`, `commands/spec-validate.md`, tests, README/MANUAL, CHANGELOG; no auth/data/hook/migration risk). `/user:spec-validate` recommended (it changes the spec-authoring contract).
 
 ## Problem
 
-dwarves-kit's spec template (`commands/spec.md`, post-SPEC-008) covers Problem, Solution (with depth), Technical Design, Task Breakdown, Acceptance Criteria, Edge Cases, Out of Scope, Decision Log. Two structures that ops-toolkit's SDD treats as first-class are missing:
+devkit's spec template (`commands/spec.md`, post-SPEC-008) covers Problem, Solution (with depth), Technical Design, Task Breakdown, Acceptance Criteria, Edge Cases, Out of Scope, Decision Log. Two structures that ops-toolkit's SDD treats as first-class are missing:
 
 1. **No Input/Output contract.** The kit's specs describe a solution but never declare, as a contract, what a change *consumes* (existing data/files/APIs/state it depends on) and what it *produces* (the shape downstream code can rely on). ops-toolkit makes this first-class (`Input contract` / `Output contract`), which is what lets its specs be reviewed by interface, not just prose. SPEC-008 added a prose "Extensibility & boundaries" prompt; an I/O contract is that boundary made concrete.
 2. **Edge Cases is looser than a failure-modes table.** The kit's `## Edge Cases` lists specific input scenarios. ops-toolkit adds a `Failure modes` table: named systemic failure *classes* (external service down, partition, rate-limit, auth rotation) each with a detection signal and a mitigation. That is the artifact Reviewer 2 (Failure Mode Analyst) currently has to invent from scratch every time.

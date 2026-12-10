@@ -6,7 +6,7 @@ Lane: full
 
 ## Problem
 
-`wrap.sh land <worktree>` always runs `gh pr create`. When the operator already opened a PR for that branch, which a full-lane run does before its evidence and review steps, gh refuses with "a pull request for branch ... already exists". `land` then prints `PR REFUSED` and exits 2. The operator finishes the merge, tree check, pull, and tidy by hand, the exact loop `land` exists to own. This happened on dwarves-kit #704.
+`wrap.sh land <worktree>` always runs `gh pr create`. When the operator already opened a PR for that branch, which a full-lane run does before its evidence and review steps, gh refuses with "a pull request for branch ... already exists". `land` then prints `PR REFUSED` and exits 2. The operator finishes the merge, tree check, pull, and tidy by hand, the exact loop `land` exists to own. This happened on devkit #704.
 
 ## Contract
 

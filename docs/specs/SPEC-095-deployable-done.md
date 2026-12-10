@@ -28,7 +28,7 @@ The `stateful` proof class `lib/gate/proof-ledger.sh classify()` already compute
 rollout / production / migration / schema / database / persistent-state / backup / restore
 signals in the diff or commit subjects) **IS** the deployable signal. This spec does not
 build a second classifier or tighten the shared `classify()`/`check()` logic (both stay
-byte-identical in behavior; other repos consuming this lib via `~/.claude/dwarves-kit` are
+byte-identical in behavior; other repos consuming this lib via `~/.claude/devkit` are
 unaffected). It makes the existing mapping explicit and contract-level:
 
 1. **AGENTS.md zone-3 clause ("Deployable-done").** `## 3. Done means` gains a clause
@@ -90,7 +90,7 @@ bash tests/test-proof-dir-layout.sh      # shared-path safety: proof-ledger.sh u
 bash tests/test-proof-visual-evidence.sh # shared-path safety
 bash tests/test-ship-gate-fail-closed.sh # shared-path safety
 bash tests/test-ship-gate-profiles.sh    # shared-path safety (requires kit installed at
-                                          # ~/.claude/dwarves-kit; else NO EXECUTABLE CHECK,
+                                          # ~/.claude/devkit; else NO EXECUTABLE CHECK,
                                           # a pre-existing environment gap, not this change)
 bash tests/test-meta.sh                  # shared-path safety
 bash tests/test-hooks.sh                 # shared-path safety

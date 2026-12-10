@@ -17,14 +17,14 @@
 # and R3k read it as a pathspec list and the apply-path guard matches the same list.
 ADOPT_BRANCH="chore/kit-adopt"
 ADOPT_PATHS="AGENTS.md CLAUDE.md WORKFLOW.md kit.toml .kit.toml docs/verification/README.md .claude/settings.json .claude/output-styles/"
-ADOPT_COMMIT_SUBJECT="chore: adopt the dwarves-kit operate-contract"
+ADOPT_COMMIT_SUBJECT="chore: adopt the devkit operate-contract"
 ADOPT_COMMIT_BODY="AGENTS.md pointer, CLAUDE.md loader (none under adopt.agents_only), WORKFLOW pointer, proof marker, starter kit.toml, kit hook wiring."
 OVERRIDE_REASON="written by wrap adopt --apply: adoption scaffold only, every path in ADOPT_PATHS (R6); .claude/settings.json changes limited to kit hook commands and outputStyle (R6a); no other file changed"
 # Passed to jq as --arg re and applied with test(): \A and \z reject an embedded
 # newline, which ^ and $ would let past. Matches the two command shapes the kit's
 # settings.json ships (bare hook, or behind anchor-root.sh), each with optional
 # --flag arguments. $HOME is literal text in the file, never expanded.
-ADOPT_HOOK_RE='\Abash \$HOME/\.claude/dwarves-kit/hooks/(anchor-root\.sh \$HOME/\.claude/dwarves-kit/hooks/)?[A-Za-z0-9_-]+\.sh( --[a-z][a-z-]*)*\z'
+ADOPT_HOOK_RE='\Abash \$HOME/\.claude/devkit/hooks/(anchor-root\.sh \$HOME/\.claude/devkit/hooks/)?[A-Za-z0-9_-]+\.sh( --[a-z][a-z-]*)*\z'
 
 # The file writer preflight always runs. WRAP_ADOPT_SH replaces it for the apply
 # path's R5 call alone, and only under WRAP_ADOPT_TEST=1 (an unflagged inherited
@@ -160,7 +160,7 @@ _adopt_settings_diff() {
 
   # What remains after the kit's own entries are stripped must be unchanged: on
   # the staged side the kit entries adopt just wired, on the base side every
-  # entry whose command names dwarves-kit/hooks/ (what adopt strips before its
+  # entry whose command names devkit/hooks/ (what adopt strips before its
   # merge, stale kit hooks included). Emptied groups, events and the hooks
   # object itself drop out on both sides, and arrays sort by their own text.
   if ! miss="$(jq -nr --argjson s "$staged" --argjson b "$base" --arg re "$ADOPT_HOOK_RE" '
@@ -170,7 +170,7 @@ _adopt_settings_diff() {
       and ((.type // "") == "command")
       and (((keys - ["type", "command", "timeout", "async"]) | length) == 0)
       and (((.command // "") | tostring) | test($re));
-    def kitc: ((.command // "") | tostring) | contains("dwarves-kit/hooks/");
+    def kitc: ((.command // "") | tostring) | contains("devkit/hooks/");
     def norm(drop):
       hooksobj
       | to_entries

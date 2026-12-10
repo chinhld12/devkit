@@ -55,7 +55,7 @@ setup() {
   export QUEUE_JOURNAL="$JOURNAL"
   # Sandbox the WHOLE ledger root, not just the journal: run files (beat/status/guard) resolve
   # through kit_resolve_log_dir, and without this they land in the operator's REAL
-  # ~/.local/state/dwarves-kit/logs/queue-runs/. The leaked guard counters accumulated across
+  # ~/.local/state/devkit/logs/queue-runs/. The leaked guard counters accumulated across
   # local suite runs until the SPEC-221 breaker tripped (noprogress >= 3) and rewrote NC2/NC6/
   # NC7's expected `stalled` into `error stagnation_detected`, failing them forever on that
   # machine while staying green on fresh checkouts. The ID-463 class, state-dir edition.

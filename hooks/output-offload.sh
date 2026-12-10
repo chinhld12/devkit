@@ -56,7 +56,7 @@ RESPONSE=$(printf '%s' "$INPUT" | jq -r '
 
 EST_TOKENS=$(( ${#RESPONSE} / 4 ))
 
-OFFLOAD_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/dwarves-kit/offload"
+OFFLOAD_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/devkit/offload"
 mkdir -p "$OFFLOAD_DIR" 2>/dev/null || exit 0
 
 # Filename: timestamp + tool + a short content hash, so repeated identical outputs do not pile up.

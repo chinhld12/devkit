@@ -3860,7 +3860,7 @@ print(v)' "$1" "$2" 2>/dev/null; fi
 
 T16D="$TD/t16"; T16_HOME="$T16D/home"; T16_LAUNCH="$KIT_DIR/deploy/macos/harvest-sweep/harvest-sweep"
 mkdir -p "$T16_HOME/.local/bin" "$T16_HOME/.config/harvest-sweep" \
-  "$T16_HOME/Library/Logs/dwarves-kit" "$T16D/kroot" "$T16D/noop" "$T16D/proj"
+  "$T16_HOME/Library/Logs/devkit" "$T16D/kroot" "$T16D/noop" "$T16D/proj"
 
 # stub python3: $1 is the script path, $2 the verb. --status reports the newest
 # recorded report (or none); --sweep records the call, "produces" a run report
@@ -3904,7 +3904,7 @@ t16_run() {
   case " $* " in *"STUB_SWEEP_LOCKHELD=1"*) : > "$T16_HOME/state/sweep/sweep.lock" ;; esac
   if [ "${1:-}" = "--no-marker" ]; then shift; rm -f "$T16_HOME/state/sweep/installed"; fi
   rm -f "$T16D/sweep-calls" "$T16D/bridge-calls" "$T16D/newest" "$T16D/seq"
-  rm -f "$T16_HOME/Library/Logs/dwarves-kit"/*.log
+  rm -f "$T16_HOME/Library/Logs/devkit"/*.log
   # T16_STALE=1: an older run's report is already the newest one on disk
   case " $* " in *"T16_STALE=1"*)
     mkdir -p "$T16_HOME/state/sweep/runs/run-old"; echo old > "$T16_HOME/state/sweep/runs/run-old/report.md"
@@ -3921,7 +3921,7 @@ t16_run() {
   [ -f "$T16D/bridge-calls" ] && br="$(cat "$T16D/bridge-calls")"
   printf 'rc=%s sweep=%s\nbridge=%s\n' "$rc" "$sw" "$br"
 }
-t16_log() { cat "$T16_HOME/Library/Logs/dwarves-kit/harvest-sweep.log" 2>/dev/null; }
+t16_log() { cat "$T16_HOME/Library/Logs/devkit/harvest-sweep.log" 2>/dev/null; }
 t16b() { printf '%s' "$1" | sed -n 's/^bridge=//p'; }
 
 R="$(t16_run --no-marker)"
@@ -3968,7 +3968,7 @@ rm -f "$T16_HOME/.config/harvest-sweep/env"
 assert_eq "AC19: the optional env file is sourced" "3 $T16_HOME/state/sweep/runs/run-1/report.md" "$(t16b "$R")"
 
 R="$(t16_run HARVEST_SWEEP_LABEL=mini.harvest-sweep)"
-assert_eq "the label names the log file" "yes" "$([ -f "$T16_HOME/Library/Logs/dwarves-kit/mini.harvest-sweep.log" ] && echo yes || echo no)"
+assert_eq "the label names the log file" "yes" "$([ -f "$T16_HOME/Library/Logs/devkit/mini.harvest-sweep.log" ] && echo yes || echo no)"
 
 # plist template renders to a valid plist with the launcher as ProgramArguments[0]
 sed -e "s|__LABEL__|mini.harvest-sweep|g" -e "s|__KIT__|$KIT_DIR|g" \

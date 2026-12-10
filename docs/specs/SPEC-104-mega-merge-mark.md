@@ -36,7 +36,7 @@ the routing, and GitHub itself refuses to merge a draft (a second, intrinsic lay
 ## Verification
 
 ```bash
-cd dwarves-kit
+cd devkit
 grep -n 'mark)' lib/goal/mega-merge.sh                    # the verb is wired
 grep -n 'mega-merge.sh mark' commands/mega.md         # the held-PR step calls it
 bash tests/test-mega-merge.sh                         # mark pins + mark<->guard end-to-end + negative control

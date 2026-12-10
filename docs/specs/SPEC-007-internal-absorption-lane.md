@@ -15,7 +15,7 @@ This spec is parked, not dissolved. The braindump's item e (absorbing Han's own 
 1. **Redundant: both near-term survivors are already SPEC-006's.** `goal-craft` is SPEC-006's `/user:assign` activator; `session-closer-hook` is SPEC-006's deferred doc-update-clause-to-hook promotion. Net new yield from a standalone lane is ~0.
 2. **Contradicts validated SPEC-006.** SPEC-006 makes `/user:assign` activator-agnostic and puts "reimplementing goal-crafting" out of scope (goal-craft is a *detected external activator*, not absorbed). SPEC-007's "fold goal-craft into a kit-owned `/user:assign`" reverses that. Keep SPEC-006's design; do NOT absorb goal-craft.
 3. **The soak proxy is broken.** `~/.claude/skills/` is not a git repo, so `git log --reverse` yields no first-commit date for most candidates; and commit-age proves authorship, not battle-testing. A revisit must use a **usage signal** (e.g. the candidate being wired into a live `settings.json`), not commit-age.
-4. **Mis-scoped ownership.** `content-spec`, `prompt-improver`, `knowledge-capture` are symlinks into the `dwarvesf/claude-skills` *team* repo, so they belong to the EXTERNAL lane (SPEC-004), not the internal one. A revisit needs an ownership check (resolve symlink -> check remote -> route to the correct lane) before scoring.
+4. **Mis-scoped ownership.** `content-spec`, `prompt-improver`, `knowledge-capture` are symlinks into the `chinhld12/claude-skills` *team* repo, so they belong to the EXTERNAL lane (SPEC-004), not the internal one. A revisit needs an ownership check (resolve symlink -> check remote -> route to the correct lane) before scoring.
 5. **`--internal` is speculative.** The internal pool is finite/near-static; a recurring command mode has no recurring consumer. A one-time inventory + the doctrine is the real deliverable.
 
 **The one durable nugget to keep (the goal of any revisit):** the *in-house-lineage doctrine*: how an in-house invention earns kit entry (PHILOSOPHY §1 indirect-lineage carve-out + §5 soak measured by a **usage** signal). When revived, the cleanest home is likely a section in SPEC-004's `docs/ABSORPTION.md` rather than a standalone spec.
@@ -26,7 +26,7 @@ ID-002 stays `parked` in `_meta/BACKLOG.md` until this is revisited.
 
 ## Problem
 
-Item e: Han develops skills and hooks while working across his personal repos (`ops-toolkit`, `~/.claude/skills/`, `dwarvesf/claude-skills`). Some encode generic Claude-Code / SDD-workflow discipline that could strengthen dwarves-kit. There is no defined lane to ask "should one of my own dev-workflow inventions become a kit component?" and no gate that answers it selectively.
+Item e: Han develops skills and hooks while working across his personal repos (`ops-toolkit`, `~/.claude/skills/`, `chinhld12/claude-skills`). Some encode generic Claude-Code / SDD-workflow discipline that could strengthen devkit. There is no defined lane to ask "should one of my own dev-workflow inventions become a kit component?" and no gate that answers it selectively.
 
 This lane has a tension SPEC-004's external lane does not: a component Han wrote is **originated in-house**, so it appears to violate "Synthesize, don't originate," which demands an external proven source. SPEC-004 split this lane out (DEC-009) precisely so it could be **grounded in real, enumerated candidates** rather than shipped as abstract machinery, and so the lineage tension could be resolved concretely.
 
@@ -59,7 +59,7 @@ A candidate passes ONLY if ALL hold:
 
 ### The scored inventory (centerpiece)
 
-Pool = Han's own generic dev-workflow skills/hooks across `ops-toolkit`, `~/.claude/skills/`, `dwarvesf/claude-skills`. Scored against the gate (rubric /16). Personal-domain skills excluded up front. Third-party skills (superpowers, ouroboros, frontend-design, Claude Code built-ins) are NOT Han's and are out of scope.
+Pool = Han's own generic dev-workflow skills/hooks across `ops-toolkit`, `~/.claude/skills/`, `chinhld12/claude-skills`. Scored against the gate (rubric /16). Personal-domain skills excluded up front. Third-party skills (superpowers, ouroboros, frontend-design, Claude Code built-ins) are NOT Han's and are out of scope.
 
 | Candidate | Source | Phase | Rubric /16 | Verdict | Rationale |
 |---|---|---|---|---|---|
@@ -71,7 +71,7 @@ Pool = Han's own generic dev-workflow skills/hooks across `ops-toolkit`, `~/.cla
 | `plan-for-goal` | ~/.claude/skills | Planning | - | **REJECT** | Duplicate of `goal-craft` (folds into the `goal-craft` ADAPT, not separate). |
 | `prompt-improver` | ~/.claude/skills | (cross-cutting) | ~7 | **REJECT** | General prompt-sharpening meta-skill, not SDD-lifecycle-specific; sprawl risk; does not serve 2+ kit phases in a kit-specific way. |
 | `content-spec` | ~/.claude/skills | Spec (prose) | ~7 | **REJECT** | Doc/prose-writing spec discipline; the kit's `/spec` is for code/feature specs. Overlap + out-of-scope (content vs code). |
-| `knowledge-capture` | dwarvesf/claude-skills | Reflect | ~6 | **REJECT** | Pushes learnings to an external knowledge repo; out of kit scope. `/retro` captures cycle learnings in-repo. |
+| `knowledge-capture` | chinhld12/claude-skills | Reflect | ~6 | **REJECT** | Pushes learnings to an external knowledge repo; out of kit scope. `/retro` captures cycle learnings in-repo. |
 | `extract-workflow` | ~/.claude/skills | (meta) | ~6 | **REJECT** | Meta-skill for turning repeated processes into skills; the kit's evolution is already governed by PHILOSOPHY §5 + the SPEC-004 absorption ritual. Sprawl risk. |
 | (review skills) | various | Review | - | **NONE** | The kit's `/review` + `/review-team` + `reviewer` + `security-auditor` already absorb the strong external review patterns (superpowers/gstack/ToB). No Han-own review skill beats them. Honest gap: none to absorb. |
 | (testing skills) | various | Build/verify | - | **NONE** | The kit's verification pipeline (`task-verifier` + `fix-agent`) + `test-meta`/`test-hooks` already cover testing. `superpowers:test-driven-development` is third-party, not Han's. No internal candidate adds value. |
@@ -149,7 +149,7 @@ One-sentence description (gate 4): *"The internal absorption lane scores Han's o
 2. **A candidate duplicates an existing kit component** (most review/testing ones). The no-duplicate gate criterion REJECTs it; the proposal names the duplication.
 3. **A candidate is personal-domain dressed as dev-workflow.** The SDD-relevance filter rejects it on sight (criterion 1).
 4. **A survivor's absorption later fails its §5 soak.** Routes to PHILOSOPHY §5's deprecation path (inherited from SPEC-004 DEC-017).
-5. **`--internal` run with a source path absent** (e.g. `dwarvesf/claude-skills` not cloned locally). Reports the source as unavailable and scores what it can, like the external lane's per-source continue-on-failure.
+5. **`--internal` run with a source path absent** (e.g. `chinhld12/claude-skills` not cloned locally). Reports the source as unavailable and scores what it can, like the external lane's per-source continue-on-failure.
 
 ## Out of Scope
 - Merging any survivor (each runs its own SPEC -> validate -> execute later; `goal-craft` ties to SPEC-006, `session-closer-hook` to SPEC-006's promote trigger).
@@ -170,7 +170,7 @@ One-sentence description (gate 4): *"The internal absorption lane scores Han's o
 ## Source citations
 - In-house lineage carve-out + soak: `docs/PHILOSOPHY.md` §1 (indirect lineage) + §5 (experiment-first, 1-week/3-month bar).
 - The absorption mechanism this extends: `docs/specs/SPEC-004-absorption-cadence.md` (ritual, rubric, `docs/absorption/`, `/user:absorb`, no-duplicate gate DEC-010, failed-soak deprecation DEC-017).
-- The candidate inventory: 2026-05-20 ops-toolkit + `~/.claude/skills` sweep (ops-toolkit yields `wrap-session` + `session-closer-hook`; the broader dev-workflow pool lives in `~/.claude/skills` + `dwarvesf/claude-skills`).
+- The candidate inventory: 2026-05-20 ops-toolkit + `~/.claude/skills` sweep (ops-toolkit yields `wrap-session` + `session-closer-hook`; the broader dev-workflow pool lives in `~/.claude/skills` + `chinhld12/claude-skills`).
 - `session-closer-hook` <-> SPEC-006 doc-update clause: `docs/specs/SPEC-006-orchestration-spine.md` DEC-002 (warn+log, promote-to-hook on signal).
 - `goal-craft` <-> the spine: `docs/specs/SPEC-006-orchestration-spine.md` (`/user:assign` goal-crafting).
 - ops-toolkit lifecycle (experiment -> harden -> distill): `~/workspace/<owner>/ops-toolkit/CLAUDE.md`.

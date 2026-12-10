@@ -6,7 +6,7 @@ marketplaces, the local `directory` marketplace (e.g. a `kit@<marketplace>` dev 
 and a big multi-plugin marketplace such as `claude-plugins-official`. It prints the exact
 command to bump each stale one.
 
-**Migrated into dwarves-kit (kit-foldin, 2026-07-05).** This tool moved here verbatim
+**Migrated into devkit (kit-foldin, 2026-07-05).** This tool moved here verbatim
 from `ops-toolkit/tools/cc-plugin-check/` (dropped the `cc-` prefix per the kit naming
 rule: kit artifacts are named by function, not by host agent). No functional change: same
 verdict logic, same CLI surface, same 27-assertion test suite, unmodified. Full design:

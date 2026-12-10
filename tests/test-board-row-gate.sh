@@ -11,11 +11,11 @@ KIT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 HOOK="$KIT_DIR/hooks/board-row-gate.sh"
 [ -r "$HOOK" ] || { echo "ERROR: hook not found at $HOOK" >&2; exit 1; }
 
-T="$(mktemp -d "${TMPDIR:-/tmp}/dwarves-kit-board-row-gate.XXXXXX")" || exit 1
+T="$(mktemp -d "${TMPDIR:-/tmp}/devkit-board-row-gate.XXXXXX")" || exit 1
 trap 'rm -rf "$T"' EXIT
 export HOME="$T/home"; mkdir -p "$HOME"
-export DWARVES_KIT_LOG_DIR="$T/logs"
-unset DWARVES_KIT_SKIP_BOARD_ROW_GATE
+export DEVKIT_LOG_DIR="$T/logs"
+unset DEVKIT_SKIP_BOARD_ROW_GATE
 # Config layers: this checkout's kit root, no operator overlay, so the default is the kit's.
 export CLAUDE_PLUGIN_ROOT="$KIT_DIR" KIT_CONFIG_ROOT="$KIT_DIR" KIT_CONFIG_OPERATOR="$T/no-operator"
 export GIT_CONFIG_GLOBAL="$T/gitconfig" GIT_CONFIG_NOSYSTEM=1
@@ -151,7 +151,7 @@ touch "$GD/MERGE_HEAD";       check "9.1 merge in progress"          allow "$R" 
 mkdir "$GD/rebase-merge";     check "9.2 rebase in progress"         allow "$R" "git commit -m 'x'";   rmdir "$GD/rebase-merge"
 touch "$GD/CHERRY_PICK_HEAD"; check "9.3 cherry-pick in progress"    allow "$R" "git commit -m 'x'";   rm -f "$GD/CHERRY_PICK_HEAD"
 check "9.4 same staged row, no special state, BLOCKS"                block "$R" "git commit -m 'x'"
-DWARVES_KIT_SKIP_BOARD_ROW_GATE=1 check "9.5 kill switch"            allow "$R" "git commit -m 'x'"
+DEVKIT_SKIP_BOARD_ROW_GATE=1 check "9.5 kill switch"            allow "$R" "git commit -m 'x'"
 NH="$T/repo-nohead"; mkdir -p "$NH/_meta"; git init -q "$NH"; row ID-001 > "$NH/$B"; git -C "$NH" add -A
 check "9.6 first commit (no HEAD) skips"                             allow "$NH" "git commit -m 'x'"
 
@@ -192,7 +192,7 @@ check "12.2 uncommitted opt-out does not apply, BLOCKS"   block "$OPT" "git comm
 git -C "$OPT" add .kit.toml; git -C "$OPT" commit -qm "chore: gate config"
 add_row "$OPT" "$B" CL-004
 check "12.3 committed opt-out passes a new row, no marker" allow "$OPT" "git commit -m 'docs: x'"
-if grep -q "OFF-BY-CONFIG | .*repo-optout | CL-004" "$DWARVES_KIT_LOG_DIR/hooks/board-row-gate.log"; then
+if grep -q "OFF-BY-CONFIG | .*repo-optout | CL-004" "$DEVKIT_LOG_DIR/hooks/board-row-gate.log"; then
   PASS=$((PASS+1)); echo "  PASS 12.4 the opt-out skip is logged OFF-BY-CONFIG"
 else FAIL=$((FAIL+1)); echo "  FAIL 12.4 no OFF-BY-CONFIG line for the opt-out repo"; fi
 echo "# edited" >> "$OPT/.kit.toml"
@@ -204,8 +204,8 @@ mkdir -p "$T/op-off"; printf '[gate]\nboard_row_gate = false\n' > "$T/op-off/kit
 KIT_CONFIG_OPERATOR="$T/op-off" check "12.7 operator overlay false turns it off machine-wide" allow "$DF" "git commit -m 'docs: x'"
 
 echo "== Log =="
-if grep -q '| BLOCKED |' "$DWARVES_KIT_LOG_DIR/hooks/board-row-gate.log" 2>/dev/null \
-   && grep -q '| MARKER |' "$DWARVES_KIT_LOG_DIR/hooks/board-row-gate.log"; then
+if grep -q '| BLOCKED |' "$DEVKIT_LOG_DIR/hooks/board-row-gate.log" 2>/dev/null \
+   && grep -q '| MARKER |' "$DEVKIT_LOG_DIR/hooks/board-row-gate.log"; then
   PASS=$((PASS+1)); echo "  PASS 10.1 blocks and marker passes are logged"
 else
   FAIL=$((FAIL+1)); echo "  FAIL 10.1 log missing BLOCKED or MARKER lines"

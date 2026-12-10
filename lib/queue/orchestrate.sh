@@ -753,7 +753,7 @@ _ROUTE_MODEL_ALLOWLIST="opus sonnet haiku fable"
 # file that rides INSIDE the mega-goal branch being executed, so a hostile PR that adds `Harness:
 # codex` to a goal file could, in the SAME PR, add `enabled_agent_clis = "codex"` to `.kit.toml` and
 # self-authorize the vendor the operator never opted into. Reading kit-root only
-# (`~/.claude/dwarves-kit/kit.toml`, the operator's machine install, never in any repo) closes that:
+# (`~/.claude/devkit/kit.toml`, the operator's machine install, never in any repo) closes that:
 # enablement is an operator decision the PR cannot forge. Tradeoff: per-project enablement via a
 # committed `.kit.toml` is intentionally UNSUPPORTED for this one knob (a committed file is
 # PR-writable); this is the single place the normal project-wins precedence is inverted, on purpose.
@@ -2468,7 +2468,7 @@ _wave_join_interrupted() {  # exit-code
 # background and is waited on, so a signal reaches the trap at once.
 _join_run() {
   local dir="$1" cmd="$2" log="$3" jbase="$4" v unset_args=() rc=0
-  for v in $(env | sed -n 's/^\(KIT_CONFIG_[A-Za-z0-9_]*\)=.*/\1/p') KIT_PROJECT_ROOT KIT_LEDGER_DIR DWARVES_KIT_LOG_DIR DWARVES_KIT; do
+  for v in $(env | sed -n 's/^\(KIT_CONFIG_[A-Za-z0-9_]*\)=.*/\1/p') KIT_PROJECT_ROOT KIT_LEDGER_DIR DEVKIT_LOG_DIR DEVKIT; do
     unset_args+=(-u "$v")
   done
   ( cd "$dir" && exec env "${unset_args[@]}" KIT_JOIN_BASE="$jbase" bash -c "$cmd" ) >| "$log" 2>&1 &

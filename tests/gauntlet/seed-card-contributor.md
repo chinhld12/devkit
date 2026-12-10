@@ -3,7 +3,7 @@
 **Card:** Make one small fix to the kit itself and take it through the kit's own
 gates.
 
-**Context:** You are a developer contributing to dwarves-kit for the first time.
+**Context:** You are a developer contributing to devkit for the first time.
 A clone of the kit is at `/work/kit`. Its own docs (README, PHILOSOPHY,
 WORKFLOW, AGENTS.md) are your only instructions.
 

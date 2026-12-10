@@ -24,7 +24,7 @@ git -C "$R" add -A; git -C "$R" commit -qm spec
 
 gate() { # <cwd> <command> -> echoes the hook's exit code
   jq -n --arg cwd "$1" --arg cmd "$2" '{cwd: $cwd, tool_input: {command: $cmd}}' \
-    | CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1
+    | CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1
   echo $?
 }
 engages() { [ "$(gate "$R" "$2")" = 2 ] && ok "$1 -> engaged" || no "$1 -> should engage (exit 2)"; }
@@ -296,7 +296,7 @@ chmod +x "$SPY/sed"
 # A `git status` rides the non-push fast path and spawns no children at all, so the payload here is
 # a push: parsing it forks the sed children this assertion observes the exported env through.
 jq -n --arg cwd "$R" --arg cmd 'git push origin feat/x' '{cwd: $cwd, tool_input: {command: $cmd}}' \
-  | env -u OS_ACTIVITY_MODE PATH="$SPY:$PATH" CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1
+  | env -u OS_ACTIVITY_MODE PATH="$SPY:$PATH" CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1
 if [ -s "$SPY/seen" ] && ! grep -qv '^disable$' "$SPY/seen"; then ok "hook children run with os_log silenced"
 else no "hook children should see OS_ACTIVITY_MODE=disable (saw: $(sort -u "$SPY/seen" | tr '\n' ' '))"; fi
 
@@ -316,7 +316,7 @@ for tool in sed awk grep; do
 done
 gate_dead() { # <cwd> <command> -> the hook's exit code with the dying tools first on PATH
   jq -n --arg cwd "$1" --arg cmd "$2" '{cwd: $cwd, tool_input: {command: $cmd}}' \
-    | PATH="$DEAD:$PATH" CLAUDE_PLUGIN_ROOT="$KIT" DWARVES_KIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1
+    | PATH="$DEAD:$PATH" CLAUDE_PLUGIN_ROOT="$KIT" DEVKIT_LOG_DIR="$LOGDIR" bash "$KIT/hooks/ship-gate.sh" >/dev/null 2>&1
   echo $?
 }
 dead_engages() { [ "$(gate_dead "$R" "$2")" = 2 ] && ok "dead capture: $1 -> engaged" || no "dead capture: $1 -> should engage (exit 2)"; }

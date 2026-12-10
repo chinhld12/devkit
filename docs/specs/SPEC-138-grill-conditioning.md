@@ -157,7 +157,7 @@ so `commands/grill.md`'s prose and this spec agree on the exact branch order.
 - [ ] Three grill fixture captures exist (proof, not shipped code): home-turf auto-skip with
   `reason=`, declared-novelty (S3) firing the interview, S2 domain-novelty firing with the
   blindspot table first.
-- [ ] One live `reason=` skip line exists in a real `~/.local/state/dwarves-kit/logs/runs/*.log`
+- [ ] One live `reason=` skip line exists in a real `~/.local/state/devkit/logs/runs/*.log`
   file, written by the new `record()` guard, and is confirmed parseable by the sibling
   `kit_gates` reader's documented tolerance (opaque reason field, no special-casing needed).
 

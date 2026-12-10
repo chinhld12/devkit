@@ -36,7 +36,7 @@
 
 set -euo pipefail
 
-# pwd -P (physical): when invoked through a symlinked install dir (~/.claude/dwarves-kit/lib),
+# pwd -P (physical): when invoked through a symlinked install dir (~/.claude/devkit/lib),
 # resolve to the real repo so ../docs/verification/task-types.md still loads.
 PROOF_GATE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 LIB_ROOT="$(cd "$PROOF_GATE_DIR/.." && pwd -P)"  # the lib/ dir; cross-subsystem siblings resolve as "$LIB_ROOT/<subsystem>/<file>"
@@ -164,13 +164,13 @@ _proof_visual_artifact() {
 
 # The command that makes the artifact, for the rows that have a producer. Both guards are file tests (an existence
 # check, never a read of module code): a shim whose module directory was deleted must not advertise a dead command.
-# The command carries the literal $DWARVES_KIT/bin/ prefix so it resolves from a consumer repo. It does not depend on
+# The command carries the literal $DEVKIT/bin/ prefix so it resolves from a consumer repo. It does not depend on
 # [modules] proof_capture: the kit ships both files whatever the toggle says.
 _proof_visual_capture() {
   [ -x "$LIB_ROOT/../bin/proof-capture" ] && [ -x "$LIB_ROOT/proof-capture/bin/proof-capture" ] || return 0
   case "$1" in
-    "ui page") echo '$DWARVES_KIT/bin/proof-capture run page <page.html|url> <out.png> --width 1280 (then --width 400 for the narrow shot)' ;;
-    "tui")     echo '$DWARVES_KIT/bin/proof-capture run tape <demo.tape> <out.gif>' ;;
+    "ui page") echo '$DEVKIT/bin/proof-capture run page <page.html|url> <out.png> --width 1280 (then --width 400 for the narrow shot)' ;;
+    "tui")     echo '$DEVKIT/bin/proof-capture run tape <demo.tape> <out.gif>' ;;
   esac
 }
 

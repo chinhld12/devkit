@@ -69,7 +69,7 @@ cat > "$STAGE2" <<EOF
 - Intent: cut inherited Opus spend by routing Explore subagents to Haiku
 - Approach: https://example.com/some-source-link
 - Tags: #u-mid #f-hi
-- Home: dwarves-kit
+- Home: devkit
 - Source: session $TODAY
 EOF
 OUT2="$(BACKLOG_STAGE_BACKLOG="$BOARD2" BACKLOG_STAGE_STAGING="$STAGE2" python3 "$ADD_BACKLOG" 1 2>&1)"; RC2=$?
@@ -115,7 +115,7 @@ cat > "$STAGE4" <<EOF
 - Intent: cut inherited Opus spend
 - Approach: switch the agentModelOverrides default tier
 - Tags: #u-mid #f-hi
-- Home: dwarves-kit
+- Home: devkit
 - Source: session $TODAY
 EOF
 OUT4="$(BACKLOG_STAGE_BACKLOG="$BOARD4" BACKLOG_STAGE_STAGING="$STAGE4" python3 "$ADD_BACKLOG" all 2>&1)"; RC4=$?
@@ -242,7 +242,7 @@ cat > "$STAGE9" <<EOF
 - Intent: promote through the consumer shim without env vars
 - Approach: parse the flag, resolve staging beside the board
 - Tags: #u-lo #f-hi
-- Home: dwarves-kit
+- Home: devkit
 - Source: session $TODAY
 EOF
 OUT9L="$(cd "$TMPD" && env -u BACKLOG_STAGE_BACKLOG -u BACKLOG_STAGE_STAGING python3 "$ADD_BACKLOG" list --backlog-file "$BOARD9" 2>&1)"

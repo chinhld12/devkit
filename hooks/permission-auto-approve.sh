@@ -9,7 +9,7 @@
 # are always allowed without scanning.
 #
 # Staged contract for Bash (first failing check falls through; each instrumented
-# fall-through emits one DWARVES_KIT_DEBUG=1 stderr line carrying its stage token):
+# fall-through emits one DEVKIT_DEBUG=1 stderr line carrying its stage token):
 #   nul-guard: a NUL byte in the decoded .tool_input.command falls through; bash
 #              $( ) drops NULs, so the scanned string would differ from the
 #              executed one. The probe is jq -e 'explode | any(. == 0)', never
@@ -56,7 +56,7 @@ TOOL=$(printf '%s' "$INPUT" | jq -r '.tool_name // empty' 2>/dev/null || true)
 CMD=$(printf '%s' "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null || true)
 
 debug() {
-  if [ "${DWARVES_KIT_DEBUG:-0}" = "1" ]; then
+  if [ "${DEVKIT_DEBUG:-0}" = "1" ]; then
     echo "[devkit:permission] $1" >&2
   fi
 }
@@ -66,7 +66,7 @@ approve() {
   exit 0
 }
 
-if [ "${DWARVES_KIT_DEBUG:-0}" = "1" ]; then
+if [ "${DEVKIT_DEBUG:-0}" = "1" ]; then
   debug "tool=$TOOL cmd=$(echo "$CMD" | head -c 80)"
 fi
 

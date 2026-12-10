@@ -6,7 +6,7 @@ entry       = "install.sh"
 created     = 2026-03-29
 version     = "2.4.0"
 
-# Consumer repos: any Dwarves project that adopts the spec-driven flow.
+# Consumer repos: any project that adopts the spec-driven flow.
 # Not bound to a specific repo; the kit is per-machine, not per-project.
 consumers   = []
 

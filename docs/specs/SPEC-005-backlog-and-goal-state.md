@@ -109,7 +109,7 @@ Formalize the bootstrapped shape:
 
 | Fork | CHOSEN | Rejected alt |
 |---|---|---|
-| Spec location | docs/specs primary (ADR-0010) + `.planning` deprecation fallback | (A) `.planning`-first precedence: reverts ADR-0010's unification. (B) env var `DWARVES_KIT_SPEC_DIR`: speculative config. (C) docs-only, no wiring: leaves the selector bug unfixed. |
+| Spec location | docs/specs primary (ADR-0010) + `.planning` deprecation fallback | (A) `.planning`-first precedence: reverts ADR-0010's unification. (B) env var `DEVKIT_SPEC_DIR`: speculative config. (C) docs-only, no wiring: leaves the selector bug unfixed. |
 | Multi-spec selection | branch-match, else emit ambiguous (never guess) | (A) highest-SPEC-NNN-wins: picks the wrong spec whenever >1 DRAFT exists (the current state). (B) tie to goal pointer: over-couples SPEC-005 to SPEC-006. |
 | Goal piece scope | ship the draft-store CONTRACT only; command + rendering -> SPEC-006 | (A) ship `/user:goals` now: phantom feature (consumer unbuilt), fails 2-phase gate. (B) reimplement `/goal`: shadows the built-in. |
 | Backlog home | promote `_meta/BACKLOG.md` to active queue | (A) a second root queue file: two stores to sync. (B) derive from git+spec status only: no durable queue for unspecced items. |
@@ -203,7 +203,7 @@ One-sentence descriptions (gate 4):
 - Reimplementing or shadowing the built-in `/goal`.
 - Committing goal drafts to git (intentionally ephemeral/per-machine).
 - Re-introducing `.planning/`-first precedence or migrating away from the unified `docs/specs/` (ADR-0010 stands; ADR-0002 superseded).
-- A `DWARVES_KIT_SPEC_DIR` env var (speculative config).
+- A `DEVKIT_SPEC_DIR` env var (speculative config).
 - Multi-session concurrent active goals (the kit is one-session).
 
 ## Decision Log

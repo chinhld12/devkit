@@ -161,7 +161,7 @@ out="$(_report '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 ac
 chk "a FILED verdict fails, wrap never mints a board row" "$([ "$rc" -eq 1 ] && echo 0 || echo 1)"
 chk_has "the FILED finding names the retired verdict" "$out" "uses a retired verdict"
 
-out="$(_report '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)' | sed 's|^\*\*Built:\*\* .*|**Built:** NOTE remerge ENHANCE dwarves-kit bin/wrap merge: PROSE-ONLY: the verb already re-merges under the union driver, nothing was missing, memory note written|' | bash "$LINT" 2>&1)"; rc=$?
+out="$(_report '✅ **Needs you:** NOTHING (walked: digest 3 replies, miner 1 action)' | sed 's|^\*\*Built:\*\* .*|**Built:** NOTE remerge ENHANCE devkit bin/wrap merge: PROSE-ONLY: the verb already re-merges under the union driver, nothing was missing, memory note written|' | bash "$LINT" 2>&1)"; rc=$?
 chk "a NOTE verdict on a prose-only candidate passes" "$([ "$rc" -eq 0 ] && echo 0 || echo 1)"
 
 # A precedent hit that already does the whole job. Nothing is missing in the tool; the path

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # bin/wrap -- STABLE consumer entrypoint for the wrap subsystem.
 #
-# Consumers reference THIS stable path, never a deep `$DWARVES_KIT/lib/wrap/<file>.sh`
+# Consumers reference THIS stable path, never a deep `$DEVKIT/lib/wrap/<file>.sh`
 # path. Forwards to the wrap subsystem entry, which owns the verb grammar.
 #
 # Usage:

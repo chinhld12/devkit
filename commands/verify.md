@@ -136,9 +136,9 @@ By lane, once per verify run:
   contract "<task>"` prints it under the same flag).
 
 Make the image with the module that ships for it: for a page,
-`$DWARVES_KIT/bin/proof-capture run page <page.html|url> <out.png> --width 1280`
+`$DEVKIT/bin/proof-capture run page <page.html|url> <out.png> --width 1280`
 (then `--width 400` for the narrow shot); for a terminal session,
-`$DWARVES_KIT/bin/proof-capture run tape <demo.tape> <out.gif>`. The `capture:`
+`$DEVKIT/bin/proof-capture run tape <demo.tape> <out.gif>`. The `capture:`
 line of `proof-gate.sh contract` prints the same command. It runs headless on a
 throwaway profile and writes one file. A tape runs its commands as
 you, so read it before you run it, and `ttyd` runs a local terminal server while it

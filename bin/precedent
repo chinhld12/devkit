@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # bin/precedent -- STABLE consumer entrypoint for the precedent subsystem.
 #
-# Consumers reference THIS stable path, never a deep `$DWARVES_KIT/lib/precedent/<file>.sh`
+# Consumers reference THIS stable path, never a deep `$DEVKIT/lib/precedent/<file>.sh`
 # path. Forwards to the precedent subsystem entry, which owns the verb grammar.
 #
 # Usage:

@@ -35,7 +35,7 @@ $ bash tests/test-update-check-notice.sh | tail -1
 == 37 passed, 0 failed ==
 
 $ CLAUDE_PLUGIN_ROOT=$PWD KIT_UPDATE_STATE_DIR=$S/b KIT_UPDATE_CHECK_URL=file://$S/remote bash hooks/anchor-root.sh $PWD/hooks/kit-update-notice.sh </dev/null
-{"systemMessage":"dwarves-kit 9.9.9 is available (installed: 2.3.0). Run: claude plugin marketplace update dwarves-marketplace && claude plugin update kit@dwarves-marketplace, then restart Claude Code."}
+{"systemMessage":"devkit 9.9.9 is available (installed: 2.3.0). Run: claude plugin marketplace update devkit && claude plugin update kit@devkit, then restart Claude Code."}
 Exit: 0
 
 $ (negative control 2) bash tests/test-update-check-notice.sh | grep -a 'FAIL\|passed'

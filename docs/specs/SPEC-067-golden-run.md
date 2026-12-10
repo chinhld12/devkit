@@ -17,7 +17,7 @@ loop silently.
 ## Decision
 
 `tests/test-e2e.sh`, a third suite run by CI: build a temp world (repo with a board +
-marker, isolated DWARVES_KIT_LOG_DIR), walk ONE task through the whole loop (board pull
+marker, isolated DEVKIT_LOG_DIR), walk ONE task through the whole loop (board pull
 -> classify both axes -> START with the full routing tuple -> plan announces the road ->
 progress opens at step 1 -> grill/think/spec/test-plan(skip-with-reason)/build/review/
 docs/ship -> check), then assert the three read surfaces tell the SAME story:

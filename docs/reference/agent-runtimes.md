@@ -71,7 +71,7 @@ For `secrets-guard.sh` on `PreToolUse`, `anchor-root.sh` also extracts candidate
 
 ### Codex SHA-256 trust pinning (`lib/codex/repin.sh`)
 
-Every command in `hooks/codex-hooks.json` verifies the SHA-256 digests of `hooks/anchor-root.sh`, `hooks/entry-normalize.jq`, and its target guard script before calling `exec`. Modified hook code exits `2` (`dwarves-kit: trusted hook content changed`) until a maintainer runs `bash lib/codex/repin.sh` and the owner re-trusts the updated command strings in Codex `/hooks`. `bash lib/codex/repin.sh check` verifies pin freshness in tests.
+Every command in `hooks/codex-hooks.json` verifies the SHA-256 digests of `hooks/anchor-root.sh`, `hooks/entry-normalize.jq`, and its target guard script before calling `exec`. Modified hook code exits `2` (`devkit: trusted hook content changed`) until a maintainer runs `bash lib/codex/repin.sh` and the owner re-trusts the updated command strings in Codex `/hooks`. `bash lib/codex/repin.sh check` verifies pin freshness in tests.
 
 ## Portable skills (`.agents/skills/`)
 

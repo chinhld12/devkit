@@ -2,7 +2,7 @@
 # test-orchestrate-orca.sh
 # Pins the opt-in Orca backend of lib/queue/orchestrate.sh against the stub in
 # tests/fixtures/orca-stub/. Every case is hermetic: a temp git repo with a local bare origin, a
-# temp state dir for the stub, a temp DWARVES_KIT_LOG_DIR. The live Orca runtime is never touched.
+# temp state dir for the stub, a temp DEVKIT_LOG_DIR. The live Orca runtime is never touched.
 # Each case prints `PASS <name>` or `FAIL <name>: ...`; the suite ends with a Results line.
 set -uo pipefail
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -12,7 +12,7 @@ passed=0; failed=0; cfail=0; cname=""; cdetail=""
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/kit.XXXXXX")" || exit 1
 trap 'rm -rf "$TMP"' EXIT
-export DWARVES_KIT_LOG_DIR="$TMP/kitlogs" CLAUDE_FLAGS="" TIER4_CLOSE=0 WAVE_CAP=2 ORCA_POLL_SECS=0
+export DEVKIT_LOG_DIR="$TMP/kitlogs" CLAUDE_FLAGS="" TIER4_CLOSE=0 WAVE_CAP=2 ORCA_POLL_SECS=0
 
 case_begin() { cname="$1"; cfail=0; cdetail=""; }
 # A failed assertion prints its detail line AND keeps it for the FAIL line: tests/run-all.sh keeps only the

@@ -375,7 +375,7 @@ Negative control: `lib/gate/negctl.sh` mutates the `land` trigger so the CONFLIC
 
 ### Live sample: the PR `mergeable` field
 
-Read-only, `dwarvesf/dwarves-kit`, 2026-09-30:
+Read-only, `chinhld12/devkit`, 2026-09-30:
 
 ```
 $ gh pr view 444 --json number,mergeable,mergeStateStatus,headRefOid,baseRefName

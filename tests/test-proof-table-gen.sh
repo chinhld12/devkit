@@ -25,12 +25,12 @@ assert_eq() { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1 (expected '$3', got
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/kit-proof-table-gen.XXXXXX")" || exit 1
 trap 'rm -rf "$WORK"' EXIT
-export DWARVES_KIT_LOG_DIR="$WORK/logs"
+export DEVKIT_LOG_DIR="$WORK/logs"
 # Lane data (which gates a lane requires) layers the operator overlay over kit.toml. Pin the
 # overlay to a dir with no kit.toml so the expected Covered/Uncovered sets are the kit
 # defaults on every machine, not whatever the operator loosened locally (e.g. review light).
 export KIT_CONFIG_OPERATOR="$WORK/no-operator"
-mkdir -p "$DWARVES_KIT_LOG_DIR/runs"
+mkdir -p "$DEVKIT_LOG_DIR/runs"
 # SPEC-134/goal-11: the generator now confines its output under
 # realpath(KIT_ROOT/docs/verification/generated). Point KIT_ROOT at a throwaway root so
 # explicit out-paths land in a real docs/verification/generated (exercising the confinement)
@@ -43,8 +43,8 @@ mkdir -p "$RUNS"
 echo "=== T1/T6: round-trip + coverage-delta (lane known) ==="
 # ============================================================
 RID1="fixture-known"
-cat > "$DWARVES_KIT_LOG_DIR/runs/$RID1.log" <<'EOF'
-2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=dwarves-kit
+cat > "$DEVKIT_LOG_DIR/runs/$RID1.log" <<'EOF'
+2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=devkit
 2026-07-04T09:00:01Z | GATE | spec | ran | spec authored
 2026-07-04T09:00:02Z | GATE | build | ran | implemented
 2026-07-04T09:00:03Z | GATE | ship | skipped | held for review
@@ -66,8 +66,8 @@ echo ""
 echo "=== T2: additive-tolerance, OUTCOME markers present (SPEC-129 real 01 shape) ==="
 # ============================================================
 RID2="fixture-outcomes"
-cat > "$DWARVES_KIT_LOG_DIR/runs/$RID2.log" <<'EOF'
-2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=dwarves-kit
+cat > "$DEVKIT_LOG_DIR/runs/$RID2.log" <<'EOF'
+2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=devkit
 2026-07-04T09:00:01Z | GATE | spec | ran | spec authored
 2026-07-04T09:00:02Z | GATE | build | ran | implemented
 2026-07-04T09:00:01Z | OUTCOME | spec | start | at=1000
@@ -84,8 +84,8 @@ expect "T2: build row populates caught=true dur=43 from real 01 start/end pair" 
 
 # same fixture, add a phase with NO outcome line -> that row degrades to n/a per-row
 RID2B="fixture-outcomes-partial"
-cat > "$DWARVES_KIT_LOG_DIR/runs/$RID2B.log" <<'EOF'
-2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=dwarves-kit
+cat > "$DEVKIT_LOG_DIR/runs/$RID2B.log" <<'EOF'
+2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=devkit
 2026-07-04T09:00:01Z | GATE | spec | ran | spec authored
 2026-07-04T09:00:03Z | GATE | ship | ran | opened PR
 2026-07-04T09:00:01Z | OUTCOME | spec | start | at=500
@@ -100,8 +100,8 @@ expect "T2: per-row degrade -- a phase with no OUTCOME line gets n/a, not a cras
 # same shape, but the end line omits dur_s= (defensive case) -> duration falls back to
 # the end.at - start.at epoch delta, the same arithmetic outcome()'s own emitter uses
 RID2C="fixture-outcomes-fallback-duration"
-cat > "$DWARVES_KIT_LOG_DIR/runs/$RID2C.log" <<'EOF'
-2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=dwarves-kit
+cat > "$DEVKIT_LOG_DIR/runs/$RID2C.log" <<'EOF'
+2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=devkit
 2026-07-04T09:00:01Z | GATE | spec | ran | spec authored
 2026-07-04T09:00:01Z | OUTCOME | spec | start | at=100
 2026-07-04T09:00:01Z | OUTCOME | spec | end | at=145 caught=true
@@ -141,7 +141,7 @@ echo ""
 echo "=== T7: coverage-delta, lane unknown (no START line) ==="
 # ============================================================
 RID7="fixture-no-start"
-cat > "$DWARVES_KIT_LOG_DIR/runs/$RID7.log" <<'EOF'
+cat > "$DEVKIT_LOG_DIR/runs/$RID7.log" <<'EOF'
 2026-07-04T09:00:01Z | GATE | spec | ran | spec authored
 EOF
 OUT7="$RUNS/out7.md"
@@ -169,8 +169,8 @@ echo ""
 echo "=== T9: an override row's writer tag stays out of the reason cell ==="
 # ============================================================
 RID9="fixture-via"
-cat > "$DWARVES_KIT_LOG_DIR/runs/$RID9.log" <<'EOF'
-2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=dwarves-kit
+cat > "$DEVKIT_LOG_DIR/runs/$RID9.log" <<'EOF'
+2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=devkit
 2026-07-04T09:00:01Z | GATE | spec | override | wrote it in the PR | via=plan
 2026-07-04T09:00:02Z | GATE | build | override | a note | via=hand
 EOF
@@ -186,8 +186,8 @@ echo ""
 echo "=== T10: coverage follows each phase's LATEST row, as check() does ==="
 # ============================================================
 RID10="fixture-latest"
-cat > "$DWARVES_KIT_LOG_DIR/runs/$RID10.log" <<'EOF'
-2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=dwarves-kit
+cat > "$DEVKIT_LOG_DIR/runs/$RID10.log" <<'EOF'
+2026-07-04T09:00:00Z | START | lane=normal classified=normal type=spec-feature repo=devkit
 2026-07-04T09:00:01Z | GATE | validate | ran | first pass
 2026-07-04T09:00:02Z | GATE | validate | rejected | NEEDS-REVISION: 1 critical
 2026-07-04T09:00:03Z | GATE | spec | skipped | not needed

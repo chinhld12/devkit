@@ -28,7 +28,7 @@ A full-lane branch rarely ends on its feature commit -- the last commit is typic
 docs/chore follow-up (proof, changelog, spec-status flip, `docs/FEATURES.md` regeneration), or,
 independently, a later fixup commit of the same type as the original change:
 
-- dwarves-kit #771's branch committed `feat(...)` first, then a `docs(...)` step, then a
+- devkit #771's branch committed `feat(...)` first, then a `docs(...)` step, then a
   `fix(...)` review follow-up as its tip. `git log -1` read the tip and landed the PR (and the
   squash-merge commit on master) as `fix(spec-validate): drop the stale advisory count,
   disclaim reviewer 3`, the review follow-up's own subject, not the branch's actual first
@@ -128,7 +128,7 @@ the parts worth a table.
 
 | Approach | Why not / why |
 |---|---|
-| Newest-first scan, skip docs/chore/test, first match wins | Rejected: dwarves-kit #771 is exactly this failure in a new shape -- the branch's tip was itself a `fix(...)` commit (a review follow-up), which no docs/chore/test filter would skip, so a newest-first scan would still pick the review follow-up's subject over the original `feat(...)` commit's. Oldest-first matches the full-lane shape SPEC-323 already documented (spec commit first, feature commit next) and picks the FIRST substantive change, which is the one worth naming the PR after, whether the tip is housekeeping or a later same-type commit. |
+| Newest-first scan, skip docs/chore/test, first match wins | Rejected: devkit #771 is exactly this failure in a new shape -- the branch's tip was itself a `fix(...)` commit (a review follow-up), which no docs/chore/test filter would skip, so a newest-first scan would still pick the review follow-up's subject over the original `feat(...)` commit's. Oldest-first matches the full-lane shape SPEC-323 already documented (spec commit first, feature commit next) and picks the FIRST substantive change, which is the one worth naming the PR after, whether the tip is housekeeping or a later same-type commit. |
 | Reuse `commands/wrap.md`'s literal `--fill-first` gh flag inside `cmd_land` | Not viable as-is: SPEC-323 found that on a full-lane branch the FIRST commit is the spec (typically `docs(spec): ...`), not the feature -- exactly why that spec gave the full-lane draft command an explicit `--title` instead of `--fill-first`. `cmd_land` lands the same full-lane branches, so a bare `--fill-first` would take the spec commit's subject, not the feature's; `cmd_land` needs its own housekeeping-skipping walk, not gh's plain "first commit" rule. |
 | A `feat`/`fix`/`refactor` PICK allow-list (skip anything that is not one of those three named types) | Rejected: an unlisted-but-real type (`perf:`, `ci:`, `build:`, or any type this repo's history has not used yet) would fail the PICK test and fall through exactly like a housekeeping commit, right back into the removed last-commit bug for any branch whose feature step used a type this list forgot. The chosen shape inverts it: `docs`/`chore`/`test` is a SKIP allow-list, so a non-conventional or unlisted-type subject defaults to "counts as the feature" and is never silently treated as housekeeping. |
 | Fall back to the branch's LAST commit (today's behavior) when every commit ahead is housekeeping | Rejected: that is precisely the bug. The spec's contract instead falls back to the FIRST non-merge commit ahead in that case -- still not perfect (an all-housekeeping branch has no real "feature commit" to name), but the first commit is closer to "what this branch is about" than the last, and matches SPEC-323's own BUILD/FINISH precedent (`--fill-first` takes the first commit). |
@@ -207,7 +207,7 @@ child's own commits remain ahead), or simply pass an explicit `--title`.
 
 ## Decision Log
 
-- Oldest-first walk (not newest-first) because dwarves-kit #771's own failure was a LATER
+- Oldest-first walk (not newest-first) because devkit #771's own failure was a LATER
   same-type (`fix(...)`) commit outranking the original feature commit, which a
   housekeeping-only filter would never catch from the newest end; oldest-first also matches the
   full-lane branch shape SPEC-323 already established (spec commit, then feature commit, then

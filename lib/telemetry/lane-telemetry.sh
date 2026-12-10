@@ -23,7 +23,7 @@
 #                                    (: `report`'s failure-policy breakdown, when present)
 # A run with no START line surfaces as lane "?" (an untracked run is itself a signal).
 #
-# DWARVES_KIT_LOG_DIR overrides the log root (tests point it at a fixture copy).
+# DEVKIT_LOG_DIR overrides the log root (tests point it at a fixture copy).
 set -euo pipefail
 
 KIT_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -16,7 +16,7 @@
 #                drifted into a forgery hole, and the old grep matched their own definitions)
 #                and NEVER writes a board directly (ADR-0034 decision 1 / SPEC-200 I1).
 # C6  ROOT       every module that persists state resolves it through lib/telemetry/kit-log-dir.sh
-#                (SPEC-097), never a hardcoded ~/.claude/dwarves-kit/logs.
+#                (SPEC-097), never a hardcoded ~/.claude/devkit/logs.
 # C7  PORTABLE   no test reaches for a tool CI does not have (rg/fd/sd/jq...): a missing binary
 #                turns a lint into a VACUOUS PASS (this exact bug shipped, 2026-07-14).
 # C8  CI         every .github/workflows/*.yml is valid: an unquoted step name carrying ": "
@@ -277,7 +277,7 @@ echo "== C6 root: persistence resolves through kit-log-dir.sh =="
 # convention), so filtering to *.sh/*.py skipped 10 of them, including two this PR touches
 # (review finding). Exclude only docs.
 hardcoded="$(grep -rn --exclude='*.md' --exclude-dir=.venv --exclude-dir=tests \
-             '\.claude/dwarves-kit/logs' lib 2>/dev/null \
+             '\.claude/devkit/logs' lib 2>/dev/null \
              | grep -v 'kit-log-dir.sh' | grep -vE ':[0-9]+:[[:space:]]*#' | cut -d: -f1 | sort -u || true)"
 chk "no module hardcodes the pre-SPEC-097 log root" "$hardcoded"
 
@@ -415,8 +415,8 @@ printf 'echo row | tee -a "$BACKLOG_FILE"\n' > "$TMP/nc/lib/autofile.sh"
 grep -qE 'tee[[:space:]]+-a[^|]*BACKLOG' "$TMP/nc/lib/autofile.sh" && ok "C5b: the tee -a board-append shape is detectable" || bad "C5b vacuous"
 
 # C6: hardcoded log root in an EXTENSIONLESS executable (the kit's own house style)
-printf '#!/usr/bin/env bash\nLOG=$HOME/.claude/dwarves-kit/logs/x.log\n' > "$TMP/nc/bin/extensionless"; chmod +x "$TMP/nc/bin/extensionless"
-[ -n "$(grep -rn --exclude='*.md' '\.claude/dwarves-kit/logs' "$TMP/nc" 2>/dev/null | grep -vE ':[0-9]+:[[:space:]]*#')" ] \
+printf '#!/usr/bin/env bash\nLOG=$HOME/.claude/devkit/logs/x.log\n' > "$TMP/nc/bin/extensionless"; chmod +x "$TMP/nc/bin/extensionless"
+[ -n "$(grep -rn --exclude='*.md' '\.claude/devkit/logs' "$TMP/nc" 2>/dev/null | grep -vE ':[0-9]+:[[:space:]]*#')" ] \
   && ok "C6 catches a hardcode in an extensionless executable" || bad "C6 vacuous on extensionless files"
 
 # C7: a non-portable tool with NO dash-flag (the form the first cut missed)

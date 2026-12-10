@@ -16,7 +16,7 @@ printf '%s' "$CMD" | head -n 1 | tr ';&|' '\n' \
 
 SID=$(printf '%s' "$INPUT" | jq -r '.session_id // empty' 2>/dev/null || true)
 case "$SID" in ''|*[!A-Za-z0-9_-]*) SID=default ;; esac   # a payload id must never traverse the path
-kit_home="$HOME/.claude/devkit"; [ -d "$kit_home/lib" ] || kit_home="$HOME/.claude/dwarves-kit"   # the old root until install.sh fills devkit
+kit_home="$HOME/.claude/devkit"
 LEDGER="${CLAUDE_PLUGIN_ROOT:-$kit_home}/lib/ledger/ledger.sh"
 [ -r "$LEDGER" ] || exit 0
 # shellcheck source=lib/ledger/ledger.sh

@@ -2,7 +2,7 @@
 # test-gate-ledger-report.sh -- ID-445: `gate-ledger.sh report --period week|month` cross-cutting
 # markdown report. Aggregates runs/*.log whose START falls in the window into a table + totals.
 #
-# Isolation: every case runs under a fresh DWARVES_KIT_LOG_DIR so the real machine corpus is
+# Isolation: every case runs under a fresh DEVKIT_LOG_DIR so the real machine corpus is
 # never touched.
 #
 # Run: bash tests/test-gate-ledger-report.sh   (exit 0 = all AC green)
@@ -23,7 +23,7 @@ cleanup() { local d; for d in "${TMPS[@]:-}"; do [ -n "$d" ] && rm -rf "$d" 2>/d
 trap cleanup EXIT
 
 LOGD=""
-gl() { env DWARVES_KIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
+gl() { env DEVKIT_LOG_DIR="$LOGD" bash "$GL" "$@"; }
 new_log() { LOGD="$(_mk)/logs"; mkdir -p "$LOGD/runs"; }
 
 echo "=== gate-ledger report (ID-445) ==="
@@ -32,7 +32,7 @@ echo "=== gate-ledger report (ID-445) ==="
 # C1: a run inside the window shows up in the table with its ran/skipped counts.
 # ---------------------------------------------------------------------------
 new_log
-gl start r1 full full spec spec dwarves-kit >/dev/null 2>&1
+gl start r1 full full spec spec devkit >/dev/null 2>&1
 gl record r1 spec ran >/dev/null 2>&1
 gl record r1 build ran >/dev/null 2>&1
 gl record r1 review skipped >/dev/null 2>&1
@@ -40,7 +40,7 @@ gl record r1 review skipped >/dev/null 2>&1
 OUT="$(gl report --period week)"
 { trap '' PIPE; echo "$OUT" 2>/dev/null || :; } | grep -q '^| rid | lane | repo | gates_ran | gates_skipped |$' \
   && assert "C1 markdown table header" 0 || assert "C1 markdown table header (got: $(echo "$OUT" | sed -n '3p'))" 1
-{ trap '' PIPE; echo "$OUT" 2>/dev/null || :; } | grep -q '^| r1 | full | dwarves-kit | 2 | 1 |$' \
+{ trap '' PIPE; echo "$OUT" 2>/dev/null || :; } | grep -q '^| r1 | full | devkit | 2 | 1 |$' \
   && assert "C1 r1 row: 2 ran 1 skipped" 0 || assert "C1 r1 row (got: $(echo "$OUT" | grep '| r1 |'))" 1
 { trap '' PIPE; echo "$OUT" 2>/dev/null || :; } | grep -q '\*\*Totals:\*\* 1 runs, 2 gates ran, 1 gates skipped' \
   && assert "C1 totals line" 0 || assert "C1 totals line (got: $(echo "$OUT" | grep Totals))" 1
@@ -58,7 +58,7 @@ FULL="$(gl report --period week --lane full)"
 # C3: a run OLDER than the window is excluded (backdate its START line's timestamp).
 # ---------------------------------------------------------------------------
 new_log
-gl start rold full full spec spec dwarves-kit >/dev/null 2>&1
+gl start rold full full spec spec devkit >/dev/null 2>&1
 gl record rold spec ran >/dev/null 2>&1
 OLD_ISO="$(date -v-40d -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -d '-40 days' +%Y-%m-%dT%H:%M:%SZ)"
 sed -i.bak "1s/^[^ ]*/$OLD_ISO/" "$LOGD/runs/rold.log" && rm -f "$LOGD/runs/rold.log.bak"

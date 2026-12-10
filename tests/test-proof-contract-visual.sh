@@ -24,7 +24,7 @@ fail(){ total=$((total+1)); echo "FAIL $*"; fails=$((fails+1)); }
 TMPD="$(mktemp -d "${TMPDIR:-/tmp}/dk-vp-contract.XXXXXX")" || exit 1
 trap 'rm -rf "$TMPD"' EXIT
 
-# Pin every config layer: the operator's real ~/.config/dwarves-kit/kit.toml and the
+# Pin every config layer: the operator's real ~/.config/devkit/kit.toml and the
 # installed kit-root kit.toml must never leak a proof.visual value into this suite.
 export KIT_CONFIG_ROOT="$TMPD/kit-root" KIT_CONFIG_OPERATOR="$TMPD/no-operator"
 mkdir -p "$KIT_CONFIG_ROOT"
@@ -63,7 +63,7 @@ D="$(proj on true)"
 OUT="$(contract "$D" "redesign the settings page UI")"
 CLINE="$(printf '%s\n' "$OUT" | grep '^capture:' || true)"
 VLINE="$(printf '%s\n' "$OUT" | grep '^visual:' || true)"
-printf '%s' "$CLINE" | grep -qF '$DWARVES_KIT/bin/proof-capture run page' \
+printf '%s' "$CLINE" | grep -qF '$DEVKIT/bin/proof-capture run page' \
   && pass "ui page: capture: line names run page ($CLINE)" \
   || fail "ui page: want a capture: line with run page, got [$CLINE]"
 [ "$VLINE" = "visual: before + after screenshots, desktop and 400px" ] \

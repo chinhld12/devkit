@@ -2,7 +2,7 @@
 # bin/queue -- STABLE consumer entrypoint for the queue subsystem (every subsystem
 # gets its bin entry).
 #
-# Consumers reference THIS stable path, never a deep `$DWARVES_KIT/lib/queue/<file>.sh`
+# Consumers reference THIS stable path, never a deep `$DEVKIT/lib/queue/<file>.sh`
 # path, so an internal lib reorg never breaks them again. Forwards to the overnight
 # queue launcher, which owns the verb grammar.
 #

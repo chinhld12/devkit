@@ -1,6 +1,6 @@
 # Verification: chinhld12-devkit-urls
 
-Update live repository URLs, plugin manifests, badges, security contact target, runtime and contributor-harness docs, repokit metadata and Cursor rule mirror, adopt pointer template (`agents-known.sha256` preserved), webcheck User-Agent, and test defaults from `dwarvesf/dwarves-kit` to `chinhld12/devkit` (merge after repository transfer; marketplace `dwarves-marketplace` and private `dwarvesf/dwarves-kit-internal` retained).
+Update live repository URLs, plugin manifests, badges, security contact target, runtime and contributor-harness docs, repokit metadata and Cursor rule mirror, adopt pointer template (`agents-known.sha256` preserved), webcheck User-Agent, and test defaults from `chinhld12/devkit` to `chinhld12/devkit` (merge after repository transfer; marketplace `devkit` and private `chinhld12/devkit-internal` retained).
 
 ## Green run
 ```
@@ -38,7 +38,7 @@ Passed: 43 / 44
 Failed: 1
 Verdict: RED, as expected
 ```
-Broke via `bash scripts/negctl.sh "bash tests/test-meta-contract.sh" "git checkout origin/master -- examples/hello-spec/AGENTS.md"` (changed `examples/hello-spec/AGENTS.md` back to `dwarvesf/dwarves-kit`, causing `test-meta-contract.sh` to fail on pointer drift against `lib/adopt/AGENTS.pointer.md`). Restored with `git checkout`; the tree is clean and the test is green again (exit 0).
+Broke via `bash scripts/negctl.sh "bash tests/test-meta-contract.sh" "git checkout origin/master -- examples/hello-spec/AGENTS.md"` (changed `examples/hello-spec/AGENTS.md` back to `chinhld12/devkit`, causing `test-meta-contract.sh` to fail on pointer drift against `lib/adopt/AGENTS.pointer.md`). Restored with `git checkout`; the tree is clean and the test is green again (exit 0).
 
 ## Not proven
 - Live resolution of `https://github.com/chinhld12/devkit` (verified only after the owner executes the GitHub repository transfer and rename).
