@@ -57,7 +57,7 @@ echo "--- land_nondraft_stale_codex_pin: the REAL ship-gate blocks a non-draft l
 nd_build ng3
 # The fixture commits carry t@t, which the real gate's identity arm refuses before it reaches
 # the pin arm: give the branch a real identity first.
-git -C "$ND_WT" config user.email dev@example.com; git -C "$ND_WT" config user.name dev
+git -C "$ND_WT" config user.email dev@devkit.dev; git -C "$ND_WT" config user.name dev
 git -C "$ND_WT" rebase -q main --exec 'git commit -q --amend --no-edit --reset-author' >/dev/null 2>&1
 mkdir -p "$ND_WT/lib/codex" "$ND_WT/hooks"
 cp "$KIT_DIR/lib/codex/repin.sh" "$ND_WT/lib/codex/repin.sh"

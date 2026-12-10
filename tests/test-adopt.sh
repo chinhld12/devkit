@@ -571,20 +571,8 @@ fi
 # T4e: a repo that holds the previous pointer (unconditional rules) is recognised by hash: a notice
 # plus a swap only on --refresh --swap-agents; the same file with an edit is left alone.
 P4E="$(newrepo)"
-cat > "$P4E/AGENTS.md" <<'OLDPTR'
-<!-- kit:agents-pointer v1 -->
-# AGENTS.md
-
-This repo uses devkit. Full contract, advisory (nothing forces you to read it, read it before your first task): ~/.claude/devkit/AGENTS.md or https://github.com/chinhld12/devkit/blob/master/AGENTS.md
-
-Rules that hold without it:
-1. Size the work: tiny, normal or full. Full when it touches auth, authz, hooks, data model, data loss, audit or security, an external provider, an API contract, or a migration.
-2. A change to behavior or state needs a recorded proof of done under docs/verification/ before you push.
-3. Work on a branch and open a PR. Never push to main.
-4. Stop and ask a human before: an architecture or interface change, which file is canonical, weakening a test or guardrail, a lighter lane, secrets or access.
-
-No kit on this machine: the rules still apply, nothing enforces them. Ask a human to install it: clone https://github.com/chinhld12/devkit, review install.sh, then run it (never pipe it to a shell)
-OLDPTR
+P4PREV="$(git log --format=%H -n2 -- lib/adopt/AGENTS.pointer.md | sed -n 2p)"
+[ -n "$P4PREV" ] && git show "$P4PREV:lib/adopt/AGENTS.pointer.md" > "$P4E/AGENTS.md"
 P4F="$(newrepo)"; cp "$P4E/AGENTS.md" "$P4F/AGENTS.md"; printf 'TEAM-EDIT\n' >> "$P4F/AGENTS.md"; cp "$P4F/AGENTS.md" "$P4F/AGENTS.before"
 O4e1="$(bash lib/adopt.sh --refresh "$P4E" 2>&1)"
 cp "$P4E/AGENTS.md" "$P4E/AGENTS.before"

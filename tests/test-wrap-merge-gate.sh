@@ -27,7 +27,7 @@ mg_build() {
   local name="$1" work="$TMPD/mg-work-$1"
   mkdir -p "$work"; git -C "$work" init -q; gitc "$work"
   # The real gate refuses the t@t fixture identity before it reaches the arm under test.
-  git -C "$work" config user.email dev@example.com; git -C "$work" config user.name dev
+  git -C "$work" config user.email dev@devkit.dev; git -C "$work" config user.name dev
   git -C "$work" symbolic-ref HEAD refs/heads/main
   printf 'base\n' > "$work/a.txt"
   git -C "$work" add -A; git -C "$work" commit -qm base
@@ -87,7 +87,7 @@ chk "merge_gate_missing: no pr merge call" "$([ "$(mg_merged)" -eq 1 ]; echo $?)
 echo "--- merge_stale_codex_pin: the REAL ship-gate blocks a merge of a head with a stale codex pin"
 mg_build g4
 WK="$TMPD/mg-wk-g4"; git clone -q "$TMPD/mg-bare-g4" "$WK"; gitc "$WK"
-git -C "$WK" config user.email dev@example.com; git -C "$WK" config user.name dev
+git -C "$WK" config user.email dev@devkit.dev; git -C "$WK" config user.name dev
 git -C "$WK" checkout -q feat/gate
 mkdir -p "$WK/lib/codex" "$WK/hooks"
 cp "$KIT_DIR/lib/codex/repin.sh" "$WK/lib/codex/repin.sh"
@@ -117,7 +117,7 @@ echo "--- merge_adopted_no_local_branch: in an adopted repo the gate reads HEAD,
 mg_build_adopted() { # mg_build_adopted <name> [bad] -- adopted repo; with "bad" the PR head carries a fixture identity
   local name="$1" bad="${2:-}" work="$TMPD/mg-work-$1"
   mkdir -p "$work/docs/verification"; git -C "$work" init -q; gitc "$work"
-  git -C "$work" config user.email dev@example.com; git -C "$work" config user.name dev
+  git -C "$work" config user.email dev@devkit.dev; git -C "$work" config user.name dev
   git -C "$work" symbolic-ref HEAD refs/heads/main
   printf 'marker\n' > "$work/docs/verification/README.md"; printf 'base\n' > "$work/a.txt"
   # Fail-closed push parsing applies only where the default branch carries lane_gates = true.
