@@ -1,6 +1,6 @@
 # Verification: concurrent check cache writes dropped entries
 
-Observed on `@chinhld12/devkit` `master` CI run `47962023395` (`f6d8d732`, `test (ubuntu-latest, shard 3/5)`): `test-wave5-ax-ledger.sh` failed with `FAIL 12 concurrent checks keep all 12 cache entries (got 10)`. A follow-up CI run (`47976182350`, `902ae92a`, `ubuntu-26.04`) failed both `12 concurrent checks` (`got 11`) and `6 concurrent writers reclaiming a dead lock` (`got 5`).
+Observed on `chinhld12/devkit` `master` CI run `47962023395` (`f6d8d732`, `test (ubuntu-latest, shard 3/5)`): `test-wave5-ax-ledger.sh` failed with `FAIL 12 concurrent checks keep all 12 cache entries (got 10)`. A follow-up CI run (`47976182350`, `902ae92a`, `ubuntu-26.04`) failed both `12 concurrent checks` (`got 11`) and `6 concurrent writers reclaiming a dead lock` (`got 5`).
 
 ## Cause
 

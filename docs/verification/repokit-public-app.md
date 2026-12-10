@@ -1,6 +1,6 @@
 # Verification: repokit-public-app
 
-Config-only change (`chore/repokit-public-app`, off `origin/master` `767354b3`): no visible surface. `repokit.toml` moves from `team-private` to the `public-app` profile that repokit shipped in @chinhld12/repokit `5898fd4` and hardened in `9fd8509`.
+Config-only change (`chore/repokit-public-app`, off `origin/master` `767354b3`): no visible surface. `repokit.toml` moves from `team-private` to the `public-app` profile that repokit shipped in chinhld12/repokit `5898fd4` and hardened in `9fd8509`.
 
 What changed in `repokit.toml`:
 1. `profile = "public-app"`.
@@ -11,7 +11,7 @@ What changed in `repokit.toml`:
 
 `repokit init --profile public-app` was not run in the repo: its dry run writes nothing (LICENSE, CONTRIBUTING.md and `.github/workflows/repokit.yml` already exist, and every other control passes or is waived).
 
-Binary: `repokit v0.0.0-20261204023432-9fd850921eab`, built with `go build -o /private/tmp/repokit-devkit-74887/repokit ./cmd/repokit` from @chinhld12/repokit `main` at `9fd8509`. All runs below are on a fresh scratch clone of this branch.
+Binary: `repokit v0.0.0-20261204023432-9fd850921eab`, built with `go build -o /private/tmp/repokit-devkit-74887/repokit ./cmd/repokit` from chinhld12/repokit `main` at `9fd8509`. All runs below are on a fresh scratch clone of this branch.
 
 ## Before (origin/master, team-private)
 

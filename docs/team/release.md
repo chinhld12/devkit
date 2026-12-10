@@ -1,6 +1,6 @@
 # Releasing
 
-Channel: GitHub Releases (@chinhld12/devkit) and Claude Code plugin marketplace (kit@devkit)
+Channel: GitHub Releases (chinhld12/devkit) and Claude Code plugin marketplace (kit@devkit)
 
 ## Steps
 

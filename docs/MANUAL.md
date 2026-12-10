@@ -765,7 +765,7 @@ Nothing moves on its own. A host that already has data at the old paths keeps us
 
 ### When to escalate
 
-File an issue at https://github.com/@chinhld12/devkit/issues with:
+File an issue at https://github.com/chinhld12/devkit/issues with:
 - The failing hook or command name.
 - The relevant log file contents (redact paths if needed).
 - Output of `DWARVES_KIT_DEBUG=1 ...` for the failing scenario.

@@ -38,14 +38,14 @@ Nothing writes outside this list except the agent runtime itself.
 
 There is no analytics, no telemetry, no crash reporting, and no phone-home. The kit makes exactly one outbound call of its own:
 
-- `hooks/kit-update-notice.sh` fetches `https://raw.githubusercontent.com/@chinhld12/devkit/master/VERSION`, at most once per 24 hours, purely to print "a newer kit exists". Set `KIT_UPDATE_CHECK=0` to disable it entirely.
+- `hooks/kit-update-notice.sh` fetches `https://raw.githubusercontent.com/chinhld12/devkit/main/VERSION`, at most once per 24 hours, purely to print "a newer kit exists". Set `KIT_UPDATE_CHECK=0` to disable it entirely.
 
 Everything else that hits the network is an explicit user-invoked command: `git push`, `gh pr create`, `gh api`. The kit shells out to those on your behalf only inside commands you ran.
 
 You can verify this in one line:
 
 ```bash
-grep -rn -- 'http' hooks/ lib/ install.sh | grep -v 'raw.githubusercontent.com/@chinhld12/devkit/master/VERSION' | grep -v '^[^:]*:[0-9]*:#'
+grep -rn -- 'http' hooks/ lib/ install.sh | grep -v 'raw.githubusercontent.com/chinhld12/devkit/main/VERSION' | grep -v '^[^:]*:[0-9]*:#'
 ```
 
 The only hits should be comments and the version-check constant.
