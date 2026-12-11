@@ -55,3 +55,14 @@ Full contract: `SPEC.md`.
 `tests/test-no-scattered-ids.sh` (zones 3 onward). `docs/patterns/audit-loop.md`'s "loop
 bridge" asks every audit-loop instance for a reproducible item-enumeration command; this is
 that command for the scattered-id cleanup.
+
+## portability.sh
+
+Flags OS-specific idioms used without a fallback: bare `stat -f`/`stat -c`, `date -j`/`-v`/`-r`/`-d`, `sed -i`, `osascript`, `pbcopy`, `launchctl`, `flock`, `readlink -f`, Python `import fcntl`.
+
+```bash
+bash lib/lint/portability.sh            # exit 1 on a fallback-less hit outside tests
+bash lib/lint/portability.sh --audit    # every hit: file:line, idiom, class (feeds docs/reference/platform-audit.md)
+```
+
+A hit passes when the file chains both forms (`stat -c ... || stat -f ...`), guards the tool with `command -v`, or ends the line in `|| true`. A deliberately single-OS or not-yet-ported site goes in `portability-allow.txt` as `path<TAB>idiom<TAB>class<TAB>reason`. Tests, fixtures and `scripts/` are listed by `--audit` but never fail the check. `tests/test-portability.sh` runs it on every diff.
