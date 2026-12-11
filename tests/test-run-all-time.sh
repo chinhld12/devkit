@@ -9,6 +9,7 @@
 # REAL script against it, so nothing here touches the repo's own tests/.
 set -uo pipefail
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
+. "$DIR/tests/lib/default-ref.sh"; DEF_REF="$(kit_default_ref "$DIR")"
 RA="$DIR/tests/run-all.sh"
 pass=0; fail=0
 ok(){ echo "  ok: $*"; pass=$((pass+1)); }
@@ -60,7 +61,7 @@ else no "rc=$RC2 out=$OUT2"; fi
 
 echo "[4] without --time the output is byte-identical to the version before the flag"
 BASE="$TMP/base-run-all.sh"
-if git -C "$DIR" show origin/master:tests/run-all.sh >"$BASE" 2>/dev/null; then
+if git -C "$DIR" show "$DEF_REF:tests/run-all.sh" >"$BASE" 2>/dev/null; then
   K2="$TMP/k2"; mkkit "$K2" "$BASE"
   A="$(bash "$K/tests/run-all.sh" --all 2>/dev/null)"
   B="$(bash "$K2/tests/run-all.sh" --all 2>/dev/null)"
@@ -68,7 +69,7 @@ if git -C "$DIR" show origin/master:tests/run-all.sh >"$BASE" 2>/dev/null; then
     ok "no --time, no change"
   else no "diff: $(diff <(echo "$B") <(echo "$A"))"; fi
 else
-  no "cannot read origin/master:tests/run-all.sh to compare against"
+  no "cannot read $DEF_REF:tests/run-all.sh to compare against"
 fi
 
 if [ "$fail" -gt 0 ]; then echo "test-run-all-time: $pass passed, $fail FAILED" >&2; exit 1; fi

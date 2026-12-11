@@ -43,6 +43,7 @@ TODOS.md
 # project" workflow moves a live mega-goal to `<repo>/projects/<slug>/`), so these must NOT
 # be scoped to `_meta/megagoals/**` or a promoted megadir's handoffs leak (security review).
 HANDOFF*.md
+!tests/fixtures/handoff-sample/HANDOFF.md
 **/.orchestrate/
 *.session.log
 *.stream.jsonl

@@ -177,7 +177,7 @@ kit_owns_agent() {
   local file="$CLAUDE_DIR/agents/$1" blob
   [ -f "$file" ] && [ ! -L "$file" ] || return 1
   cmp -s "$file" "$KIT_DIR/agents/$1" && return 0
-  blob="$(git hash-object --no-filters "$file" 2>/dev/null)" || return 1
+  blob="$(git -C "$KIT_DIR" hash-object --no-filters "$file" 2>/dev/null)" || return 1
   case "
 $(kit_manifest_get agent)
 " in *"
@@ -1365,7 +1365,7 @@ elif [ -d "$KIT_DIR/agents" ]; then
     fi
     cp "$AGENT_FILE" "$LINK"
     KIT_AGENT_RECORD="$KIT_AGENT_RECORD
-$AGENT_NAME $(git hash-object --no-filters "$AGENT_FILE")"
+$AGENT_NAME $(git -C "$KIT_DIR" hash-object --no-filters "$AGENT_FILE")"
     echo "[ok] Installed agent: ${AGENT_NAME%.md}"
   done
   kit_manifest_set agent "$KIT_AGENT_RECORD"

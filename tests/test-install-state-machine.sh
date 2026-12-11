@@ -80,7 +80,7 @@ B="$(mk b)"; run "$B" --no-mods
 echo "my edit" >> "$B/.claude/agents/$AGENT"
 printf 'an older kit version\n' > "$B/.claude/agents/$AGENT2"
 BM="$B/.claude/devkit/INSTALL-MANIFEST"
-sed "s/^agent=$AGENT2 .*/agent=$AGENT2 $(git hash-object --no-filters "$B/.claude/agents/$AGENT2")/" "$BM" > "$BM.new" && mv "$BM.new" "$BM"
+sed "s/^agent=$AGENT2 .*/agent=$AGENT2 $(git -C "$KIT_DIR" hash-object --no-filters "$B/.claude/agents/$AGENT2")/" "$BM" > "$BM.new" && mv "$BM.new" "$BM"
 run "$B" --no-mods
 yes_if "a re-install keeps the edit" grep -qx "my edit" "$B/.claude/agents/$AGENT"
 yes_if "a re-install upgrades the recorded older copy" cmp -s "$B/.claude/agents/$AGENT2" "$KIT_DIR/agents/$AGENT2"

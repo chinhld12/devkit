@@ -13,3 +13,5 @@
 !fixtures/written-heredoc.jsonl
 !fixtures/written-edit.jsonl
 !fixtures/replies-basic.jsonl
+!fixtures/result-json.jsonl
+!fixtures/result-bad-json.jsonl

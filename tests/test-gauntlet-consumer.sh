@@ -8,6 +8,7 @@
 set -uo pipefail
 
 KIT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+. "${KIT_DIR}/tests/lib/default-ref.sh"; DEF_REF="$(kit_default_ref "${KIT_DIR}")"
 PASS=0
 FAIL=0
 ok()  { PASS=$((PASS+1)); printf '  PASS  %s\n' "$1"; }
@@ -339,7 +340,7 @@ run_and_normalize() { # <script> <out-prefix> <persona> [row]
   : > "${log}"
   # Supply explicit git identity, pinned commit timestamps, and disable detached
   # auto-gc/maintenance for run.sh's user and contributor fixture commits (and
-  # the origin/master baseline copy): Linux CI runners have no global git
+  # the default-branch baseline copy): Linux CI runners have no global git
   # identity, and git 2.56+ detaches `git maintenance run --auto` (writing
   # commit-graphs/tmp_graph_* and commit-graph-chain.lock) on the cloned >100-
   # commit contributor repo, racing stub docker's `cp -R` on /work/kit/.git.
@@ -407,8 +408,8 @@ else
 fi
 check "contributor stages check-submission-contributor.sh" test -f "${T}/new-contrib.snap/work/checks/check-submission-contributor.sh"
 
-if git -C "${KIT_DIR}" cat-file -e origin/master:tests/gauntlet/cleanroom/run.sh 2>/dev/null; then
-  git -C "${KIT_DIR}" show origin/master:tests/gauntlet/cleanroom/run.sh \
+if git -C "${KIT_DIR}" cat-file -e "${DEF_REF}:tests/gauntlet/cleanroom/run.sh" 2>/dev/null; then
+  git -C "${KIT_DIR}" show "${DEF_REF}:tests/gauntlet/cleanroom/run.sh" \
     | sed "s|KIT_ROOT=\"\$(cd \"\$(dirname \"\$0\")/../../..\" && pwd)\"|KIT_ROOT=\"${KIT_DIR}\"|" \
     > "${T}/old-run.sh"
   chmod +x "${T}/old-run.sh"
