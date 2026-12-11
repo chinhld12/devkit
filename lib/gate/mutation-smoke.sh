@@ -117,7 +117,7 @@ _is_code_file() {  # <path> -> 0 if mutable code
 _base_ref() {
   if [ -n "${MUTATION_SMOKE_BASE:-}" ]; then printf '%s' "$MUTATION_SMOKE_BASE"; return 0; fi
   local mb
-  mb="$(git merge-base HEAD origin/master 2>/dev/null || true)"
+  mb="$(git merge-base HEAD origin/HEAD 2>/dev/null || git merge-base HEAD origin/main 2>/dev/null || git merge-base HEAD origin/master 2>/dev/null || true)"
   [ -n "$mb" ] && { printf '%s' "$mb"; return 0; }
   printf '%s' HEAD   # no upstream: diff the working tree
 }

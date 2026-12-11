@@ -16,7 +16,7 @@
 #        Any other mode or flag is refused (exit 64, one usage line on stderr) before the host lock
 #        is taken and before any suite starts. -h and --help print this header and exit 0.
 #        Bare (no argument) is --changed: only the suites the diff against <base> touches
-#        (default base: the merge-base with origin/master), plus the always-on lints. The
+#        (default base: the merge-base with the default branch), plus the always-on lints. The
 #        local check. --all is the full glob, what CI and the nightly job run; it refuses
 #        (exit 64) unless CI is non-empty or KIT_RUN_ALL=1.
 #        --failed reruns only the suites whose latest line in the suite timing history has exit != 0
@@ -266,8 +266,9 @@ PICKED=""
 if [ "$MODE" = "--changed" ]; then
   base="${2:-}"
   if [ -z "$base" ]; then
-    base="$(git merge-base HEAD origin/master 2>/dev/null \
-         || git merge-base HEAD master 2>/dev/null \
+    base="$(git merge-base HEAD origin/HEAD 2>/dev/null \
+         || git merge-base HEAD origin/main 2>/dev/null \
+         || git merge-base HEAD origin/master 2>/dev/null \
          || echo HEAD)"
   fi
   listing="$OUTDIR/listing"
