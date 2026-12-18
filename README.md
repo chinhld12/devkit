@@ -1,5 +1,8 @@
 # devkit
 
+Cloned from Original: https://github.com/consolelabs/devkit
+Cloned version with fully support other OS: Linux, Windows and MacOs.
+
 [![CI](https://github.com/chinhld12/devkit/actions/workflows/test.yml/badge.svg)](https://github.com/chinhld12/devkit/actions/workflows/test.yml)
 [![Version](https://img.shields.io/github/v/tag/chinhld12/devkit?label=version)](https://github.com/chinhld12/devkit/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
